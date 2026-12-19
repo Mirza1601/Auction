@@ -29,3 +29,4 @@ Thumbs.db
 /reports/baseline/
 /reports/impact*/
 /reports/impact-*
+/supabase/.temp/

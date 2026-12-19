@@ -8,6 +8,7 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const { chromium } = createRequire(import.meta.url)('playwright-core')
 const { output } = await build({
+  mode: 'mock',
   build: { write: false },
   define: { 'import.meta.env.VITE_SUPABASE_URL': "''", 'import.meta.env.VITE_SUPABASE_ANON_KEY': "''" },
 })
@@ -33,9 +34,6 @@ try {
     route.request().url().startsWith('http://127.0.0.1:') ? route.continue() : route.abort(),
   )
   page.on('pageerror', console.error)
-  await page.addInitScript(() =>
-    localStorage.setItem('auction_nexus_admin_session', JSON.stringify({ role: 'admin' })),
-  )
   await page.goto('http://127.0.0.1:' + server.address().port + '/admin/dashboard')
   await page.getByText('Scoresheets', { exact: true }).click()
   const files = fs
@@ -100,9 +98,6 @@ try {
       route.request().url().startsWith('http://127.0.0.1:') ? route.continue() : route.abort(),
     )
     clean.setDefaultTimeout(7000)
-    await clean.addInitScript(() =>
-      localStorage.setItem('auction_nexus_admin_session', JSON.stringify({ role: 'admin' })),
-    )
     await clean.goto('http://127.0.0.1:' + server.address().port + '/admin/dashboard')
     const original = 'reports/baseline/run.json'
     const baseline = fs.existsSync(original) ? JSON.parse(fs.readFileSync(original, 'utf8')) : null

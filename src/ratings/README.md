@@ -44,10 +44,10 @@ Use **Start Auction** in the status bar to lock the picks, including any empty s
 
 ## Deployment
 
-- For a Supabase project with the existing Auction Nexus schema, apply the pending files in `supabase/migrations` once in ascending filename order. The third migration requires the existing singleton `auction_state` row with ID 1. Avoid rerunning the original seed script on existing auction data.
-- Give the intended Supabase Auth admin account the server-managed boolean `app_metadata.ratings_admin` value `true`. Refresh its session using **Use Supabase login for rated auctions**. A local login alone cannot publish or update a pinned auction on Supabase.
+- For a Supabase project with the existing Auction Nexus schema, apply the pending files in `supabase/migrations` once in ascending filename order. The fourth migration limits writes to verified admins and keeps the broadcast readable by the audience. The third migration requires the existing singleton `auction_state` row with ID 1. Avoid rerunning the original seed script on existing auction data.
+- Give the intended Supabase Auth admin account the server-managed boolean `app_metadata.ratings_admin` value `true`. Sign in again at `/admin/login` after changing this permission. The production dashboard verifies the account with Supabase Auth before starting admin sync.
 - The database stores the public card snapshot with the run and pins it to a new auction record. It archives the previous publication and keeps the existing broadcast record in sync in a single transaction. Only public card fields are copied to the broadcast. Charging a player missing from the master library registers that pool identity to satisfy the ledger foreign key. Existing master profiles are preserved.
-- With Supabase unconfigured, auction state and publications stay in the browser. The audience can follow in another tab on that origin. Cross-device sync requires the configured backend.
+- Only the isolated browser test uses the mock build mode with Supabase disabled. Production admin pages require the configured backend.
 
 ## Verification
 

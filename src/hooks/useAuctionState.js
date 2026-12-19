@@ -221,25 +221,11 @@ export function useAuctionState(isAdmin = false) {
     }
   }, [isAdmin, fetchDbState])
 
-  // Persist state to Supabase DB and BroadcastChannel
+  // Broadcast only after the server accepts the write.
   const persistState = useCallback(async (newState) => {
-    // 1. Immediately broadcast to any open tabs on this browser
-    try {
-      broadcastRef.current?.postMessage(newState)
-    } catch {}
-
-    // 2. Persist to local storage
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(newState))
-    } catch {}
-
-    // 3. Persist to Supabase DB
-    if (!isSupabaseConfigured) return
-
-    const { auctionStatus, ...stateWithoutStatus } = newState
-
-    try {
-      const { error: upsertError } = await supabase.from('auction_state').upsert(
+    if (isSupabaseConfigured) {
+      const { auctionStatus, ...stateWithoutStatus } = newState
+      const { error } = await supabase.from('auction_state').upsert(
         {
           id: AUCTION_ROW_ID,
           state_json: stateWithoutStatus,
@@ -248,13 +234,12 @@ export function useAuctionState(isAdmin = false) {
         },
         { onConflict: 'id' },
       )
-
-      if (upsertError) {
-        console.error('Failed to sync state to Supabase:', upsertError.message)
-      }
-    } catch (err) {
-      console.error('Network error persisting state:', err)
+      if (error) throw Error(error.message)
     }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newState))
+    } catch {}
+    broadcastRef.current?.postMessage(newState)
   }, [])
 
   // Serialize commands so a stale client can never overwrite a newer pick or bid.

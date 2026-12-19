@@ -29,6 +29,7 @@ const snapshot = async () =>
 const original = await snapshot()
 await db.exec(fs.readFileSync('supabase/migrations/202612200002_impact_drafts.sql', 'utf8'))
 await db.exec(fs.readFileSync('supabase/migrations/202612200003_publication_captains.sql', 'utf8'))
+await db.exec(fs.readFileSync('supabase/migrations/202612200004_admin_access.sql', 'utf8'))
 assert.deepEqual(await snapshot(), original)
 const settings = (await db.query('select key,value from public.settings')).rows
 for (const [key, v] of Object.entries(defaults))
@@ -53,10 +54,29 @@ const save = async (s, op = 'update') =>
     op === 'publish' ? JSON.stringify(defaults) : null,
     op === 'publish' ? '["fixture"]' : null,
   ])
+await db.exec('set role anon')
+assert.equal(
+  (await db.query('select auction_status from auction_state')).rows[0].auction_status,
+  'upcoming',
+)
+await assert.rejects(db.exec("update auction_state set auction_status='live'"), /permission denied/)
+await assert.rejects(db.query('select id from admin_profiles'), /permission denied/)
 const s = publish(fixture())
 await db.exec("set role authenticated;set test.claims='{}'")
 await assert.rejects(save(s, 'publish'), /ratings_admin/)
+assert.equal(
+  (await db.query("update auction_state set auction_status='live' returning id")).rows.length,
+  0,
+)
+await assert.rejects(
+  db.exec('insert into admin_profiles(id) values(gen_random_uuid())'),
+  /permission denied/,
+)
 await db.exec('set test.claims=\'{"app_metadata":{"ratings_admin":true}}\'')
+assert.equal(
+  (await db.query("update auction_state set auction_status='upcoming' returning id")).rows.length,
+  1,
+)
 await save(s, 'publish')
 await db.exec('set role anon')
 await assert.rejects(save(s, 'publish'), /permission denied/)
@@ -65,7 +85,7 @@ assert.deepEqual(
   (await db.query('select state_json from auction_state')).rows[0].state_json.market.publication,
   s.market.publication,
 )
-await assert.rejects(db.exec("update auction_state set state_json='{}'"), /rated auction transaction/)
+await assert.rejects(db.exec("update auction_state set state_json='{}'"), /permission denied/)
 await db.exec('set role authenticated')
 await assert.rejects(db.exec("update auction_state set state_json='{}'"), /rated auction transaction/)
 await assert.rejects(
