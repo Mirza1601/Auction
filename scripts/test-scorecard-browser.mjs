@@ -268,6 +268,15 @@ try {
     await tab('← Auction')
     await tab('Scoresheets')
     await tab('Ratings')
+    await clean.getByRole('heading', { name: 'Ratings Published' }).waitFor()
+    assert.equal(await clean.locator('.rating-view tbody tr').count(), frozen.cards.length)
+    await clean.getByLabel('Current pool only').check()
+    assert.equal(await clean.locator('.rating-view tbody tr').count(), 3)
+    assert.equal(
+      await clean.locator('.rating-view tbody tr').first().locator('td').nth(5).textContent(),
+      '4.5 cr',
+    )
+    await tab('View local draft')
     await clean.getByText(/Clear captains first/).waitFor()
     assert.equal(await clean.getByRole('button', { name: 'Publish ratings' }).isDisabled(), true)
     await tab('← Auction')

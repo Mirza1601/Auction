@@ -1,5 +1,5 @@
-import { Publish } from './Published.jsx'
-import { cr, pricingDefaults } from './pricing.js'
+import { PlayerCard, Publish } from './Published.jsx'
+import { cr, pricingDefaults, profileId, tags } from './pricing.js'
 import React, { useState } from 'react'
 import { defaults, skills, labels, stars, change, arrow, ratingCSV } from './engine.js'
 import { measure } from './health.js'
@@ -470,7 +470,99 @@ function download(rows) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 30000)
 }
+function PublishedRatings({ state, publication }) {
+  const [query, setQuery] = useState('')
+  const [poolOnly, setPoolOnly] = useState(false)
+  const pool = new Map(state.playerPool.map((p) => [profileId(p), p]))
+  const cards = publication.cards
+  const matches = cards.filter(
+    (c) => (!poolOnly || pool.has(c.id)) && c.name.toLowerCase().includes(query.trim().toLowerCase()),
+  )
+  return (
+    <div className="rating-view">
+      <h1>
+        Ratings <small>Published</small>
+      </h1>
+      <p>
+        {cards.length} cards · {cards.filter((c) => c.overall != null).length} ranked ·{' '}
+        {cards.filter((c) => pool.has(c.id)).length} in this auction
+      </p>
+      <p>
+        Prices frozen on {new Date(publication.publishedAt).toLocaleString()}. Captain Setup uses these
+        ratings.
+      </p>
+      <div className="identity-controls">
+        <input
+          type="search"
+          aria-label="Search published ratings"
+          placeholder="Find player"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <label>
+          <input type="checkbox" checked={poolOnly} onChange={(e) => setPoolOnly(e.target.checked)} />{' '}
+          Current pool only
+        </label>
+      </div>
+      <div className="rating-scroll">
+        <table>
+          <thead>
+            <tr>
+              {['Player', 'Overall', 'BAT', 'BOW', 'FLD', 'Base price', 'Status'].map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {matches.map((c) => (
+              <tr key={c.id}>
+                <td>
+                  <b>{c.name}</b>
+                  <details>
+                    <summary>View card</summary>
+                    <PlayerCard state={state} player={pool.get(c.id) ?? c} />
+                  </details>
+                </td>
+                <td className="overall">{stars(c.overall)}</td>
+                {['bat', 'bowl', 'field'].map((key) => (
+                  <td key={key}>{c.unrated.includes(key) ? '— Unrated' : stars(c[key])}</td>
+                ))}
+                <td>{cr(c.basePriceLakh)}</td>
+                <td>
+                  {[pool.has(c.id) ? 'In auction' : 'Outside pool', tags(c)].filter(Boolean).join(' · ')}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!matches.length && <p>No matching players.</p>}
+    </div>
+  )
+}
+
 export function Ratings({ draft, state, setState }) {
+  const [view, setView] = useState(null)
+  const pin = state.market?.publication
+  if (pin?.status !== 'published' || pin.id !== state.market.runId)
+    return <DraftRatings draft={draft} state={state} setState={setState} />
+  const local = draft.run && (view ? view === 'local' : draft.active)
+  return (
+    <>
+      {draft.run && (
+        <button onClick={() => setView(local ? 'published' : 'local')}>
+          {local ? 'View published ratings' : 'View local draft'}
+        </button>
+      )}
+      {local ? (
+        <DraftRatings draft={draft} state={state} setState={setState} />
+      ) : (
+        <PublishedRatings state={state} publication={pin} />
+      )}
+    </>
+  )
+}
+function DraftRatings({ draft, state, setState }) {
   const [id, setId] = useState('')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('All')

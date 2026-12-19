@@ -143,7 +143,9 @@ function Preview({ row, edit, save, busy, game, commit }) {
 }
 
 export default function UploadReview({ close, pool, auction, updateAuction }) {
-  const [tab, setTab] = useState('Upload & Review')
+  const [tab, setTab] = useState(
+    auction.market?.publication?.status === 'published' ? 'Ratings' : 'Upload & Review',
+  )
   const [book, setBook] = useState(loadBook)
   const [master, setMaster] = useState([])
   const [source, setSource] = useState(
@@ -361,10 +363,12 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
           </button>
         ))}
       </nav>
-      <p>
-        {source} · {index.ordered.length} names ·{' '}
-        {rows.filter((r) => state.games.get(r.hash)?.committed && !r.voided).length} committed matches
-      </p>
+      {(!auction.market || tab !== 'Ratings' || rows.length > 0) && (
+        <p>
+          {source} · {index.ordered.length} names ·{' '}
+          {rows.filter((r) => state.games.get(r.hash)?.committed && !r.voided).length} committed matches
+        </p>
+      )}
       {draft.error && <p className="issue">{draft.error}</p>}
       {tab === 'Ratings' ? (
         <Ratings draft={draft} state={auction} setState={updateAuction} />
