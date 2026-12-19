@@ -1,10 +1,15 @@
-import { useState, useEffect } from 'react'
+import {CaptainSetup} from '../../ratings/Published.jsx'
+import { useState, useEffect, lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase, isSupabaseConfigured } from '../../lib/supabase'
 import { useAuctionState } from '../../hooks/useAuctionState'
 import AdminAuctionNexus from '../../components/AdminAuctionNexus'
 
+const UploadReview = lazy(() => import('../../ratings/UploadReview'))
+
 export default function AdminDashboardPage() {
+  const [picking,setPicking]=useState(false)
+  const [reviewing,setReviewing] = useState(false)
   const navigate = useNavigate()
   const [authChecked, setAuthChecked] = useState(false)
   const [user, setUser] = useState(null)
@@ -89,7 +94,7 @@ export default function AdminDashboardPage() {
       {/* Admin indicator bar */}
       <div style={{
         background: 'rgba(139,92,246,0.15)', borderBottom: '1px solid rgba(139,92,246,0.3)',
-        padding: '4px 20px', display: 'flex', alignItems: 'center', gap: 12,
+        padding: '4px 20px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
         fontSize: 11, letterSpacing: '0.08em'
       }}>
         <div style={{
@@ -106,6 +111,8 @@ export default function AdminDashboardPage() {
           </>
         )}
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>
+          {!reviewing&&!picking&&<button style={{color:"#e9d5ff",background:"#36195a",border:"1px solid #8051c6",borderRadius:5,cursor:"pointer"}} onClick={()=>setPicking(true)}>Captain Setup</button>}
+          {!reviewing && !picking&& <button onClick={()=>setReviewing(true)} style={{color:'#e9d5ff', background:'#36195a', border:'1px solid #8051c6', borderRadius:5, padding:'4px 10px', cursor:'pointer'}}>Scoresheets</button>}
           <a href="/" target="_blank" rel="noreferrer" style={{
             color: '#6B7280', fontSize: 11, textDecoration: 'none',
             padding: '2px 8px', border: '1px solid rgba(107,114,128,0.3)', borderRadius: 4
@@ -122,7 +129,8 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      <AdminAuctionNexus state={state} setState={setState} />
+      {picking?<CaptainSetup state={state} setState={setState} close={()=>setPicking(false)}/>:reviewing ? <Suspense fallback={<p>Loading scoresheets…</p>}><UploadReview auction={state} updateAuction={setState} pool={state.playerPool} close={()=>setReviewing(false)}/></Suspense>
+        : <AdminAuctionNexus state={state} setState={setState} />}
 
       <style>{`
         @keyframes pulse {

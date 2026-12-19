@@ -1,0 +1,651 @@
+import { Publish } from './Published.jsx'
+import { cr, pricingDefaults } from './pricing.js'
+import React, { useState } from 'react'
+import { defaults, skills, labels, stars, change, arrow, ratingCSV } from './engine.js'
+import { measure } from './health.js'
+import './ratings.css'
+
+const descriptions = {
+  min_lakh: 'Minimum price (lakh)',
+  max_lakh: 'Maximum price (lakh)',
+  step_lakh: 'Price step (lakh)',
+  rating_lo: 'Minimum rating anchor',
+  rating_hi: 'Maximum rating anchor',
+  silver: 'Silver from',
+  gold: 'Gold from',
+  special: 'Special from',
+  ball_tolerance: 'Allowed batter ball gap',
+  neutral: 'Neutral prior',
+  floor: 'Participation floor',
+  six_factor: 'Six multiplier',
+  blend_power: 'Skill blend power',
+  blend_weight: 'Batting and bowling share',
+  field_weight: 'Fielding share',
+  impact_weight: 'Impact share',
+  skill_weight: 'Skill share',
+  quality_center: 'Neutral quality rating',
+  quality_slope: 'Quality slope',
+  q_min: 'Minimum multiplier',
+  q_max: 'Maximum multiplier',
+  wicket_value: 'Wicket',
+  catch_value: 'Catch',
+  runout_value: 'Run-out',
+  stumping_value: 'Stumping',
+  dismissal_cost: 'Dismissal cost',
+  win_factor: 'Win factor',
+  hero_bonus: 'Hero bonus',
+  tie_margin: 'Tie-break margin',
+  median_low: 'Median minimum',
+  median_high: 'Median maximum',
+  elite_rating: 'Elite threshold',
+  elite_share: 'Maximum elite fraction',
+  correlation_limit: 'Maximum correlation (exclusive)',
+  coverage_gap: 'Minimum median gap',
+  bucket_width: 'Histogram width',
+}
+const groups = [
+  ['Base prices and card colours', Object.keys(pricingDefaults)],
+  ['Participation', ['floor', 'neutral', 'six_factor', 'ball_tolerance']],
+  ...Object.entries(skills).map(([k, v]) => [
+    v.name + ' · ' + (k === 'field' ? 'matches' : 'balls'),
+    ['min_' + k, 'cap_' + k, 'k_' + k, 'full_' + k, ...v.parts],
+  ]),
+  ['Skill blend', ['blend_power', 'blend_weight', 'field_weight']],
+  [
+    'Match impact',
+    ['min_impact', 'cap_impact', 'k_impact', 'quality_center', 'quality_slope', 'q_min', 'q_max'],
+  ],
+  [
+    'Event values in runs',
+    [
+      'wicket_value',
+      'catch_value',
+      'runout_value',
+      'stumping_value',
+      'dismissal_cost',
+      'win_factor',
+      'hero_bonus',
+    ],
+  ],
+  ['Overall and ranking', ['impact_weight', 'skill_weight', 'tie_margin']],
+  [
+    'Health checks',
+    [
+      'median_low',
+      'median_high',
+      'elite_rating',
+      'elite_share',
+      'correlation_limit',
+      'coverage_gap',
+      'bucket_width',
+    ],
+  ],
+]
+const settingName = (k) =>
+  descriptions[k] ||
+  labels[k] ||
+  { min: 'Pool minimum', cap: 'Weight cap', k: 'Prior strength K', full: 'Exposure for neutral prior' }[
+    k.split('_')[0]
+  ]
+function number(value) {
+  return value === '' ? null : Number(value)
+}
+export function Settings({ draft }) {
+  const [values, setValues] = useState(draft.settings)
+  const [message, setMessage] = useState('')
+  function save(e) {
+    e.preventDefault()
+    try {
+      draft.saveConfig({ settings: values, profiles: draft.profiles })
+      setMessage('Saved locally. Changes apply to draft ratings.')
+    } catch (e) {
+      setMessage(e.message)
+    }
+  }
+  return (
+    <form className="rating-view" onSubmit={save}>
+      <h1>Rating settings</h1>
+      <p>
+        Weights in each group add up to 1. Changes create a new local draft. Earlier snapshots keep their
+        settings.
+      </p>
+      {groups.map(([title, keys]) => (
+        <article key={title}>
+          <h3>{title}</h3>
+          <div className="rating-inputs">
+            {keys.map((k) => (
+              <label key={k}>
+                {settingName(k)}
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  step="any"
+                  value={values[k] ?? ''}
+                  onChange={(e) => {
+                    setValues({ ...values, [k]: number(e.target.value) })
+                    setMessage('')
+                  }}
+                />
+                <small>Default {defaults[k]}</small>
+              </label>
+            ))}
+          </div>
+        </article>
+      ))}
+      <article>
+        <h3>Percentile anchors</h3>
+        <p>Each point pairs a percentile with a rating out of five.</p>
+        <div className="rating-inputs">
+          {values.anchors.map((pair, n) => (
+            <div key={n}>
+              {pair.map((v, i) => (
+                <label key={i}>
+                  {i ? 'Rating' : 'Percentile'} {n + 1}
+                  <input
+                    type="number"
+                    required
+                    min="0"
+                    max={i ? 5 : 100}
+                    step="any"
+                    value={v ?? ''}
+                    onChange={(e) => {
+                      const anchors = structuredClone(values.anchors)
+                      anchors[n][i] = number(e.target.value)
+                      setValues({ ...values, anchors })
+                      setMessage('')
+                    }}
+                  />
+                </label>
+              ))}
+              <small>Default {defaults.anchors[n]?.join(' → ')}</small>
+            </div>
+          ))}
+        </div>
+      </article>
+      <button type="submit">Save settings</button>
+      <button
+        type="button"
+        onClick={() => {
+          setValues(defaults)
+          setMessage('Review and save to restore defaults.')
+        }}
+      >
+        Restore defaults
+      </button>
+      <p role="status">{message}</p>
+    </form>
+  )
+}
+function Tags({ p }) {
+  return (
+    <span className="rating-tags">
+      <em>{p.coverage}</em>
+      {p.provisional && <em>Provisional</em>}
+      {p.manual && <em>Manual</em>}
+      {p.priceOverride && <em>Override</em>}
+      {p.overall == null && <em>Unranked</em>}
+    </span>
+  )
+}
+function Detail({ p, draft, close }) {
+  const [values, setValues] = useState(draft.profiles[p.id] || {})
+  const [message, setMessage] = useState('')
+  const s = draft.run.settings,
+    t = p.counts
+  const games = draft.history.get(p.id) || []
+  function save(e) {
+    e.preventDefault()
+    try {
+      draft.saveConfig({ settings: draft.settings, profiles: { ...draft.profiles, [p.id]: values } })
+      setMessage('Player settings saved locally.')
+    } catch (e) {
+      setMessage(e.message)
+    }
+  }
+  return (
+    <div className="rating-view">
+      <button onClick={close}>← All ratings</button>
+      <h1>
+        {p.name} · {stars(p.overall)}
+      </h1>
+      <Tags p={p} />
+      <p>
+        {t.matches} matches · {t.runs} runs off {t.faced} · {t.innings} batting turns · {t.outs}{' '}
+        dismissals · {t.fours} fours · {t.sixes} sixes
+      </p>
+      <p>
+        {t.bowled} balls bowled · {t.conceded} conceded · {t.wickets} wickets · {t.catches} catches ·{' '}
+        {t.runOuts} run-outs · {t.stumpings} stumpings
+      </p>
+      <article>
+        <h3>
+          Impact {stars(p.impact)} · Skill {stars(p.skill)} · {p.heroes} hero awards
+        </h3>
+        <p>
+          Batting {fmt(p.batImpact)} · Bowling {fmt(p.bowlImpact)} · Fielding {fmt(p.fieldImpact)}
+        </p>
+        <p>
+          Adjusted total {fmt(p.total)} · Per match {fmt(p.average)} · Percentile{' '}
+          {fmt(p.impactPercentile)} · Prior {fmt(p.impactPrior)}
+        </p>
+        <p>
+          Batting and bowling blend {stars(p.skillBB)} · Batting {(p.batWeight * 100).toFixed(1)}% ·
+          Bowling {(p.bowlWeight * 100).toFixed(1)}%
+        </p>
+        <p>Unrated skills still count at their displayed scores.</p>
+      </article>
+      <div className="skill-columns">
+        {Object.entries(skills).map(([key, skill]) => {
+          const exposure = t[skill.exposure],
+            k = s['k_' + key],
+            prior = p.priors[key]
+          return (
+            <article key={key}>
+              <h3>
+                {skill.name} · {stars(p[key])} {p.unrated.includes(key) && '· Unrated'}
+              </h3>
+              <p>
+                {exposure} {key === 'field' ? 'matches' : 'balls'} · K {k}
+              </p>
+              {p[key] == null ? (
+                <p>Requires {s['min_' + key]} balls or a scouting prior.</p>
+              ) : (
+                <>
+                  <p>
+                    {p.skillProvisional.includes(key) ? 'Provisional · ' : ''}
+                    {((100 * exposure) / (exposure + k)).toFixed(0)}% data · prior {prior.toFixed(1)}
+                  </p>
+                  {skill.parts.map((name) => {
+                    const a = p.parts[name]
+                    return (
+                      <div key={name} className="sub-score">
+                        <b>
+                          {labels[name]} · {stars(a.score)}
+                        </b>
+                        <progress max="100" value={a.score} />
+                        <small>
+                          Rate {a.rate?.toFixed(3) ?? '—'} ·{' '}
+                          {a.percentile == null ? 'Prior only' : 'Percentile ' + a.percentile.toFixed(1)}{' '}
+                          · Pool {a.pool}
+                        </small>
+                        <small>
+                          Before shrinkage {a.data === null ? '—' : stars(a.data)} · Weight{' '}
+                          {+(100 * s[name]).toFixed(2)}%
+                        </small>
+                      </div>
+                    )
+                  })}
+                </>
+              )}
+            </article>
+          )
+        })}
+      </div>
+      <article>
+        <h3>Player settings · Base price {cr(p.basePriceLakh)}</h3>
+        <p>
+          Leave a prior blank to use the participation-adjusted prior. A manual override replaces only
+          the overall. Calculated overall {stars(p.computed)}.
+        </p>
+        <form onSubmit={save}>
+          <div className="rating-inputs">
+            <label>
+              Price override (lakh)
+              <input
+                type="number"
+                min="0"
+                step={pricingDefaults.step_lakh}
+                placeholder="Automatic"
+                value={values.priceLakh ?? ''}
+                onChange={(e) => {
+                  setValues({ ...values, priceLakh: number(e.target.value) })
+                  setMessage('')
+                }}
+              />
+            </label>
+            {['bat', 'bowl', 'field', 'overall'].map((k) => (
+              <label key={k}>
+                {k === 'overall' ? 'Overall override' : skills[k].name + ' prior'}
+                <input
+                  type="number"
+                  min="0"
+                  max="5"
+                  step="any"
+                  placeholder="Unset"
+                  value={values[k] ?? ''}
+                  onChange={(e) => {
+                    setValues({ ...values, [k]: number(e.target.value) })
+                    setMessage('')
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+          <button disabled={!draft.active}>Save player settings</button>
+          <p role="status">{message}</p>
+        </form>
+      </article>
+
+      <h3>Match history</h3>
+      <div className="rating-scroll">
+        <table>
+          <thead>
+            <tr>
+              {[
+                'Opponent',
+                'Bat',
+                'Bowl',
+                'Field',
+                'Win factor',
+                'Hero bonus',
+                'Total',
+                'Opp. bowl q',
+                'Opp. bat q',
+              ].map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {games.map((g) => (
+              <tr key={g.hash}>
+                <td>
+                  {g.teams.length > 1
+                    ? 'Both sides · ' + g.opponents.join(' / ')
+                    : g.opponents.join(' / ')}
+                  <small>{g.file}</small>
+                </td>
+                {[
+                  'batImpact',
+                  'bowlImpact',
+                  'fieldImpact',
+                  'resultFactor',
+                  'heroBonus',
+                  'total',
+                  'oppBowlQuality',
+                  'oppBatQuality',
+                ].map((k) => (
+                  <td key={k}>
+                    {fmt(g[k])}
+                    {k.startsWith('opp') &&
+                      g.teams.length > 1 &&
+                      g.oppositionByInnings
+                        ?.filter(
+                          (v) => k === (v.against === 'bowl' ? 'oppBowlQuality' : 'oppBatQuality'),
+                        )
+                        .map((v) => (
+                          <small key={v.innings}>
+                            Innings {v.innings} · {fmt(v.quality)}
+                          </small>
+                        ))}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h3>Wicket log</h3>
+      <div className="rating-scroll">
+        <table>
+          <thead>
+            <tr>
+              {['Batter dismissed', 'Credit', 'BAT', 'Multiplier', 'Impact'].map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {draft.run.events
+              .filter((e) => e.playerId === p.id)
+              .map((e) => (
+                <tr key={[e.hash, e.innings, e.position, e.event].join('/')}>
+                  <td>
+                    {e.batter}
+                    <small>
+                      {e.file} · Innings {e.innings}
+                    </small>
+                  </td>
+                  <td>
+                    {e.event} · {e.dismissal}
+                  </td>
+                  <td>{stars(e.batRating)}</td>
+                  <td>{e.multiplier.toFixed(3)}</td>
+                  <td>{fmt(e.earned)}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+      {!draft.run.events.some((e) => e.playerId === p.id) && <p>No credited events in this run.</p>}
+    </div>
+  )
+}
+const fmt = (x) => (x == null ? '—' : x.toFixed(2))
+function Health({ data }) {
+  const max = Math.max(1, ...data.histogram.map((b) => b.count))
+  return (
+    <div className="diagnostics">
+      <article>
+        <h3>Health checks · ranked players</h3>
+        {data.checks.map((c) => (
+          <p key={c.label} className={c.pass ? 'resolution' : 'warn'}>
+            <b>
+              {c.pass ? 'PASS' : 'WARN'} · {measure(c)}
+            </b>{' '}
+            {c.label} · target {c.target}
+          </p>
+        ))}
+        <p>
+          Complete median {fmt(data.complete)} · Other median {fmt(data.other)}
+        </p>
+      </article>
+      <article>
+        <h3>Overall distribution</h3>
+        <div className="distribution">
+          {data.histogram.map((b, i) => (
+            <div key={i} title={fmt(b.low) + ' to ' + fmt(b.high)}>
+              <b>{b.count}</b>
+              <i style={{ height: (80 * b.count) / max + 'px' }} />
+              <small>{Number(b.low.toFixed(2))}</small>
+            </div>
+          ))}
+        </div>
+        <p>
+          All profiles ·{' '}
+          {Object.entries(data.coverage)
+            .map(([k, v]) => k + ' ' + v)
+            .join(' · ')}
+        </p>
+      </article>
+    </div>
+  )
+}
+function download(rows) {
+  const url = URL.createObjectURL(new Blob([ratingCSV(rows)], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'draft-ratings.csv'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+export function Ratings({ draft, state, setState }) {
+  const [id, setId] = useState('')
+  const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('All')
+  const [sort, setSort] = useState('rank')
+  const [compare, setCompare] = useState('')
+  const { run, runs } = draft
+  if (!run)
+    return (
+      <>
+        <h1>Ratings</h1>
+        <p>
+          Load the committed CSV and names backup to calculate impact. {runs.length} earlier runs
+          retained.
+        </p>
+      </>
+    )
+  const player = run.ratings.find((p) => p.id === id)
+  if (player) return <Detail key={id} p={player} draft={draft} close={() => setId('')} />
+  const filters = {
+    All: () => true,
+    ...Object.fromEntries(Object.keys(run.health.coverage).map((k) => [k, (p) => p.coverage === k])),
+    Provisional: (p) => p.provisional,
+    Manual: (p) => p.manual,
+    Override: (p) => p.priceOverride,
+    Unranked: (p) => p.rank == null,
+  }
+  const val = (p) =>
+    sort === 'rank'
+      ? -(p.rank ?? Infinity)
+      : sort === 'change'
+        ? Math.abs(change(p) ?? 0)
+        : sort === 'matches'
+          ? p.counts.matches
+          : (p[sort] ?? -1)
+  // IndexedDB keys are independent of the snapshot format used by legacy runs.
+  const old = compare ? runs[runs.length - Number(compare)] : null
+  const reference = new Map(old?.ratings.map((p) => [p.id, p]))
+  const rows = run.ratings
+    .map((p) =>
+      old
+        ? {
+            ...p,
+            prevOverall: reference.get(p.id)?.overall ?? null,
+            prevRank: reference.get(p.id)?.rank ?? null,
+          }
+        : p,
+    )
+    .filter((p) => filters[filter](p) && p.name.toLowerCase().includes(search.trim().toLowerCase()))
+    .sort((a, b) =>
+      sort === 'name'
+        ? a.name.localeCompare(b.name)
+        : val(b) - val(a) || (a.rank ?? Infinity) - (b.rank ?? Infinity),
+    )
+  return (
+    <div className="rating-view">
+      <h1>
+        Ratings <small>Draft only</small>
+      </h1>
+      <p>
+        {run.included.length} matches · {run.ratings.filter((p) => p.rank).length} ranked ·{' '}
+        {new Date(run.createdAt).toLocaleString()}
+      </p>
+      {!draft.active && (
+        <p className="warn">Previous local draft. Load the committed CSV to recalculate or edit.</p>
+      )}
+      <Publish run={run} active={draft.active} state={state} setState={setState} />
+      <Health data={run.health} />
+      <div className="identity-controls">
+        <input
+          type="search"
+          placeholder="Find player"
+          aria-label="Find player"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <select aria-label="Filter ratings" value={filter} onChange={(e) => setFilter(e.target.value)}>
+          {Object.keys(filters).map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+        <select aria-label="Sort ratings" value={sort} onChange={(e) => setSort(e.target.value)}>
+          {Object.entries({
+            rank: 'Rank',
+            change: 'Biggest change',
+            overall: 'Overall',
+            basePriceLakh: 'Base price',
+            impact: 'Impact',
+            bat: 'Batting',
+            bowl: 'Bowling',
+            field: 'Fielding',
+            matches: 'Matches',
+            name: 'Name',
+          }).map(([k, v]) => (
+            <option value={k} key={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+        <button disabled={!draft.active} onClick={draft.recalculate}>
+          Recalculate
+        </button>
+        <button onClick={() => download(rows)}>Export draft CSV</button>
+      </div>
+      <div className="identity-controls">
+        <label>
+          Compare with{' '}
+          <select
+            aria-label="Compare with"
+            value={compare}
+            onChange={(e) => {
+              setCompare(e.target.value)
+              setSort('change')
+            }}
+          >
+            <option value="">Previous draft</option>
+            {runs.slice(1).map((r, i) => (
+              <option key={runs.length - i - 1} value={runs.length - i - 1}>
+                #{runs.length - i - 1} · {r.version === 2 ? 'Impact' : 'Legacy'} ·{' '}
+                {new Date(r.createdAt).toLocaleString()}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button onClick={() => setSort('change')}>Before and after</button>
+      </div>
+      <p>
+        Rank uses unrounded scores. Within {run.settings.tie_margin} of a group leader, impact breaks the
+        tie.
+      </p>
+      <div className="rating-scroll">
+        <table>
+          <thead>
+            <tr>
+              {[
+                'Player',
+                'Matches',
+                'BAT',
+                'BOW',
+                'FLD',
+                'Impact',
+                'Skill',
+                'Previous',
+                'Overall',
+                'Change',
+                'Base price',
+                'Coverage',
+              ].map((v) => (
+                <th key={v}>{v}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((p) => (
+              <tr key={p.id}>
+                <td>
+                  {p.rank ?? '—'} <button onClick={() => setId(p.id)}>{p.name}</button>
+                </td>
+                <td>{p.counts.matches}</td>
+                {['bat', 'bowl', 'field', 'impact', 'skill', 'prevOverall', 'overall'].map((k) => (
+                  <td key={k} className={k === 'overall' ? 'overall' : ''}>
+                    {p[k] == null ? '—' : stars(p[k])}
+                    {p.unrated.includes(k) && <small>Unrated</small>}
+                  </td>
+                ))}
+                <td>{arrow(p)}</td>
+                <td>{cr(p.basePriceLakh)}</td>
+                <td>
+                  <Tags p={p} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!rows.length && <p>No players match these filters.</p>}
+    </div>
+  )
+}

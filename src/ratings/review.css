@@ -1,0 +1,172 @@
+.sheets {
+  max-width: 1100px;
+  margin: auto;
+  padding: 24px 16px 80px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.sheets h1 {
+  margin: 18px 0 4px;
+}
+.sheets button {
+  border: 1px solid #8051c6;
+  background: #291544;
+  color: white;
+  padding: 9px 15px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  margin: 4px;
+}
+.sheets button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.sheets button:hover:enabled {
+  background: #482677;
+}
+.sheets .drop {
+  width: 100%;
+  border: 2px dashed #9262e3;
+  margin: 20px 0;
+  padding: 34px 12px;
+  background: #170e28;
+  color: #dfcbff;
+  font-size: 20px;
+}
+.sheets .counts,
+.sheets .sheet-title,
+.sheet-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.sheets .counts,
+.sheets .sheet-title {
+  justify-content: space-between;
+}
+.sheets article {
+  margin: 12px 0;
+  background: #130d20;
+  border: 1px solid #382152;
+  padding: 14px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.sheets .sheet-title {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  margin: 0;
+  padding: 5px 0;
+  color: #d8bbff;
+}
+.sheets .sheet-title:disabled {
+  opacity: 1;
+}
+.sheets .warn {
+  color: #ffd38a;
+}
+.sheets .issue {
+  color: #ff919e;
+}
+.sheets section {
+  margin: 18px 0;
+  border-top: 1px solid #503573;
+  padding-top: 14px;
+}
+.sheets h4 {
+  text-transform: uppercase;
+  color: #bda2ff;
+  margin: 16px 0 4px;
+}
+.sheets fieldset {
+  border: 0;
+  min-width: 0;
+}
+.sheet-fields {
+  padding: 7px 0;
+  border-bottom: 1px solid #2d1e43;
+}
+.sheet-fields label {
+  flex: 1 1 120px;
+  text-transform: capitalize;
+  color: #c7c1d6;
+  font-size: 14px;
+}
+.sheet-fields .small {
+  flex: 1 1 60px;
+}
+.sheet-fields input {
+  display: block;
+  border: 1px solid #503573;
+  border-radius: 5px;
+  background: #0b0714;
+  color: white;
+  padding: 7px;
+  font-size: 15px;
+  width: 100%;
+  min-width: 0;
+}
+.sheets pre {
+  white-space: pre-wrap;
+  font-size: 13px;
+}
+.sheets details {
+  margin: 16px 0;
+  cursor: pointer;
+}
+
+.sheets .identity-controls,
+.sheets .appearance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.sheets .identity-controls input,
+.sheets select {
+  background: #0b0714;
+  color: #fff;
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid #735198;
+  border-radius: 7px;
+  max-width: 100%;
+  min-width: 0;
+}
+.sheets .appearance {
+  justify-content: space-between;
+  border-bottom: 1px solid #352548;
+  padding-bottom: 6px;
+}
+.sheets .resolution {
+  color: #79dfc4;
+}
+.sheets button[aria-pressed='true'] {
+  background: #6938bd;
+}
+.sheets .impact {
+  border-color: #a77cf4;
+}
+.sheets .impact p {
+  margin: 8px 0;
+}
+.sheets .identity-editor {
+  margin-top: 14px;
+  border-top: 1px solid #563973;
+}
+.sheets .identity-editor summary {
+  color: #c9abff;
+}
+.sheets summary {
+  cursor: pointer;
+}
+.sheets select:focus-visible,
+.sheets button:focus-visible {
+  outline: 2px solid #bfa6ff;
+}

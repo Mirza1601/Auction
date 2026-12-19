@@ -1,3 +1,4 @@
+import { PlayerCard, Strength } from '../ratings/Published.jsx'
 /**
  * AdminAuctionNexus.jsx
  *
@@ -8,6 +9,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import PlayerMasterLibrary from './PlayerMasterLibrary'
+import { loadBook } from '../ratings/identities'
 
 // ─── Re-export all shared constants / helpers from original ──────────────────
 
@@ -142,14 +144,14 @@ function AuctionStatusBar({ state, setState, notify }) {
   const status = state.auctionStatus || 'upcoming'
 
   async function setStatus(newStatus) {
-    await setState(s => ({ ...s, auctionStatus: newStatus }))
+    if (!await setState(s => ({ ...s, auctionStatus: newStatus }))) return
     const labels = { live: '🔴 Auction is now LIVE!', paused: '⏸ Auction Paused', completed: '✓ Auction Ended', upcoming: 'Reset to Upcoming' }
     notify(labels[newStatus] || newStatus, newStatus === 'live' ? 'success' : 'info')
   }
 
   async function fullReset() {
     if (!window.confirm('⚠️ FULL RESET — This will erase EVERYTHING including all players, teams, and history. This will also update for all viewers. Are you sure?')) return
-    await setState({
+    if (!await setState({
       view: 'setup',
       auctionStatus: 'upcoming',
       teamA: { teamName: 'Team A', captain: 'Captain A', purse: 100, players: [] },
@@ -163,7 +165,7 @@ function AuctionStatusBar({ state, setState, notify }) {
       bidLog: [],
       lastSale: null,
       setupDone: false,
-    })
+    }, {type:'new'})) return
     notify('Full reset complete', 'info')
   }
 
@@ -207,7 +209,7 @@ function AuctionStatusBar({ state, setState, notify }) {
             <Btn onClick={() => setStatus('completed')} variant="ghost" small>■ End Auction</Btn>
           </>
         )}
-        {status === 'completed' && (
+        {status === 'completed' && !state.market && (
           <Btn onClick={() => setStatus('upcoming')} variant="secondary" small>↺ Reset Status</Btn>
         )}
       </div>
@@ -268,11 +270,11 @@ function SetupView({ state, setState }) {
           </div>
           <div style={{ marginBottom: 12 }}>
             <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>CAPTAIN NAME</div>
-            <Input value={captainA} onChange={e => setCaptainA(e.target.value)} placeholder="e.g. Rohit Sharma" />
+            {state.market ? state.teamA.captain || 'Optional · Captain Setup' : <Input value={captainA} onChange={e => setCaptainA(e.target.value)} placeholder="e.g. Rohit Sharma" />}
           </div>
           <div>
             <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>PURSE (CR)</div>
-            <Input type="number" value={purseA} onChange={e => setPurseA(e.target.value)} placeholder="100" />
+            {state.market ? formatCr(state.teamA.purse) : <Input type="number" value={purseA} onChange={e => setPurseA(e.target.value)} placeholder="100" />}
           </div>
         </div>
 
@@ -287,11 +289,11 @@ function SetupView({ state, setState }) {
           </div>
           <div style={{ marginBottom: 12 }}>
             <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>CAPTAIN NAME</div>
-            <Input value={captainB} onChange={e => setCaptainB(e.target.value)} placeholder="e.g. MS Dhoni" />
+            {state.market ? state.teamB.captain || 'Optional · Captain Setup' : <Input value={captainB} onChange={e => setCaptainB(e.target.value)} placeholder="e.g. MS Dhoni" />}
           </div>
           <div>
             <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>PURSE (CR)</div>
-            <Input type="number" value={purseB} onChange={e => setPurseB(e.target.value)} placeholder="100" />
+            {state.market ? formatCr(state.teamB.purse) : <Input type="number" value={purseB} onChange={e => setPurseB(e.target.value)} placeholder="100" />}
           </div>
         </div>
       </div>
@@ -309,6 +311,10 @@ function SetupView({ state, setState }) {
 // ─── PlayerPoolView ──────────────────────────────────────────────────────────
 
 function PlayerPoolView({ state, setState }) {
+  const [profiles] = useState(() => {
+    try { return loadBook().created } catch { return [] }
+  })
+  const candidates = profiles.filter(p => !state.playerPool.some(a => a.masterPlayerId === p.id))
   const [search, setSearch] = useState('')
   const [roleFilter, setRoleFilter] = useState('All')
   const [editing, setEditing] = useState(null)
@@ -317,7 +323,7 @@ function PlayerPoolView({ state, setState }) {
   const imageInputRef = useRef(null)
 
   const filtered = state.playerPool.filter(p =>
-    (roleFilter === 'All' || p.role === roleFilter) &&
+    !p.isCaptain && (roleFilter === 'All' || p.role === roleFilter) &&
     (p.name.toLowerCase().includes(search.toLowerCase()))
   )
 
@@ -343,6 +349,10 @@ function PlayerPoolView({ state, setState }) {
 
   async function savePlayer() {
     if (!form.name.trim()) return
+    if (form.fromScoresheet && (state.auctionStatus === 'live' || !state.market && !(Number(form.basePrice) > 0))) {
+      window.alert('Enter a positive base price before the auction starts.')
+      return
+    }
     if (editing) {
       await setState(s => ({ ...s, playerPool: s.playerPool.map(p => p.id === editing ? { ...p, ...form, basePrice: parseFloat(form.basePrice) } : p) }))
     } else {
@@ -377,7 +387,7 @@ function PlayerPoolView({ state, setState }) {
   }
 
   const byRole = ROLES.reduce((acc, r) => {
-    acc[r] = state.playerPool.filter(p => p.role === r).length
+    acc[r] = state.playerPool.filter(p => !p.isCaptain && p.role === r).length
     return acc
   }, {})
 
@@ -386,13 +396,13 @@ function PlayerPoolView({ state, setState }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
         <div>
           <h2 style={{ margin: 0, color: '#fff', fontSize: 22, fontFamily: "'Rajdhani', sans-serif", fontWeight: 800 }}>Player Pool</h2>
-          <div style={{ fontSize: 12, color: '#6B7280' }}>{state.playerPool.length} players total</div>
+          <div style={{ fontSize: 12, color: '#6B7280' }}>{state.playerPool.filter(p=>!p.isCaptain).length} players total</div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Btn onClick={importPool} variant="ghost" small>Import JSON</Btn>
           <Btn onClick={openAdd} variant="primary" small>+ Add Player</Btn>
           {state.playerPool.length > 0 && (
-            <Btn onClick={() => setState(s => ({ ...s, view: 'auction' }))} variant="success" small>Start Auction →</Btn>
+            <Btn onClick={() => setState(s => ({ ...s, view: 'auction' }))} variant="success" small>{state.market ? 'Open Auction →' : 'Start Auction →'}</Btn>
           )}
         </div>
       </div>
@@ -411,6 +421,15 @@ function PlayerPoolView({ state, setState }) {
           </button>
         ))}
       </div>
+
+      {!!candidates.length && <GlassCard style={{ padding: 14, marginBottom: 16 }}>
+        <SectionTitle>From scoresheet · Review for auction</SectionTitle>
+        {candidates.map(p => <Btn key={p.id} small variant="ghost" disabled={state.auctionStatus === 'live'} onClick={() => {
+          setForm({ name: p.name, role: 'All Rounder', basePrice: '', image: '', masterPlayerId: p.id, fromScoresheet: true })
+          setEditing(null)
+          setShowForm(true)
+        }}>{p.name} · Review</Btn>)}
+      </GlassCard>}
 
       {showForm && (
         <GlassCard style={{ padding: 20, marginBottom: 16 }}>
@@ -432,7 +451,7 @@ function PlayerPoolView({ state, setState }) {
             </div>
             <div>
               <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>Base Price (Cr)</div>
-              <Input type="number" value={form.basePrice} onChange={e => setForm(f => ({ ...f, basePrice: e.target.value }))} />
+              {state.market ? 'Published price' : <Input type="number" value={form.basePrice} onChange={e => setForm(f => ({ ...f, basePrice: e.target.value }))} />}
             </div>
           </div>
 
@@ -465,7 +484,9 @@ function PlayerPoolView({ state, setState }) {
             <PlayerAvatar player={p} size={44} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ color: '#E5E7EB', fontWeight: 700, fontSize: 14, fontFamily: "'Rajdhani', sans-serif", whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+              <PlayerCard state={state} player={p} compact />
               <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 3 }}>
+                {p.fromScoresheet && <span style={{ color: '#C4B5FD', fontSize: 11 }}>From scoresheet</span>}
                 <RoleBadge role={p.role} small />
                 <span style={{ fontSize: 11, color: '#8B5CF6' }}>{formatCr(p.basePrice)}</span>
               </div>
@@ -488,7 +509,7 @@ function PlayerPoolView({ state, setState }) {
 
 // ─── SquadList ───────────────────────────────────────────────────────────────
 
-function SquadList({ players, playerPool }) {
+function SquadList({ state, players, playerPool }) {
   if (!players.length) return <div style={{ color: '#4B5563', fontSize: 12, textAlign: 'center', padding: '12px 0' }}>No players yet</div>
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -500,8 +521,9 @@ function SquadList({ players, playerPool }) {
             <PlayerAvatar player={p} size={26} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: "'Rajdhani', sans-serif" }}>{p.name}</div>
+              <PlayerCard state={state} player={p} compact />
             </div>
-            <RoleBadge role={p.role} small />
+            {!state.market&&<RoleBadge role={p.role} small />}
             <div style={{ fontSize: 10, color: '#8B5CF6', whiteSpace: 'nowrap' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
           </div>
         )
@@ -517,7 +539,7 @@ function DraftBoardView({ state, selectPlayer, setActiveTab }) {
 
   const grouped = ROLES.reduce((acc, role) => {
     acc[role] = state.playerPool.filter(p =>
-      p.role === role && p.name.toLowerCase().includes(search.toLowerCase())
+      !p.isCaptain && p.role === role && p.name.toLowerCase().includes(search.toLowerCase())
     )
     return acc
   }, {})
@@ -568,6 +590,7 @@ function DraftBoardView({ state, selectPlayer, setActiveTab }) {
                     <PlayerAvatar player={p} size={32} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, color: '#E5E7EB', fontWeight: 700, fontFamily: "'Rajdhani', sans-serif", whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+              <PlayerCard state={state} player={p} compact />
                       <div style={{ fontSize: 11, color: '#8B5CF6' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
                     </div>
                   </div>
@@ -630,7 +653,7 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {state.teamA.players.map(pid => {
                   const p = getPlayerObj(pid)
-                  if (!p) return null
+                  if (!p || p.isCaptain) return null
                   const selected = tradeTeamA.includes(pid)
                   return (
                     <div key={pid} onClick={() => toggleTradePlayer('A', pid)} style={{
@@ -642,6 +665,7 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
                       <PlayerAvatar player={p} size={28} />
                       <div>
                         <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, fontFamily: "'Rajdhani', sans-serif" }}>{p.name}</div>
+              <PlayerCard state={state} player={p} compact />
                         <div style={{ fontSize: 10, color: '#8B5CF6' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
                       </div>
                       {selected && <div style={{ marginLeft: 'auto', color: '#3B82F6', fontSize: 14 }}>✓</div>}
@@ -674,7 +698,7 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {state.teamB.players.map(pid => {
                   const p = getPlayerObj(pid)
-                  if (!p) return null
+                  if (!p || p.isCaptain) return null
                   const selected = tradeTeamB.includes(pid)
                   return (
                     <div key={pid} onClick={() => toggleTradePlayer('B', pid)} style={{
@@ -686,6 +710,7 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
                       <PlayerAvatar player={p} size={28} />
                       <div>
                         <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, fontFamily: "'Rajdhani', sans-serif" }}>{p.name}</div>
+              <PlayerCard state={state} player={p} compact />
                         <div style={{ fontSize: 10, color: '#8B5CF6' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
                       </div>
                       {selected && <div style={{ marginLeft: 'auto', color: '#EC4899', fontSize: 14 }}>✓</div>}
@@ -804,7 +829,7 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
                   <button onClick={savePurse} style={{ background: '#3B82F6', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 6px', fontSize: 11 }}>✓</button>
                 </div>
               ) : (
-                <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif" }} onClick={() => startEditPurse('A')}>{formatCr(state.teamA.purse)}</div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif" }} onClick={() => !state.market && startEditPurse('A')}>{formatCr(state.teamA.purse)}</div>
               )}
             </div>
             <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 6, padding: '8px 10px' }}>
@@ -816,7 +841,8 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
         </div>
         <div style={{ flex: 1 }}>
           <SectionTitle>Squad</SectionTitle>
-          <SquadList players={state.teamA.players} playerPool={state.playerPool} />
+          <Strength state={state} side="A"/>
+          <SquadList state={state} players={state.teamA.players} playerPool={state.playerPool} />
         </div>
       </div>
 
@@ -837,6 +863,7 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
                 )}
                 <div style={{ fontSize: 9, letterSpacing: '0.25em', color: '#8B5CF6', marginBottom: 4, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700 }}>NOW AUCTIONING</div>
                 <div style={{ fontSize: 30, fontWeight: 900, color: '#fff', fontFamily: "'Rajdhani', sans-serif", lineHeight: 1, marginBottom: 8, textAlign: 'center' }}>{activePlayer.name}</div>
+                <PlayerCard state={state} player={activePlayer}/>
                 <div style={{ marginBottom: 14 }}><RoleBadge role={activePlayer.role} /></div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, width: '100%' }}>
                   <div style={{ background: 'rgba(0,0,0,0.35)', borderRadius: 8, padding: '10px 0', textAlign: 'center' }}>
@@ -879,7 +906,7 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
             <div style={{ marginBottom: 10 }}>
               <div style={{ fontSize: 10, color: '#6B7280', marginBottom: 6 }}>BID INCREMENT</div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {BID_INCREMENTS.map(inc => (
+                {(state.market ? [1,2,4,10,20].map(n=>n * state.market.publication.settings.step_lakh / 100) : BID_INCREMENTS).map(inc => (
                   <button key={inc} onClick={() => setBidIncrement(inc)} style={{
                     background: bidIncrement === inc ? 'rgba(139,92,246,0.35)' : 'rgba(255,255,255,0.04)',
                     border: `1px solid ${bidIncrement === inc ? 'rgba(139,92,246,0.7)' : 'rgba(139,92,246,0.2)'}`,
@@ -988,7 +1015,7 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
                   <button onClick={savePurse} style={{ background: '#EC4899', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 6px', fontSize: 11 }}>✓</button>
                 </div>
               ) : (
-                <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif" }} onClick={() => startEditPurse('B')}>{formatCr(state.teamB.purse)}</div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif" }} onClick={() => !state.market && startEditPurse('B')}>{formatCr(state.teamB.purse)}</div>
               )}
             </div>
             <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 6, padding: '8px 10px' }}>
@@ -1000,7 +1027,8 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
         </div>
         <div style={{ flex: 1 }}>
           <SectionTitle>Squad</SectionTitle>
-          <SquadList players={state.teamB.players} playerPool={state.playerPool} />
+          <Strength state={state} side="B"/>
+          <SquadList state={state} players={state.teamB.players} playerPool={state.playerPool} />
         </div>
       </div>
     </div>
@@ -1010,7 +1038,7 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
 // ─── Main AuctionView (admin) ─────────────────────────────────────────────────
 
 function AuctionView({ state, setState }) {
-  const [bidIncrement, setBidIncrement] = useState(1)
+  const [bidIncrement, setBidIncrement] = useState(state.market ? state.market.publication.settings.step_lakh / 100 : 1)
   const [customBid, setCustomBid] = useState('')
   const [activeTab, setActiveTab] = useState('auction')
   const [notification, setNotification] = useState(null)
@@ -1031,22 +1059,22 @@ function AuctionView({ state, setState }) {
 
   async function selectPlayer(id) {
     const p = state.playerPool.find(x => x.id === id)
-    if (!p || p.status === 'sold') return
+    if (!p || p.isCaptain || p.status === 'sold') return
     await setState(s => ({ ...s, activePlayerId: id, currentBid: p.basePrice, currentBidder: null, bidLog: [] }))
   }
 
   async function bid(team) {
     if (!activePlayer) return notify('No player selected', 'error')
     if (activePlayer.status === 'sold') return notify('Player already sold', 'error')
-    const bidAmt = state.currentBid + bidIncrement
+    const bidAmt = state.market ? (state.currentBidLakh + Math.round(bidIncrement*100))/100 : state.currentBid + bidIncrement
     const purse = team === 'A' ? state.teamA.purse : state.teamB.purse
     if (bidAmt > purse) return notify(`${team === 'A' ? state.teamA.captain : state.teamB.captain} cannot afford this bid!`, 'error')
-    await setState(s => ({
+    if (!await setState(s => ({
       ...s,
       currentBid: bidAmt,
       currentBidder: team,
       bidLog: [...s.bidLog, { team, amount: bidAmt, ts: Date.now() }]
-    }))
+    }))) return
     notify(`Team ${team} bids ${formatCr(bidAmt)}`, team === 'A' ? 'teamA' : 'teamB')
   }
 
@@ -1057,12 +1085,12 @@ function AuctionView({ state, setState }) {
     const purse = team === 'A' ? state.teamA.purse : state.teamB.purse
     if (amt > purse) return notify(`Cannot afford ${formatCr(amt)}!`, 'error')
     if (amt < state.currentBid) return notify('Bid must be higher than current bid', 'error')
-    await setState(s => ({
+    if (!await setState(s => ({
       ...s,
       currentBid: amt,
       currentBidder: team,
       bidLog: [...s.bidLog, { team, amount: amt, ts: Date.now() }]
-    }))
+    }))) return
     setCustomBid('')
     notify(`Team ${team} custom bids ${formatCr(amt)}`, team === 'A' ? 'teamA' : 'teamB')
   }
@@ -1072,12 +1100,12 @@ function AuctionView({ state, setState }) {
     const newLog = [...state.bidLog]
     newLog.pop()
     const prev = newLog[newLog.length - 1]
-    await setState(s => ({
+    if (!await setState(s => ({
       ...s,
       bidLog: newLog,
       currentBid: prev ? prev.amount : activePlayer.basePrice,
       currentBidder: prev ? prev.team : null,
-    }))
+    }))) return
     notify('Last bid undone', 'info')
   }
 
@@ -1098,7 +1126,7 @@ function AuctionView({ state, setState }) {
       ts: Date.now(),
     }
 
-    await setState(s => ({
+    if (!await setState(s => ({
       ...s,
       playerPool: s.playerPool.map(p => p.id === activePlayer.id ? { ...p, status: 'sold', soldTo: team, soldPrice: s.currentBid } : p),
       [purseKey]: { ...teamObj, purse: teamObj.purse - s.currentBid, players: [...teamObj.players, activePlayer.id] },
@@ -1108,18 +1136,18 @@ function AuctionView({ state, setState }) {
       currentBid: 0,
       currentBidder: null,
       bidLog: [],
-    }))
+    }))) return
     notify(`${activePlayer.name} SOLD to Team ${team} for ${formatCr(state.currentBid)}! 🔨`, 'success')
   }
 
   async function markUnsold() {
     if (!activePlayer) return notify('No player selected', 'error')
-    await setState(s => ({
+    if (!await setState(s => ({
       ...s,
       playerPool: s.playerPool.map(p => p.id === activePlayer.id ? { ...p, status: 'unsold' } : p),
       auctionHistory: [{ id: genId(), playerId: activePlayer.id, playerName: activePlayer.name, team: null, amount: 0, ts: Date.now(), unsold: true }, ...s.auctionHistory],
       activePlayerId: null, currentBid: 0, currentBidder: null, bidLog: [],
-    }))
+    }))) return
     notify(`${activePlayer.name} marked unsold`, 'info')
   }
 
@@ -1127,7 +1155,7 @@ function AuctionView({ state, setState }) {
     if (!state.lastSale) return notify('No sale to undo', 'error')
     const { playerId, team, amount } = state.lastSale
     const purseKey = team === 'A' ? 'teamA' : 'teamB'
-    await setState(s => ({
+    if (!await setState(s => ({
       ...s,
       playerPool: s.playerPool.map(p => p.id === playerId ? { ...p, status: 'available', soldTo: null, soldPrice: null } : p),
       [purseKey]: {
@@ -1137,7 +1165,7 @@ function AuctionView({ state, setState }) {
       },
       auctionHistory: s.auctionHistory.filter(x => x.id !== s.lastSale?.id),
       lastSale: null,
-    }))
+    }))) return
     notify('Last sale undone', 'info')
   }
 
@@ -1168,6 +1196,7 @@ function AuctionView({ state, setState }) {
   }
 
   async function confirmTrade() {
+    if (state.playerPool.some(p=>p.isCaptain && [...tradeTeamA,...tradeTeamB].includes(p.id))) return notify('Captains cannot be traded','error')
     if (!tradeTeamA.length && !tradeTeamB.length) return notify('Select players to trade', 'error')
     const cashAmt = parseFloat(tradeCash) || 0
 
@@ -1195,11 +1224,12 @@ function AuctionView({ state, setState }) {
       cashAmount: cashAmt, cashDir: tradeCashDir,
     }
 
-    await setState(s => ({
+    if (!await setState(s => ({
       ...s,
       teamA: newTeamA, teamB: newTeamB,
+      ...(s.market && [...tradeTeamA,...tradeTeamB].includes(s.lastSale?.playerId) ? {lastSale:null} : {}),
       trades: [tradeRecord, ...s.trades],
-    }))
+    }))) return
 
     setTradeTeamA([]); setTradeTeamB([]); setTradeCash(0)
     notify('Trade completed! ✅', 'success')
@@ -1222,6 +1252,7 @@ function AuctionView({ state, setState }) {
       reader.onload = async ev => {
         try {
           const data = JSON.parse(ev.target.result)
+          if (state.market || data.market) return notify('Cannot replace a pinned auction from a backup.', 'error')
           await setState(s => ({ ...s, ...data }))
           notify('Data imported!', 'success')
         } catch { notify('Invalid file', 'error') }
@@ -1233,14 +1264,14 @@ function AuctionView({ state, setState }) {
 
   async function newMatch() {
     if (!window.confirm('Start a new match? This will reset squads and purses but keep the player pool.')) return
-    await setState(s => ({
+    if (!await setState(s => ({
       ...s,
       teamA: { ...s.teamA, purse: 100, players: [] },
       teamB: { ...s.teamB, purse: 100, players: [] },
       playerPool: s.playerPool.map(p => ({ ...p, status: 'available', soldTo: null, soldPrice: null })),
       activePlayerId: null, currentBid: 0, currentBidder: null,
       auctionHistory: [], bidLog: [], trades: [], lastSale: null,
-    }))
+    }), {type:'new'})) return
     notify('New match started! 🏏', 'success')
   }
 

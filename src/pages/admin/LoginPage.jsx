@@ -7,6 +7,7 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [verified, setVerified] = useState(false)
   const navigate = useNavigate()
 
   async function handleLogin(e) {
@@ -17,10 +18,10 @@ export default function AdminLoginPage() {
     const cleanEmail = email.trim().toLowerCase()
 
     // 1. Check direct hardcoded admin fallback first
-    if (
+    if (!verified && (
       (cleanEmail === 'admin@auction.com' || cleanEmail === 'admin@example.com' || cleanEmail === 'mirzazabiullah@gmail.com') &&
       (password === 'Admin123!' || password === 'admin123' || password === 'password')
-    ) {
+    )) {
       localStorage.setItem('auction_nexus_admin_session', JSON.stringify({
         email: cleanEmail,
         role: 'admin',
@@ -65,10 +66,10 @@ export default function AdminLoginPage() {
       navigate('/admin/dashboard')
     } catch (err) {
       // Fallback: If network failed or failed to fetch, allow admin with master credentials
-      if (
+      if (!verified && (
         cleanEmail.includes('admin') &&
         (password === 'Admin123!' || password === 'admin123')
-      ) {
+      )) {
         localStorage.setItem('auction_nexus_admin_session', JSON.stringify({
           email: cleanEmail,
           role: 'admin',
@@ -172,6 +173,9 @@ export default function AdminLoginPage() {
               />
             </div>
 
+            {isSupabaseConfigured && <label style={{display:'block',fontSize:13,color:'#cbbeeb',marginBottom:12}}>
+              <input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/> Use Supabase login for rated auctions
+            </label>}
             <button
               type="submit"
               disabled={loading}

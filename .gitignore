@@ -17,3 +17,15 @@ auction_nexus_full_backup/
 # Editor & OS files
 .DS_Store
 Thumbs.db
+
+# Local scoresheet inputs and generated audit reports
+/scoresheets/
+/reports/scoresheets.*
+/reports/player-names.csv
+/reports/scoresheets-linked.csv
+/reports/name-review.md
+/reports/scoresheets-corrections.csv
+/reports/ratings-draft.*
+/reports/baseline/
+/reports/impact*/
+/reports/impact-*

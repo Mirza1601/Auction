@@ -1,3 +1,4 @@
+import { PlayerCard } from '../ratings/Published.jsx'
 import { useState, useEffect, useRef } from 'react'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
 
@@ -206,7 +207,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
       setState(s => ({
         ...s,
         playerPool: s.playerPool.map(p => {
-          if (p.masterPlayerId === playerId || p.name.toLowerCase() === formName.toLowerCase()) {
+          if (p.masterPlayerId === playerId || !state.market && p.name.toLowerCase() === formName.toLowerCase()) {
             return {
               ...p,
               name: playerRecord.name,
@@ -246,7 +247,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
   // Add / Remove from Active Auction Pool
   function toggleAuctionParticipation(player) {
     const isAlreadyInAuction = state.playerPool.some(
-      p => p.masterPlayerId === player.id || p.name.toLowerCase() === player.name.toLowerCase()
+      p => p.masterPlayerId === player.id || !state.market && p.name.toLowerCase() === player.name.toLowerCase()
     )
 
     if (isAlreadyInAuction) {
@@ -256,7 +257,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
       setState(s => ({
         ...s,
         playerPool: s.playerPool.filter(
-          p => p.masterPlayerId !== player.id && p.name.toLowerCase() !== player.name.toLowerCase()
+          p => p.masterPlayerId !== player.id && (state.market || p.name.toLowerCase() !== player.name.toLowerCase())
         )
       }))
       notify(`${player.name} removed from current auction (Profile preserved in Library)`, 'info')
@@ -421,8 +422,9 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
           gap: 16
         }}>
           {filteredPlayers.map(p => {
+            const member = state.playerPool.find(x => (x.masterPlayerId||x.id) === p.id)
             const inAuction = state.playerPool.some(
-              poolP => poolP.masterPlayerId === p.id || poolP.name.toLowerCase() === p.name.toLowerCase()
+              poolP => poolP.masterPlayerId === p.id || !state.market && poolP.name.toLowerCase() === p.name.toLowerCase()
             )
             const roleColor = ROLE_COLORS[p.role] || '#8B5CF6'
 
@@ -506,8 +508,9 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                 </div>
 
                 {/* Actions */}
+                <PlayerCard state={state} player={member||p} compact/>
                 <div style={{ display: 'flex', gap: 6, marginTop: 'auto', paddingTop: 6 }}>
-                  <button
+                  {!member?.isCaptain && <button
                     onClick={() => toggleAuctionParticipation(p)}
                     style={{
                       flex: 1,
@@ -519,7 +522,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                     }}
                   >
                     {inAuction ? '− Remove from Auction' : '+ Add to Auction'}
-                  </button>
+                  </button>}
 
                   <button
                     onClick={() => openEditModal(p)}
@@ -742,3 +745,4 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
     </div>
   )
 }
+

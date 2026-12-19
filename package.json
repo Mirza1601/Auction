@@ -5,11 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --test tests/scoresheets.test.js tests/identities.test.js tests/ratings.test.js tests/market.test.js",
+    "audit:scoresheets": "node scripts/audit-scoresheets.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "ratings:draft": "node scripts/draft-ratings.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
+    "pdfjs-dist": "^5.4.624",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.5"

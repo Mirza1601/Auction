@@ -1,3 +1,4 @@
+import { PlayerCard, Strength } from '../ratings/Published.jsx'
 import { useAuctionState } from '../hooks/useAuctionState'
 
 const ROLE_COLORS = {
@@ -170,7 +171,7 @@ export default function AudiencePage() {
       `}</style>
 
       {/* Header */}
-      <div style={{
+      <div className="audience-top" style={{
         background: 'rgba(8,0,16,0.95)', borderBottom: '1px solid rgba(139,92,246,0.2)',
         padding: '10px 24px', display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0
       }}>
@@ -207,7 +208,7 @@ export default function AudiencePage() {
             ))}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr 260px', gap: 16 }}>
+          <div className="audience-grid" style={{ display: 'grid', gridTemplateColumns: '260px 1fr 260px', gap: 16 }}>
 
             {/* Team A */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -230,6 +231,7 @@ export default function AudiencePage() {
                     </div>
                   </div>
                   <div style={{ fontSize: 10, color: '#4B7BA6' }}>{state.teamA?.players?.length || 0} PLAYERS ACQUIRED</div>
+                  <Strength state={state} side="A"/>
                 </div>
                 <div style={{ marginTop: 12 }}>
                   <SectionTitle>Squad</SectionTitle>
@@ -242,8 +244,9 @@ export default function AudiencePage() {
                           <PlayerAvatar player={p} size={26} />
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: "'Rajdhani', sans-serif" }}>{p.name}</div>
+                            <PlayerCard state={state} player={p} compact/>
                           </div>
-                          <RoleBadge role={p.role} />
+                          {!state.market&&<RoleBadge role={p.role} />}
                           <div style={{ fontSize: 10, color: '#8B5CF6', whiteSpace: 'nowrap' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
                         </div>
                       )
@@ -274,8 +277,9 @@ export default function AudiencePage() {
                     <div style={{ fontSize: 9, letterSpacing: '0.25em', color: '#8B5CF6', marginBottom: 4, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700 }}>NOW AUCTIONING</div>
                     <div style={{ fontSize: 32, fontWeight: 900, color: '#fff', fontFamily: "'Rajdhani', sans-serif", lineHeight: 1, marginBottom: 10, textAlign: 'center' }}>{activePlayer.name}</div>
                     <div style={{ marginBottom: 16 }}><RoleBadge role={activePlayer.role} /></div>
+                    <PlayerCard state={state} player={activePlayer}/>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, width: '100%' }}>
+                    <div className="broadcast-bid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, width: '100%' }}>
                       <div style={{ background: 'rgba(0,0,0,0.35)', borderRadius: 8, padding: '12px 0', textAlign: 'center' }}>
                         <div style={{ fontSize: 9, color: '#6B7280', letterSpacing: '0.1em', marginBottom: 4 }}>BASE PRICE</div>
                         <div style={{ fontSize: 18, fontWeight: 800, color: '#A78BFA', fontFamily: "'Rajdhani', sans-serif" }}>{formatCr(activePlayer.basePrice)}</div>
@@ -374,6 +378,7 @@ export default function AudiencePage() {
                     </div>
                   </div>
                   <div style={{ fontSize: 10, color: '#7A3A5A' }}>{state.teamB?.players?.length || 0} PLAYERS ACQUIRED</div>
+                  <Strength state={state} side="B"/>
                 </div>
                 <div style={{ marginTop: 12 }}>
                   <SectionTitle>Squad</SectionTitle>
@@ -386,8 +391,9 @@ export default function AudiencePage() {
                           <PlayerAvatar player={p} size={26} />
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: "'Rajdhani', sans-serif" }}>{p.name}</div>
+                            <PlayerCard state={state} player={p} compact/>
                           </div>
-                          <RoleBadge role={p.role} />
+                          {!state.market&&<RoleBadge role={p.role} />}
                           <div style={{ fontSize: 10, color: '#8B5CF6', whiteSpace: 'nowrap' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
                         </div>
                       )
@@ -404,7 +410,7 @@ export default function AudiencePage() {
             <GlassCard style={{ padding: 20 }}>
               <SectionTitle>Player Pool</SectionTitle>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 }}>
-                {(state.playerPool || []).map(p => {
+                {(state.playerPool || []).filter(p=>!p.isCaptain).map(p => {
                   const statusColors = {
                     available: { border: 'rgba(139,92,246,0.3)', bg: 'rgba(18,9,31,0.7)' },
                     sold: { border: 'rgba(34,197,94,0.4)', bg: 'rgba(34,197,94,0.05)' },
@@ -424,6 +430,7 @@ export default function AudiencePage() {
                         <PlayerAvatar player={p} size={30} />
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: 12, color: '#E5E7EB', fontWeight: 700, fontFamily: "'Rajdhani', sans-serif", whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+                            <PlayerCard state={state} player={p} compact/>
                           <div style={{ fontSize: 10, color: '#8B5CF6' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
                         </div>
                       </div>

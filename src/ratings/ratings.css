@@ -1,0 +1,130 @@
+.rating-view h1 small,
+.rating-tags em {
+  background: #30204e;
+  color: #dbcbff;
+  border: 1px solid #594080;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-style: normal;
+}
+.rating-view .rating-tags {
+  display: inline-flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.rating-view .rating-scroll {
+  overflow: auto;
+  margin-top: 18px;
+  border: 1px solid #412963;
+  border-radius: 12px;
+}
+.rating-view table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #120d20;
+  font-variant-numeric: tabular-nums;
+}
+.rating-view td,
+.rating-view th {
+  white-space: nowrap;
+  padding: 9px;
+  text-align: right;
+  border-bottom: 1px solid #302241;
+}
+.rating-view th {
+  background: #26183c;
+  color: #cbb3fb;
+}
+.rating-view td:first-child,
+.rating-view th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: #1b112c;
+}
+.rating-view td:first-child button {
+  margin: 0;
+  padding: 4px 8px;
+}
+.rating-view tr:hover td {
+  background: #27193b;
+}
+.rating-view .overall {
+  color: #7cf3c5;
+  font-size: 19px;
+  font-weight: 700;
+}
+.rating-inputs,
+.skill-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.skill-columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.rating-inputs input {
+  width: 100%;
+  display: block;
+  padding: 9px;
+  border: 1px solid #5f438b;
+  background: #110921;
+  color: white;
+  border-radius: 6px;
+  font-size: 16px;
+}
+.rating-view small {
+  color: #baaecd;
+  display: block;
+}
+.rating-view .sub-score {
+  margin-top: 16px;
+}
+.rating-view progress {
+  height: 10px;
+  width: 100%;
+  accent-color: #b48cfe;
+  display: block;
+}
+.rating-view h1 small {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.rating-view .diagnostics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-block: 16px;
+}
+.diagnostics article {
+  min-width: 0;
+}
+.distribution {
+  display: flex;
+  align-items: end;
+  overflow-x: auto;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  padding: 12px 0;
+}
+.distribution > div {
+  flex: 1;
+  min-width: 24px;
+  text-align: center;
+}
+.distribution i {
+  display: block;
+  margin: 5px auto;
+  width: 85%;
+  background: linear-gradient(#cbb3fb, #8559cc);
+  border-radius: 4px 4px 0 0;
+}
+.rating-view td small {
+  max-width: 210px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}

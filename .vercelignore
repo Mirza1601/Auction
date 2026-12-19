@@ -1,0 +1,11 @@
+.env*
+.vscode/
+auction_nexus_full_backup/
+reports/
+scoresheets/
+player_pics/
+scripts/
+supabase/
+tests/
+*.sql
+*.pdf
