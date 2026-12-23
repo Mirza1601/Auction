@@ -141,6 +141,8 @@ export function validateSettings(s) {
 }
 
 export function validateProfile(p) {
+  if (p.pureBatter != null && typeof p.pureBatter !== 'boolean')
+    throw Error('Pure batter must be on or off.')
   priceLakh(null, pricingDefaults, p.priceLakh)
   for (const key of ['bat', 'bowl', 'field', 'overall']) {
     if (p[key] != null && (!Number.isFinite(p[key]) || p[key] < 0 || p[key] > 5))
@@ -249,7 +251,10 @@ export function qualities(totals, players, s = defaults, profiles = {}) {
   validateSettings(s)
   const data = players.map(({ id, name }) => {
     const t = totals.get(id) || zero()
-    return { id, name, t, r: rates(t, s) }
+    const r = rates(t, s)
+    // Preserve the scorecard, but do not use an excluded discipline to set percentiles.
+    if (profiles[id]?.pureBatter) r.economy = r.wickets = null
+    return { id, name, t, r }
   })
   const pools = {}
   for (const [key, skill] of Object.entries(skills)) {
@@ -263,12 +268,17 @@ export function qualities(totals, players, s = defaults, profiles = {}) {
   return data.map(({ id, name, t, r }) => {
     const profile = profiles[id] || {}
     validateProfile(profile)
+    const pureBatter = !!profile.pureBatter
     const values = {},
       parts = {},
       priors = {},
       unrated = [],
       skillProvisional = []
     for (const [key, skill] of Object.entries(skills)) {
+      if (pureBatter && key === 'bowl') {
+        unrated.push(key)
+        continue
+      }
       const n = t[skill.exposure],
         k = s['k_' + key],
         prior = profile[key] ?? participationPrior(n, s['full_' + key], s)
@@ -294,20 +304,21 @@ export function qualities(totals, players, s = defaults, profiles = {}) {
     }
     const { bat, bowl, field } = values
     const batting = t.faced >= s.min_bat,
-      bowling = t.bowled >= s.min_bowl
+      bowling = !pureBatter && t.bowled >= s.min_bowl
     const coverage = batting ? (bowling ? 'Complete' : 'Bat only') : bowling ? 'Bowl only' : 'Unproven'
-    const blend = skillBlend(bat, bowl, field, s)
+    const blend = skillBlend(bat, pureBatter ? 0 : bowl, field, s)
     return {
       id,
       name,
       counts: t,
+      pureBatter,
       coverage,
       unrated,
       skillProvisional,
       priors,
       parts,
       bat: scale(bat),
-      bowl: scale(bowl),
+      bowl: pureBatter ? null : scale(bowl),
       field: scale(field),
       batWeight: blend.batWeight,
       bowlWeight: blend.bowlWeight,
@@ -344,7 +355,7 @@ export function finish(base, summary, s, profiles = {}, previous = []) {
       average: null,
       heroes: 0,
     }
-    const priors = [profile.bat, profile.bowl].filter((x) => x != null)
+    const priors = [profile.bat, p.pureBatter ? null : profile.bowl].filter((x) => x != null)
     const impactPrior = priors.length ? priors.reduce((a, b) => a + b, 0) / priors.length : s.neutral
     const pct = m ? percentile(sums.average, pool) : null
     const raw = pct == null ? null : interpolate(pct, s.anchors)
@@ -383,7 +394,11 @@ export function calculate(
   const stats = aggregate(index, state)
   const used = new Set([...stats.totals.keys(), ...Object.values(book.aliases).flat()])
   const roster = players.filter((p) => used.has(p.id) || !book.aliases[normalize(p.name)]?.length)
-  const base = qualities(stats.totals, roster, settings, profiles)
+  const effective = { ...profiles }
+  for (const id of book.pureBatters || []) {
+    effective[id] = { pureBatter: true, ...profiles[id] }
+  }
+  const base = qualities(stats.totals, roster, settings, effective)
   const { summary, history, events, constants } = scoreMatches(index, state, stats, base, settings)
   const ratings = finish(base, summary, settings, profiles, previous)
   return { ...stats, ratings, history, events, constants, health: health(ratings, settings) }
@@ -427,6 +442,7 @@ export function ratingCSV(rows) {
       field: stars(p.field),
       unrated: p.unrated.join(' '),
       coverage: p.coverage,
+      pureBatter: p.pureBatter,
       provisional: p.provisional,
       manual: p.manual,
       basePriceLakh: p.basePriceLakh,

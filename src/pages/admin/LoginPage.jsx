@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div
+    <div className="sign-in"
       style={{
         minHeight: '100vh',
         background: '#080010',
@@ -123,7 +123,7 @@ export default function AdminLoginPage() {
                 EMAIL
               </div>
               <input
-                type="email"
+                type="email" aria-label="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email address"
@@ -148,7 +148,7 @@ export default function AdminLoginPage() {
                 PASSWORD
               </div>
               <input
-                type="password"
+                type="password" aria-label="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"

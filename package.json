@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test tests/scoresheets.test.js tests/identities.test.js tests/ratings.test.js tests/market.test.js",
+    "test": "node --test tests/scoresheets.test.js tests/identities.test.js tests/ratings.test.js tests/market.test.js tests/lifetime.test.js",
     "audit:scoresheets": "node scripts/audit-scoresheets.mjs",
+    "stats:build": "node scripts/build-lifetime-stats.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "ratings:draft": "node scripts/draft-ratings.mjs"

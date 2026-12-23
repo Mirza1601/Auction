@@ -45,7 +45,9 @@ export function scoreMatches(index, state, stats, base, s) {
     summary = new Map()
   const sum = (k) => [...stats.totals.values()].reduce((n, t) => n + t[k], 0)
   const batRpb = sum('faced') ? sum('runs') / sum('faced') : 0
-  const bowlRpb = sum('bowled') ? sum('conceded') / sum('bowled') : 0
+  const ratedBowlers = base.filter((p) => !p.pureBatter)
+  const bowled = ratedBowlers.reduce((n, p) => n + p.counts.bowled, 0)
+  const bowlRpb = bowled ? ratedBowlers.reduce((n, p) => n + p.counts.conceded, 0) / bowled : 0
   for (const hash of stats.included) {
     const game = index.matches.get(hash),
       { links } = state.games.get(hash)
@@ -82,8 +84,8 @@ export function scoreMatches(index, state, stats, base, s) {
           const id = links[i + ':' + j + ':' + kind]
           return {
             id,
-            n: kind === 'bat' ? row.balls : balls(row.overs),
-            q: quality(who.get(id)[kind] / 20, s),
+            n: kind === 'bat' ? row.balls : who.get(id).pureBatter ? 0 : balls(row.overs),
+            q: who.get(id)[kind] == null ? 1 : quality(who.get(id)[kind] / 20, s),
           }
         })
       }
@@ -107,7 +109,8 @@ export function scoreMatches(index, state, stats, base, s) {
           const recipient = links[i + ':' + j + ':' + slot]
           if (!recipient) throw Error('Missing credit for ' + game.row.file)
           const e = entry(recipient, 1 - i)
-          const earned = s[kind + '_value'] * q
+          const excluded = kind === 'wicket' && who.get(recipient).pureBatter
+          const earned = excluded ? 0 : s[kind + '_value'] * q
           if (kind === 'wicket') e.bowlImpact += earned
           else e.fieldImpact += earned
           events.push({
@@ -145,6 +148,7 @@ export function scoreMatches(index, state, stats, base, s) {
       for (const [id, t] of bowling) {
         const e = entry(id, 1 - i),
           q = opposition(batters, id)
+        if (who.get(id).pureBatter) continue
         e.oppositionByInnings.push({ innings: i + 1, against: 'bat', quality: q, balls: t.balls })
         e.bowlImpact += adjust(t.balls * bowlRpb - t.runs, q)
       }
@@ -162,7 +166,13 @@ export function scoreMatches(index, state, stats, base, s) {
       e.oppBatQuality = mean('bat')
       if (!history.has(id)) history.set(id, [])
       history.get(id).push(e)
-      const t = summary.get(id) || { batImpact: 0, bowlImpact: 0, fieldImpact: 0, total: 0, heroes: 0 }
+      const t = summary.get(id) || {
+        batImpact: 0,
+        bowlImpact: 0,
+        fieldImpact: 0,
+        total: 0,
+        heroes: 0,
+      }
       for (const k of ['batImpact', 'bowlImpact', 'fieldImpact', 'total']) t[k] += e[k]
       if (e.hero) t.heroes++
       t.average = t.total / history.get(id).length

@@ -10,7 +10,10 @@ const { chromium } = createRequire(import.meta.url)('playwright-core')
 const { output } = await build({
   mode: 'mock',
   build: { write: false },
-  define: { 'import.meta.env.VITE_SUPABASE_URL': "''", 'import.meta.env.VITE_SUPABASE_ANON_KEY': "''" },
+  define: {
+    'import.meta.env.VITE_SUPABASE_URL': "''",
+    'import.meta.env.VITE_SUPABASE_ANON_KEY': "''",
+  },
 })
 const server = createServer((req, res) => {
   const item =
@@ -125,6 +128,7 @@ try {
     clean.once('dialog', (d) => d.accept())
     await clean.locator('input[type=file]').setInputFiles('reports/player-names.csv')
     await clean.getByText(/Decision log/).waitFor()
+    await clean.waitForFunction(() => localStorage.getItem('auction_identity_book_v1') != null)
     const decisions = await clean.evaluate(() =>
       JSON.parse(localStorage.getItem('auction_identity_book_v1')),
     )
@@ -161,6 +165,14 @@ try {
       expected.events.filter((e) => e.playerId === first.id).length,
     )
     assert.equal(await clean.locator('progress').count(), 8)
+    const pure = clean.getByRole('checkbox', { name: /Pure batter/ })
+    await pure.check()
+    await tab('Save player settings')
+    await clean.getByText('Bowling excluded', { exact: true }).waitFor()
+    assert.equal(await clean.locator('progress').count(), 6)
+    await pure.uncheck()
+    await tab('Save player settings')
+    await clean.getByText('Bowling excluded', { exact: true }).waitFor({ state: 'hidden' })
     await clean.getByLabel('Overall override').fill('4.9')
     await tab('Save player settings')
     await clean.getByText(first.name + ' · 4.9').waitFor()
@@ -171,11 +183,11 @@ try {
     await tab('Matches')
     await clean.getByText('Void match', { exact: true }).first().click()
     await tab('Ratings')
-    await clean.getByText(/28 matches ·/).waitFor()
+    await clean.getByText(`${expected.included.length - 1} matches ·`).waitFor()
     await tab('Matches')
     await tab('Restore match')
     await tab('Ratings')
-    await clean.getByText(/29 matches · 33 ranked/).waitFor()
+    await clean.getByText(`${expected.included.length} matches · 33 ranked`).waitFor()
     await tab('Recalculate')
     await tab('Before and after')
     if (baseline) {
@@ -209,7 +221,7 @@ try {
     await clean
       .locator('input[type=file]')
       .setInputFiles(['reports/player-names.csv', 'reports/scoresheets-linked.csv'])
-    await clean.getByText(/29 committed matches/).waitFor()
+    await clean.getByText(`${expected.included.length} committed matches`).waitFor()
     await tab('Ratings')
     await clean.getByRole('button', { name: 'Recalculate' }).click()
     const spectator = await clean.context().newPage()
@@ -284,7 +296,8 @@ try {
     await tab('Go to Auction →')
     await tab('▶ Start Auction')
     await tab('Next [N]')
-    await spectator.locator('.player-rating:visible').first().waitFor()
+    await spectator.locator('.lot-foot summary').click()
+    await spectator.locator('.lot-foot .player-rating:visible').waitFor()
     assert.ok(await spectator.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     const lot = await readAuction()
     assert.equal(lot.market.locked, true)
@@ -307,7 +320,9 @@ try {
     await tab('Trade Center')
     const bought = (await readAuction()).teamA.players[1]
     await clean
-      .getByText((await readAuction()).playerPool.find((p) => p.id === bought).name, { exact: true })
+      .getByText((await readAuction()).playerPool.find((p) => p.id === bought).name, {
+        exact: true,
+      })
       .first()
       .click()
     await clean.getByPlaceholder('0', { exact: true }).fill('2')
@@ -320,8 +335,9 @@ try {
     assert.equal(final.teamB.purseLakh, 9800)
     assert.deepEqual(final.teamA.players, [ids[0]])
     assert.deepEqual(final.market.publication, frozen)
-    for (const team of [final.teamA, final.teamB]) {
-      await spectator
+    for (const [i, team] of [final.teamA, final.teamB].entries()) {
+      await spectator.locator('.team-picker button').nth(i).click()
+      await spectator.locator('.team-funds')
         .getByText('₹' + (team.purseLakh / 100).toFixed(1) + ' Cr', { exact: true })
         .first()
         .waitFor()

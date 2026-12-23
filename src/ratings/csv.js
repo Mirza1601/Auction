@@ -170,10 +170,11 @@ export function fromCSV(text) {
 const nameColumns = ['record', 'key', 'name', 'time', 'action', 'before', 'after', 'counts']
 export function identityCSV(book) {
   const lines = [nameColumns.join(',')]
+  const role = (p) => (book.pureBatters?.includes(p.id) ? 'pure_batter' : '')
   for (const p of book.directory || [])
-    lines.push(['reference', p.id, p.name, '', '', '', '', ''].map(quote).join(','))
+    lines.push(['reference', p.id, p.name, '', role(p), '', '', ''].map(quote).join(','))
   for (const p of book.created)
-    lines.push(['profile', p.id, p.name, '', '', '', '', ''].map(quote).join(','))
+    lines.push(['profile', p.id, p.name, '', role(p), '', '', ''].map(quote).join(','))
   for (const a of book.audit)
     lines.push(
       [
@@ -198,6 +199,10 @@ export function restoreIdentities(text) {
   const book = { revision: 1, aliases: {}, audit: [], created: [] }
   for (const [index, line] of lines.entries()) {
     const r = parseLine(line, index + 2, nameColumns)
+    if (r.record === 'reference' || r.record === 'profile') {
+      if (r.action && r.action !== 'pure_batter') throw Error('Unknown rating role')
+      if (r.action) (book.pureBatters ??= []).push(r.key)
+    }
     if (r.record === 'reference') {
       book.directory ||= []
       if (!r.key || !r.name.trim() || book.directory.some((p) => p.id === r.key))

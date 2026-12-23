@@ -84,7 +84,7 @@ export function PlayerCard({ state, player, compact = false }) {
                 {k === 'bat' ? 'BAT' : k === 'bowl' ? 'BOW' : 'FLD'} {unknown ? '—' : stars(c[k])}
               </b>
               {unknown ? (
-                <small>Unrated</small>
+                <small>{c.pureBatter && k === 'bowl' ? 'Excluded' : 'Unrated'}</small>
               ) : (
                 skill.parts.map((key) => (
                   <small key={key}>

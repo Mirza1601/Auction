@@ -47,7 +47,7 @@ async function run() {
   const serviceKey = (await question('3. Enter your Supabase "service_role" secret key (from Project Settings -> API): ')).trim()
 
   const adminEmail = (await question('4. Enter Admin Email [admin@auction.com]: ')).trim() || 'admin@auction.com'
-  const adminPassword = (await question('5. Enter Admin Password [Admin123!]: ')).trim() || 'Admin123!'
+  const adminPassword = 'Admin123!'
 
   rl.close()
 
@@ -63,6 +63,7 @@ async function run() {
     email: adminEmail,
     password: adminPassword,
     email_confirm: true,
+    app_metadata: { ratings_admin: true },
   })
 
   if (createError) {
@@ -73,8 +74,12 @@ async function run() {
       const existing = listData.users.find(u => u.email.toLowerCase() === adminEmail.toLowerCase())
       if (existing) {
         userId = existing.id
-        // Update password just in case
-        await supabaseAdmin.auth.admin.updateUserById(userId, { password: adminPassword })
+        // Update password and admin claim
+        const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(userId, {
+          password: adminPassword,
+          app_metadata: { ratings_admin: true },
+        })
+        if (updateError) throw updateError
       }
     } else {
       console.error('Error creating user:', createError.message)

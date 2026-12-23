@@ -1,0 +1,312 @@
+/* Live updates and focus states also apply to the desktop broadcast. */
+:root {--edge: #493462; --muted:#c2b7d4; --ink:#f7f5ff; --panel:#170f25; --pad:clamp(.625rem,3vw,1.25rem)}
+body {min-height:100dvh}
+@media(max-width:1023px){#root{height:auto;min-height:100dvh;color:var(--ink);color-scheme:dark}}
+:focus-visible {outline:3px solid #fde68a !important; outline-offset:2px}
+button,summary,[role=button],a {touch-action:manipulation}
+input,select,textarea {scroll-margin-block:5rem}
+.link-status {display:inline-flex;align-items:center;gap:.45em;color:#ffda95;font-size:.8125rem;font-weight:600;line-height:1.4}
+.link-status::before {content:"";width:.58em;height:.58em;border-radius:50%;background:currentColor;flex:none}
+.link-status[data-state=Connected] {color:#7ceabe}
+.link-status[data-state=Offline]{color:#ffabab}
+.feed-wait {display:grid;justify-items:center;align-content:center;gap:1rem;min-height:100dvh;font:1rem system-ui}
+.feed-notice:not(:empty) {position:fixed;bottom:calc(.75rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,26rem);text-align:left;max-width:92%;z-index:99;background:#e6daff;color:#211139;font:700 1rem/1.35 system-ui;border-radius:14px;padding:.8rem 1rem;box-shadow:0 6px 28px #09001290;pointer-events:none;overflow-wrap:anywhere}
+.feed-notice.high:not(:empty){top:calc(.5rem + env(safe-area-inset-top));bottom:auto}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:1023px){
+  html {font:100%/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+  body,#root :is(div,button,input,select,textarea,span,a,small,strong,h1,h2,h3,b,summary,section,article) {font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;letter-spacing:normal!important}
+  #root {font-size:1rem;overflow-wrap:anywhere}
+  #root * {min-width:0}
+  #root :is(button,a,summary,input:not([type=hidden]),textarea,select,[role=button]){min-width:44px!important;min-height:44px!important;max-width:100%;font-size:1rem!important;line-height:1.25;white-space:normal;overflow-wrap:break-word;cursor:pointer;touch-action:manipulation}
+  #root :is(input,textarea,select){width:100%;cursor:auto}
+  #root input[type=checkbox]{width:44px;vertical-align:middle}
+  #root :is(a,summary){padding-block:.6rem}
+  #root a {display:inline-flex;align-items:center;justify-content:center}
+  #root :is(button,a,summary)[disabled]{cursor:default}
+  #root img {max-width:100%}
+  #root .player-rating {font-size:1rem}
+  #root .player-rating small,#root .compact-rating,#root small {font-size:.8125rem}
+  #root .player-rating header>b{white-space:normal}
+  #root .compact-rating {grid-column:1/-1}
+  #root .compact-rating summary {color:#ddcaff;font-weight:600;font-size:.9375rem!important;cursor:pointer}
+  #root .compact-rating[open] {width:100%}
+  #root .player-rating .discipline {grid-template-columns:1fr;gap:1rem}
+  #root .player-rating .discipline small {line-height:1.6}
+  .viewer,.dashboard,.sign-in {min-height:100dvh!important;padding-top:env(safe-area-inset-top)!important;padding-left:env(safe-area-inset-left)!important;padding-right:env(safe-area-inset-right)!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+  .viewer {background:radial-gradient(ellipse at 40% 0,#29154e,transparent 40rem),#0b0714;color:var(--ink);font-variant-numeric:tabular-nums}
+  .viewer-header {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.5rem var(--pad);background:#100a1c;border-bottom:1px solid #42305e}
+  .viewer-header>div {display:grid;margin-right:auto}
+  .viewer-header b {font-size:1.0625rem;letter-spacing:-.04em!important}
+  .viewer-header b span {color:#bd9aff}
+  .viewer-header a {color:#ded4ef;font-size:.875rem!important;text-decoration:none}
+  .status-chip {text-transform:uppercase;font-size:.8125rem;line-height:1.5;font-weight:750;color:#e3d2ff;border:1px solid #65508b;border-radius:2rem;padding:.22rem .625rem}
+  .viewer main {padding:var(--pad);max-width:62rem;margin:auto}
+  .live-lot,.viewer-panel {border:1px solid var(--edge);border-radius:1rem;background:var(--panel);margin-bottom:.75rem;padding:1rem}
+  .live-lot {border-color:#7657b0;background:radial-gradient(ellipse at 90% 0%,#44236770,transparent 60%),linear-gradient(135deg,#211537,#160e25);box-shadow:0 8px 24px #08011540;color:var(--ink);font-variant-numeric:tabular-nums}
+  .lot-person {display:flex;align-items:center;gap:1rem}
+  .portrait {display:grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;object-fit:cover;background:linear-gradient(145deg,#9767ee,#5520a3);border:1px solid #be99ff;border-radius:.8rem;color:white;font-weight:800}
+  .lot-person .portrait {width:clamp(4rem,20vw,6rem);height:clamp(4rem,20vw,6rem);font-size:1.85rem;border-radius:1.1rem;box-shadow:0 4px 18px #16042c}
+  .lot-person h1 {font-size:clamp(1.5rem,6vw,2rem);line-height:1.2;margin:.125rem 0}
+  .eyebrow {display:block;text-transform:uppercase;letter-spacing:.085em!important;font-size:.8125rem;font-weight:700;color:#cbb4ff}
+  .lot-role,.lot-foot,.viewer small {color:var(--muted)}
+  .lot-role {font-size:.9375rem}
+  .lot-bid {margin-top:1rem;text-align:center;padding:1rem .5rem;border-block:1px solid #594176;background:#0b071640}
+  .lot-bid strong {display:block;font-size:clamp(2rem,12vw,3.5rem);font-weight:800;line-height:1.25;letter-spacing:-.045em!important;margin:.125rem auto .5rem;color:#fff;min-height:1.25em}
+  .lot-leader {font-size:.9375rem;color:#d7cce9}
+  .lot-leader b {font-size:1rem;margin-inline-start:.3rem;color:#abceff}
+  [data-leader=B] .lot-leader b {color:#ffbbde}
+  .lot-foot {display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding-top:.5rem;font-size:.875rem}
+  .lot-foot b,.viewer-panel h2 {color:var(--ink)}
+  .lot-foot .compact-rating[open]{flex-basis:100%}
+  .lot-empty {padding:1rem 0;text-align:center;display:grid;gap:.8rem}
+  .viewer-panel {padding:.875rem 1rem}
+  .viewer-panel h2 {font-size:1.25rem;line-height:1.3}
+  .viewer-panel h3 {font-size:1.0625rem;margin-top:1rem}
+  .viewer-panel p {color:var(--muted);margin-block:.6rem}
+  .viewer-panel ul,.viewer-panel ol {list-style:none}
+  .feed-history {padding:.25rem 1rem}
+  .feed-history>summary {font-weight:650;line-height:1.5!important;color:#efe7ff}
+  .feed-history>summary span {float:right;color:#d5bbff;font-variant-numeric:tabular-nums}
+  .feed-history li {display:flex;align-items:center;justify-content:space-between;gap:.6rem;border-top:1px solid var(--edge);padding:.75rem 0}
+  .viewer small {display:block}
+  .viewer-player {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.25rem .65rem;padding:.75rem 0;border-top:1px solid #493762}
+  .viewer-player .player-price {text-align:right;font-size:.9375rem;font-weight:600}
+  .player-price small,.pool-stats small {text-transform:capitalize}
+  .team-picker,.name-pages {display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin:0 0 1rem}
+  .team-picker button {flex:1;align-self:stretch;font:inherit;background:#100a1e;border:1px solid #604b80;border-radius:.7rem;color:#ddd2eb;padding:.6rem .35rem}
+  .team-picker button[aria-pressed=true] {background:#452985;color:white;box-shadow:inset 0 -3px #c2a0ff;border-color:#ae89ff;font-weight:700}
+  .team-view>span {font-size:.875rem;color:var(--muted)}
+  .team-funds,.pool-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.875rem 0;background:#100921;border-radius:.75rem;padding:.75rem .5rem}
+  .team-funds>div,.pool-stats>div {text-align:center}
+  .team-funds b,.slots {display:block;font-weight:700;color:#d9c4ff}
+  .pool-stats {grid-template-columns:repeat(4,1fr)}
+  .viewer-panel .strength {font-size:1rem;color:#d2baff}
+  .viewer .compact-rating summary {display:list-item}
+  .dashboard .admin-header,.auction-status,.auction-nav {padding:.5rem var(--pad)!important;gap:.5rem!important;flex-wrap:wrap}
+  #root .dashboard :is([style*="font-size: 8"],[style*="font-size: 9"],[style*="font-size: 10px"],[style*="font-size: 11px"],[style*="font-size: 12px"]):not(button,a,input,select),#root .sign-in [style*="font-size: 1"]:not(input,button,a) {font-size:.8125rem!important}
+  #root :is(.dashboard,.sign-in) :is([style*="color: rgb(107, 114, 128)"],[style*="color: rgb(75, 85, 99)"],[style*="color: rgb(75, 123, 166)"],[style*="color: rgb(139, 92, 246)"],[style*="color: rgb(236, 72, 153)"],[style*="color: rgb(59, 130, 246)"]) {color:#cdc3e2!important}
+  #root .dashboard input::placeholder {color:#b9afca!important}
+  #root :is(.dashboard,.sign-in) button:not(:disabled) {opacity:1}
+  #root [data-variant=teamA] {background:#1c4ab1!important}
+  #root [data-variant=teamB] {background:#a61655!important}
+  #root [data-variant=primary],#root .sign-in [type=submit] {background:#6332ac!important;color:white!important}
+  #root .dashboard [style*="text-overflow: ellipsis"] {white-space:normal!important;overflow:visible!important}
+  .admin-header>div:last-child,.auction-nav>div,.auction-status>div {display:flex;gap:8px!important;flex-wrap:wrap;align-items:center}
+  .admin-header>div:last-child,.auction-nav>div:not(:first-child){width:100%;margin:0!important;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.85rem),1fr));gap:8px!important;align-items:stretch}
+  #root :is(.admin-header,.auction-status,.auction-nav) :is(button,a){font-size:.8125rem!important;padding:.25rem!important;text-align:center;border-radius:8px!important}
+  #root .auction-nav [aria-pressed=true] {box-shadow:inset 0 -3px #c3a2ff;color:white!important}
+  .auction-status>div:first-child,.auction-nav>div:first-child {font-size:.8125rem!important}
+  .auction-status>div:nth-child(3) {flex:1;flex-wrap:nowrap}
+  .auction-status>div:nth-child(3)>button {flex:1}
+  .auction-status>div:last-child {margin:0!important}
+  .auction-workspace,.auction-workspace>div:last-child,.auction-grid,.auction-center,.auction-center>div,.auction-team,.board,.trade,.library {height:auto!important;max-height:none!important;overflow:visible!important}
+  .auction-grid {display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;gap:.5rem!important;padding:var(--pad)}
+  .auction-center {grid-row:1}
+  .auction-center>div:first-child {padding:0!important}
+  .auction-grid>.team-picker {grid-row:2;margin-bottom:0}
+  .auction-grid[data-side=A] .team-B,.auction-grid[data-side=B] .team-A {display:none!important}
+  .auction-team {border:1px solid var(--edge);border-radius:1rem;padding:.75rem!important}
+  #root .auction-team [role=button]{display:grid;align-content:center}
+  .auction-actions{padding:.875rem!important}
+  .auction-actions>div:nth-child(2)>button{min-height:64px!important}
+  .auction-actions>div:nth-child(3)>div:last-child,.auction-actions>div:nth-child(4) {gap:.5rem!important;flex-wrap:wrap}
+  .auction-actions>div:nth-child(3) button {flex:1;padding:.4rem!important}
+  .auction-actions>div:nth-child(4)>span{width:100%}
+  .auction-actions>div:last-child{display:grid!important;grid-template-columns:1fr 1fr;gap:.5rem!important}
+  .auction-actions>div:last-child button{padding:.65rem .4rem!important}
+  .auction-actions [aria-pressed=true]{box-shadow:inset 0 -3px #dcc6ff}
+  .auction-center>div:last-child>div:last-child>div{flex-wrap:wrap;gap:8px!important}
+  .auction-center>div:last-child {margin-block:10px;border-radius:.75rem}
+  #root .auction-workspace>[style*="position: fixed"]{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom));width:max-content;max-width:95%;text-align:center}
+  .setup-form,.player-pool,.board,.trade,.library {padding:1rem var(--pad)!important}
+  .setup-form h1,.sign-in h1 {font-size:clamp(1.5rem,7vw,2.25rem)!important}
+  :is(.board,.library,.player-pool,.setup-form,.trade) [style*="display: flex"],.admin-app>div>.player-pool+div,.admin-app>div:has(>.player-pool)>div:first-child{flex-wrap:wrap;gap:8px!important}
+  .player-pool button,.library button,.board button {flex-grow:1}
+  #root .player-pool [style*="display: grid"]:not(.pool-inputs),.library>div[style*="display: grid"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))!important}
+  .board [role=button],.trade [role=button]{outline-offset:2px;cursor:pointer}
+  .trade-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:.75rem!important}
+  .trade-grid>div:nth-child(2){grid-row:2;grid-column:1/-1}
+  .trade-grid [role=button][aria-pressed=true]{outline:2px solid #c9afff}
+  .trade-grid>div {padding:12px!important}
+  .trade-grid input {max-width:100%!important}
+  .library-sheet{padding:0!important;align-items:end!important}
+  .library-sheet>div{max-height:calc(100dvh - env(safe-area-inset-top) - 8px)!important;overscroll-behavior:contain;padding:0 1rem calc(1rem + env(safe-area-inset-bottom))!important}
+  .library-sheet>div>div:first-child {background:#12091f;position:sticky;z-index:2;top:0;padding-block:.75rem}
+  .library-sheet form {padding-bottom:20dvh}
+  .sign-in>div {max-width:min(95%,26rem)!important}
+  .sign-in form input {min-height:48px!important}
+  .dashboard .sheets,.dashboard .captain-setup {padding:var(--pad);font-size:1rem;line-height:1.45}
+  #root .dashboard .sheets :is(button,select,input) {max-width:100%}
+  #root .dashboard .sheets button {max-width:calc(100% - 8px);padding:.625rem}
+  #root .dashboard .sheets .sheet-title{max-width:100%}
+  .sheets .identity-controls {gap:8px}
+  #root .sheets .identity-controls>button{margin:0;max-width:100%}
+  #root .sheets nav.identity-controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #root .sheets nav.identity-controls>button {align-self:stretch;font-size:.9375rem!important}
+  .sheets .identity-controls label,.sheets .appearance label,.sheets fieldset {max-width:100%;width:100%}
+  .sheets .identity-controls input,.sheets select,.sheets .sheet-fields input,.rating-inputs input {margin-top:.25rem}
+  .sheets .name-pages {position:sticky;top:env(safe-area-inset-top);background:#10091f;z-index:3;border-radius:.75rem}
+  .sheets .rating-scroll {max-width:100%;overscroll-behavior-x:contain;isolation:isolate}
+  .sheets .rating-scroll table {border-collapse:separate;border-spacing:0}
+  .rating-scroll :is(td,th):first-child {position:sticky;left:0;z-index:1;background:#211637;max-width:min(42vw,13rem);white-space:normal;overflow-wrap:anywhere;text-align:left;box-shadow:2px 0 0 #594377}
+  .rating-scroll th:first-child {background:#34224d}
+  #root .rating-scroll td small {font-size:.8125rem}
+  .sheets .rating-inputs {grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+  .sheets .appearance>*,.sheets .rating-inputs label,.sheets .rating-inputs small {min-width:0!important;max-width:100%;overflow-wrap:anywhere}
+  .sheets :is(h1,h2),.captain-setup h1 {font-size:1.5rem}
+  .sheets .drop {margin-inline:0}
+  .sheets .diagnostics,.sheets .skill-columns,.captain-setup .pick-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+  .captain-setup form>label {width:100%}
+  .dashboard .captain-setup summary {font-size:1rem}
+  .sheets article {padding:.75rem}
+  .dashboard .sheets .distribution>div {font-size:.8125rem;min-width:2rem}
+}
+@media(max-width:599px) {
+ .setup-form>div[style*="grid"],.library-sheet form>div[style*="grid"],.pool-inputs,.trade-grid {grid-template-columns:1fr!important}
+ .library-sheet>div{border-radius:18px 18px 0 0!important;max-width:100%!important}
+ .auction-status>div:first-child {max-width:4.4rem;line-height:1.1}
+ .auction-status>div:nth-child(2) {padding:.25rem .45rem!important}
+ .auction-status>div:nth-child(3)>button {max-width:5rem!important}
+ .auction-status>div:last-child button {max-width:4.5rem!important}
+ .auction-status {justify-content:space-between}
+ .admin-app .auction-nav>div:first-child {font-size:.9375rem!important}
+ .sheets .sheet-fields label.small {flex-basis:4.5rem}
+ .team-picker button {font-size:.9375rem!important}
+ .library:has(.library-sheet){isolation:isolate}
+ body:has(.library-sheet,dialog[open]) {overflow:hidden}
+}
+@media(min-width:600px) and (max-width:1023px){
+ .viewer-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+ .auction-grid {grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;gap:1rem!important;align-items:start}
+ .auction-center {grid-row:1/4;grid-column:1}
+ .auction-grid>.team-picker {grid-column:2;grid-row:1}
+ .auction-grid>.auction-team {grid-column:2;grid-row:2}
+ .admin-header>div:last-child {width:auto;margin-left:auto!important;flex:1}
+ .auction-nav>div:not(:first-child){width:100%}
+ .auction-status>div:nth-child(3) {max-width:25rem;margin-left:auto}
+ .auction-nav>div:first-child {flex:none}
+}
+@media(max-height:500px) and (max-width:1023px) {
+ .live-lot {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:.5rem;padding:.625rem}
+ .lot-person {gap:.5rem}
+ .lot-person .portrait {width:3rem;height:3rem;font-size:1.125rem}
+ .lot-person h1 {font-size:1.25rem}
+ .lot-bid {margin:0;padding:.25rem;border:none}
+ .lot-bid strong {font-size:clamp(1.75rem,5vw,2.5rem);margin:.125rem 0}
+ .lot-foot,.lot-empty {grid-column:1/-1;padding:0}
+ .lot-leader,.lot-leader b {font-size:.8125rem}
+ .dashboard .auction-nav {display:grid!important;grid-template-columns:1fr 1fr;gap:.5rem!important}
+ .auction-nav>div:first-child {grid-column:1/-1}
+ .dashboard .auction-grid {padding-top:.35rem}
+ .auction-center .live-lot {display:block}
+ .auction-center .lot-person .portrait{width:2.5rem;height:2.5rem}
+ .dashboard .auction-nav>div:first-child {font-size:.875rem!important}
+}
+.confirm-sheet {position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:38rem;max-height:95dvh;overflow:auto;background:#1d1230;border:1px solid #614787;border-radius:1rem 1rem 0 0;color:white;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom))}
+.confirm-sheet::backdrop {background:#070311bf}
+.confirm-sheet p {margin:.8rem 0 1rem;color:#e4d7f9}
+.confirm-sheet button {width:100%;background:#351f55;border:1px solid #795da5;border-radius:.625rem;padding:.875rem;font:600 1rem system-ui;color:white}
+.confirm-sheet button+button {margin-top:.6rem;background:#7231bc}
+@media(max-width:1023px) {
+  #root .dashboard [style*="font-size: 10."] {font-size:.8125rem!important}
+  #root .admin-header>div:last-child {grid-template-columns:repeat(auto-fit,minmax(min(100%,4.85rem),1fr))}
+  #root .auction-status>div:first-child {font-size:.8125rem!important;flex:0 0 4.25rem}
+  .auction-status>div:nth-child(3){min-width:7rem!important}
+  .auction-status>div:nth-child(3)>button{flex-basis:3rem}
+  .auction-status>div:last-child{margin-left:auto!important}
+  .library-sheet>div>div:first-child{display:grid!important;grid-template-columns:1fr 44px}
+  .library-sheet h2{font-size:1.125rem!important}
+  .library-sheet>div>div:first-child button{justify-self:end}
+  .library button:not([disabled]){background-color:#341a57}
+  .library button[style*="linear-gradient"]{background:#5b2da7!important}
+  .library [style*="display: flex"]:has(>select)>* {flex:1 1 11rem!important}
+  .library [style*="display: flex"]:has(>select) select{padding:.5rem!important}
+  #root .library [style*="font-size: 18px"]{font-size:1.125rem!important}
+  .slots {font-size:.9375rem}
+  .auction-team .slots {margin-bottom:.5rem}
+  .player-rating header>*{min-width:min-content}
+  .player-rating header>div{flex-basis:5rem}
+  .auction-team [style*="white-space: nowrap"]{white-space:normal!important}
+  .dashboard .trade .compact-rating[open], .dashboard .trade [role=button]>div:has(.compact-rating[open]) {flex:1 1 100%!important}
+  .dashboard .trade [role=button] {cursor:pointer;gap:.5rem!important}
+  #root .dashboard .trade [role=button] > div:not(:first-child) {font-size:1rem!important}
+  .auction-center .lot-bid strong, .viewer .lot-bid strong {font-variant-numeric:tabular-nums}
+  #root .lot-bid strong {letter-spacing:-.035em!important}
+  #root .lot-person .eyebrow,#root .lot-bid .eyebrow {letter-spacing:.09em!important}
+  .auction-grid .lot-leader,.viewer .lot-leader {min-height:1.5rem}
+  .auction-center [style*="max-height: 120px"]>div {gap:8px;flex-wrap:wrap}
+  .auction-center .auction-actions>div:first-child {margin-bottom:.625rem!important}
+  .dashboard .sheets .identity-controls {gap:.5rem}
+  .dashboard .sheets [role=dialog]{position:fixed;inset:auto 0 0;margin:0;z-index:11;border-radius:1rem 1rem 0 0;max-height:90dvh;overflow:auto;padding-bottom:calc(1rem + env(safe-area-inset-bottom));box-shadow:0 -20vh 0 100vh #0009}
+  .dashboard .sheets [role=dialog] button {min-height:48px!important}
+  .dashboard .sheets [role=dialog] button:last-of-type {position:sticky;bottom:0}
+  #root .sheets .identity-controls>button {max-width:100%}
+  .viewer-panel .viewer-player .player-price {max-width:6.5rem}
+  #root .viewer-header a{font-size:.875rem!important}
+  #root .team-picker button{font-size:.9375rem!important}
+  #root .dashboard [style*="transition"] {transition-property:opacity,transform!important}
+  .dashboard .auction-center .auction-actions>div:nth-child(3)>div:last-child {display:grid!important;grid-template-columns:repeat(auto-fit,minmax(4.5rem,1fr))}
+  .dashboard .auction-center .auction-actions>div:nth-child(3)>div:last-child button {white-space:nowrap}
+  #root .dashboard .auction-actions [aria-pressed]{font-size:.875rem!important}
+}
+@media(max-width:359px) {
+  .auction-status {display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+  .auction-status>div:first-child{max-width:none}
+  .auction-status>div:nth-child(2){justify-self:end}
+  .auction-status>div:nth-child(3){min-width:9rem!important}
+  #root .admin-header>div:last-child {grid-template-columns:1fr 1fr}
+  .dashboard .auction-nav,.dashboard .admin-header,.dashboard .auction-status{padding-block:.25rem!important}
+  .auction-center .lot-person .portrait {width:3rem;height:3rem}
+  .auction-center .lot-bid {padding-block:.5rem;margin-top:.5rem}
+  .auction-center .live-lot {padding:.625rem}
+  .auction-center .lot-bid strong{margin:0}
+  #root .sheets nav.identity-controls{grid-template-columns:1fr 1fr}
+}
+@media(min-width:600px) and (max-width:1023px){
+  .auction-nav>div:not(:first-child){flex-basis:100%}
+  .auction-status>div:first-child{max-width:none}
+}
+@media(min-width:600px) and (max-width:1023px) and (max-height:500px) {
+  .dashboard .admin-header,.dashboard .auction-nav,.dashboard .auction-status {padding:.25rem .625rem!important;gap:8px!important}
+  .dashboard .admin-header>span:nth-of-type(3){max-width:8rem}
+  #root .dashboard .admin-header>div:last-child {min-width:21rem;margin-left:auto!important}
+  .dashboard .auction-nav {grid-template-columns:1fr 1fr!important}
+  .dashboard .auction-nav>div:first-child {grid-column:1/-1;line-height:1}
+  .dashboard .auction-center .live-lot {display:grid;grid-template-columns:1fr 1.1fr;gap:4px}
+  .dashboard .lot-person {display:block}
+  .dashboard .lot-person h1 {font-size:1rem}
+  .dashboard .lot-person .portrait {width:2rem;height:2rem;font-size:1rem;margin-bottom:.125rem}
+  .dashboard .lot-person .lot-role {font-size:.8125rem}
+  .dashboard .lot-bid strong {font-size:clamp(1.35rem,3.6vw,2.3rem)}
+  .dashboard .lot-bid .lot-leader b {display:block;margin-left:0}
+  .dashboard .auction-grid {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)!important;gap:.6rem!important;padding-inline:.6rem}
+}
+
+@media(max-width:1023px) {
+  #root .feed-history>summary span {width:4ch;text-align:left;font-variant-numeric:tabular-nums}
+  .lot-leader b {display:inline-block;min-width:9em;text-align:left}
+  .dashboard .trade-grid [role=button]::after {content:"Select";padding:.65rem .8rem;border-radius:.5rem;border:1px solid #876cc8;background:#25163e;color:#eee3ff;font-weight:700;min-height:44px;display:grid;place-items:center}
+  .dashboard .trade-grid [role=button][aria-pressed=true]::after {content:"Selected";background:#6135bc}
+  .dashboard .trade-grid [role=button]>div:nth-child(2) {flex:1 1 7rem!important}
+  .dashboard .trade-grid [role=button]:has(.compact-rating[open])>div:nth-child(2) {flex-basis:100%!important}
+  #root .auction-nav>div:last-child button {font-size:.8125rem!important}
+  #root .auction-nav [aria-pressed=true],#root .trade [aria-pressed=true] {font-weight:800!important}
+  .dashboard .auction-team [style*="gap: 4px"] {gap:8px!important}
+  .dashboard .auction-team [style*="gap: 5px"] {gap:8px!important}
+  .auction-team .compact-rating {width:100%}
+  .dashboard .auction-team .compact-rating[open] .player-rating {padding:8px}
+}
+@media(max-height:500px) and (min-width:600px) and (max-width:1023px) {
+ .dashboard .admin-header>div:last-child {width:auto!important}
+ .dashboard .admin-header,.dashboard .auction-status,.dashboard .auction-nav {padding-block:4px!important}
+ .dashboard .auction-nav>div:first-child {font-size:.8125rem!important}
+ .dashboard .lot-leader b {min-width:0;text-align:center}
+ .dashboard .auction-nav {row-gap:3px!important}
+ .dashboard .auction-center .live-lot {padding:.25rem .5rem}
+}
+@media(max-height:500px) and (max-width:599px) {
+  .viewer-header,.viewer main {padding-block:4px}
+  .viewer .lot-bid strong {font-size:1.75rem}
+  .viewer .lot-leader b {min-width:0;text-align:center}
+}

@@ -1,3 +1,4 @@
+import { bookKey, loadBook } from './identities.js'
 import { pricingDefaults, priceLakh } from './pricing.js'
 import { useEffect, useRef, useState } from 'react'
 import { calculate, defaults, validateSettings, validateProfile } from './engine.js'
@@ -39,7 +40,7 @@ function archive(value) {
     }
   })
 }
-export function useDrafts(index, state, players, book, busy) {
+export function useDrafts(index, state, players, book, busy, setBook) {
   const [config, setConfig] = useState(initial)
   const [runs, setRuns] = useState([])
   const [loaded, setLoaded] = useState(false)
@@ -61,7 +62,10 @@ export function useDrafts(index, state, players, book, busy) {
                 ? {
                     ...run,
                     settings: { ...pricingDefaults, ...run.settings },
-                    ratings: run.ratings.map((p) => ({ ...p, basePriceLakh: priceLakh(p.overall) })),
+                    ratings: run.ratings.map((p) => ({
+                      ...p,
+                      basePriceLakh: priceLakh(p.overall),
+                    })),
                   }
                 : run,
             ),
@@ -88,6 +92,7 @@ export function useDrafts(index, state, players, book, busy) {
     const next = JSON.stringify([
       included.map(([hash, g]) => [hash, g.row.match, state.games.get(hash).links]),
       players,
+      book.pureBatters,
       config,
       counter,
     ])
@@ -113,9 +118,19 @@ export function useDrafts(index, state, players, book, busy) {
     setRuns((old) => [draft, ...old])
     archive(draft).catch((e) => setError('Draft available in this tab only. ' + e.message))
   }, [index, state, players, book, settings, profiles, config, counter, loaded, busy])
-  function saveConfig(next) {
+  function saveConfig(next, role) {
     validateSettings(next.settings)
     Object.values(next.profiles).forEach(validateProfile)
+    if (role && !!book.pureBatters?.includes(role.id) !== role.pureBatter) {
+      if (loadBook().revision !== book.revision)
+        throw Error('Names changed in another tab. Reload first.')
+      const ids = new Set(book.pureBatters)
+      if (role.pureBatter) ids.add(role.id)
+      else ids.delete(role.id)
+      const updated = { ...book, pureBatters: [...ids], revision: book.revision + 1 }
+      localStorage.setItem(bookKey, JSON.stringify(updated))
+      setBook(updated)
+    }
     localStorage.setItem(configKey, JSON.stringify(next))
     setConfig(next)
   }

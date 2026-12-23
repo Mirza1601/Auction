@@ -92,7 +92,7 @@ function Dashboard({ user, handleLogout }) {
   }
 
   return (
-    <div
+    <div className="dashboard"
       style={{
         minHeight: '100vh',
         background: '#080010',
@@ -101,7 +101,7 @@ function Dashboard({ user, handleLogout }) {
       }}
     >
       {/* Admin indicator bar */}
-      <div
+      <div className="admin-header"
         style={{
           background: 'rgba(139,92,246,0.15)',
           borderBottom: '1px solid rgba(139,92,246,0.3)',

@@ -1,5 +1,7 @@
 import { PlayerCard, Strength } from '../ratings/Published.jsx'
-import { useAuctionState } from '../hooks/useAuctionState'
+import { useAudienceFeed } from '../hooks/useAudienceFeed'
+import { Connection, useCompact, UpdateNotice } from '../components/LiveLot'
+import MobileAudience from './MobileAudience'
 
 const ROLE_COLORS = {
   'Batter': '#38BDF8',
@@ -27,7 +29,7 @@ function PlayerAvatar({ player, size = 48 }) {
   if (player.image) {
     return (
       <div style={{ width: size, height: size, borderRadius: '50%', border: '2px solid rgba(139,92,246,0.5)', flexShrink: 0, overflow: 'hidden', background: '#12091F' }}>
-        <img src={player.image} alt={player.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <img loading="lazy" decoding="async" src={player.image} alt={player.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       </div>
     )
   }
@@ -106,23 +108,13 @@ function SectionTitle({ children }) {
 }
 
 export default function AudiencePage() {
-  const { state, loading, error, isConfigured } = useAuctionState(false) // read-only, no isAdmin
-
-  if (loading) {
-    return (
-      <div style={{
-        minHeight: '100vh', background: '#080010', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center', gap: 16
-      }}>
-        <div style={{ fontSize: 48, marginBottom: 8 }}>🏏</div>
-        <div style={{ color: '#8B5CF6', fontFamily: "'Rajdhani', sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: '0.1em' }}>
-          LOADING AUCTION...
-        </div>
-        <div style={{ color: '#4B5563', fontSize: 13 }}>Connecting to live feed</div>
-      </div>
-    )
-  }
-
+  const {state,connection} = useAudienceFeed()
+  const compact = useCompact()
+  if (!state || connection !== 'Connected') return <main className="feed-wait"><Connection status={connection}/><h1>Auction Nexus</h1><p>{connection==='Offline'?'Waiting for a connection.':'Syncing the latest auction…'}</p></main>
+  const active=state.playerPool.find(p=>p.id===state.activePlayerId)
+  return <><UpdateNotice state={state}/>{compact?<MobileAudience state={state} connection={connection} active={active}/>:<DesktopAudience state={state} connection={connection}/>}</>
+}
+function DesktopAudience({state,connection}) {
   const auctionStatus = state.auctionStatus || 'upcoming'
   const activePlayer = state.playerPool?.find(p => p.id === state.activePlayerId)
   const available = state.playerPool?.filter(p => p.status === 'available') || []
@@ -160,10 +152,7 @@ export default function AudiencePage() {
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
         ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.3); border-radius: 2px; }
-        @keyframes livePulse {
-          0%, 100% { box-shadow: 0 0 20px rgba(34,197,94,0.4); }
-          50% { box-shadow: 0 0 40px rgba(34,197,94,0.6); }
-        }
+        @keyframes livePulse { 50% { opacity: 0.85; } }
         @keyframes fadeInUp {
           from { opacity: 0; transform: translateY(12px); }
           to { opacity: 1; transform: translateY(0); }
@@ -179,7 +168,12 @@ export default function AudiencePage() {
           AUCTION <span style={{ color: '#8B5CF6' }}>NEXUS</span>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <StatusBadge status={auctionStatus} />
+          <Connection status={connection}/><StatusBadge status={auctionStatus} />
+          <a href="/stats" style={{
+            color: '#C4B5FD', fontSize: 12, fontWeight: 700, textDecoration: 'none',
+            padding: '4px 10px', border: '1px solid rgba(139,92,246,0.4)', borderRadius: 4,
+            fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.06em'
+          }}>Lifetime Stats</a>
           <a href="/admin/login" style={{
             color: '#4B5563', fontSize: 11, textDecoration: 'none',
             padding: '3px 8px', border: '1px solid rgba(75,85,99,0.3)', borderRadius: 4,

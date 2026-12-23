@@ -185,7 +185,7 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
   const [busy, setBusy] = useState('')
   const [info, setInfo] = useState('')
   const [open, setOpen] = useState(null)
-  const draft = useDrafts(index, state, players, book, busy)
+  const draft = useDrafts(index, state, players, book, busy, setBook)
   const tolerance = draft.settings.ball_tolerance
   useEffect(() => {
     setRows((old) => old.map((r) => (r.match ? annotate(r, tolerance) : r)))

@@ -20,13 +20,32 @@ const one = collect([sample])
 const players = one.ordered.map((g) => ({ id: 'id-' + g.key, name: g.key }))
 const book = emptyBook()
 
+test('pure batter setting round trips by ID for namesakes', () => {
+  const namesakes = [
+    { id: 'a', name: 'Same' },
+    { id: 'b', name: 'Same' },
+  ]
+  const backup = identityCSV({ ...emptyBook(), directory: namesakes, pureBatters: ['b'] })
+  assert.deepEqual(restoreIdentities(backup).pureBatters, ['b'])
+  assert.throws(() => restoreIdentities(backup.replace('pure_batter', 'invalid')), /Unknown rating role/)
+})
+
 test('collect all four kinds of evidence without changing names or scoring', () => {
   assert.equal(normalize('   TABREZ,  '), 'tabrez')
   assert.equal(normalize(' A.   Khan '), 'a khan')
   assert.equal(batch.ordered.length, 44)
-  assert.equal(batch.ordered.filter((g) => g.required > 1).length, 7)
-  assert.equal(batch.ordered.flatMap((g) => g.refs).length, 791)
-  assert.equal(batch.ordered[0].games.size, 28)
+  const expected = new Map([
+    [29, [7, 791, 28]],
+    [33, [8, 890, 32]],
+  ])
+  assert.deepEqual(
+    [
+      batch.ordered.filter((g) => g.required > 1).length,
+      batch.ordered.flatMap((g) => g.refs).length,
+      batch.ordered[0].games.size,
+    ],
+    expected.get(rows.length),
+  )
   assert.ok(batch.groups.get('adeen').lookalikes.includes('axeen'))
   assert.ok(one.groups.get('sami').refs.some((r) => r.kind === 'fielding' && r.team === 'Dilip Laudes'))
   assert.ok(one.groups.get('zabi').refs.some((r) => r.kind === 'bowler credit'))
@@ -84,7 +103,11 @@ test('split assignment persists in CSV only and another upload still needs decis
   const r = rows.find((r) => r.file.includes('1797672399228'))
   const idx = collect([r])
   const group = idx.groups.get('unais')
-  const created = ['A', 'B'].map((k) => ({ name: 'New ' + k, id: 'sheet_' + k, from_scoresheet: true }))
+  const created = ['A', 'B'].map((k) => ({
+    name: 'New ' + k,
+    id: 'sheet_' + k,
+    from_scoresheet: true,
+  }))
   const ids = created.map((p) => p.id)
   const assignments = Object.fromEntries(
     group.refs.map((ref, i) => [ref.hash + '/' + ref.slot, ids[i % 2]]),

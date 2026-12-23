@@ -84,9 +84,12 @@ const groups = [
 const settingName = (k) =>
   descriptions[k] ||
   labels[k] ||
-  { min: 'Pool minimum', cap: 'Weight cap', k: 'Prior strength K', full: 'Exposure for neutral prior' }[
-    k.split('_')[0]
-  ]
+  {
+    min: 'Pool minimum',
+    cap: 'Weight cap',
+    k: 'Prior strength K',
+    full: 'Exposure for neutral prior',
+  }[k.split('_')[0]]
 function number(value) {
   return value === '' ? null : Number(value)
 }
@@ -181,6 +184,7 @@ function Tags({ p }) {
   return (
     <span className="rating-tags">
       <em>{p.coverage}</em>
+      {p.pureBatter && <em>Pure batter</em>}
       {p.provisional && <em>Provisional</em>}
       {p.manual && <em>Manual</em>}
       {p.priceOverride && <em>Override</em>}
@@ -190,6 +194,7 @@ function Tags({ p }) {
 }
 function Detail({ p, draft, close }) {
   const [values, setValues] = useState(draft.profiles[p.id] || {})
+  const [pureBatter, setPureBatter] = useState(!!p.pureBatter)
   const [message, setMessage] = useState('')
   const s = draft.run.settings,
     t = p.counts
@@ -197,7 +202,10 @@ function Detail({ p, draft, close }) {
   function save(e) {
     e.preventDefault()
     try {
-      draft.saveConfig({ settings: draft.settings, profiles: { ...draft.profiles, [p.id]: values } })
+      draft.saveConfig(
+        { settings: draft.settings, profiles: { ...draft.profiles, [p.id]: values } },
+        { id: p.id, pureBatter },
+      )
       setMessage('Player settings saved locally.')
     } catch (e) {
       setMessage(e.message)
@@ -233,10 +241,21 @@ function Detail({ p, draft, close }) {
           Batting and bowling blend {stars(p.skillBB)} · Batting {(p.batWeight * 100).toFixed(1)}% ·
           Bowling {(p.bowlWeight * 100).toFixed(1)}%
         </p>
-        <p>Unrated skills still count at their displayed scores.</p>
+        <p>
+          {p.pureBatter
+            ? 'Batting and fielding count. Bowling is excluded from skill and match impact.'
+            : 'Unrated skills still count at their displayed scores.'}
+        </p>
       </article>
       <div className="skill-columns">
         {Object.entries(skills).map(([key, skill]) => {
+          if (key === 'bowl' && p.pureBatter)
+            return (
+              <article key={key}>
+                <h3>Bowling excluded</h3>
+                <p>Recorded figures are preserved.</p>
+              </article>
+            )
           const exposure = t[skill.exposure],
             k = s['k_' + key],
             prior = p.priors[key]
@@ -289,6 +308,17 @@ function Detail({ p, draft, close }) {
           the overall. Calculated overall {stars(p.computed)}.
         </p>
         <form onSubmit={save}>
+          <label>
+            <input
+              type="checkbox"
+              checked={pureBatter}
+              onChange={(e) => {
+                setPureBatter(e.target.checked)
+                setMessage('')
+              }}
+            />
+            Pure batter (exclude bowling, keep fielding)
+          </label>
           <div className="rating-inputs">
             <label>
               Price override (lakh)
@@ -313,6 +343,7 @@ function Detail({ p, draft, close }) {
                   max="5"
                   step="any"
                   placeholder="Unset"
+                  disabled={pureBatter && k === 'bowl'}
                   value={values[k] ?? ''}
                   onChange={(e) => {
                     setValues({ ...values, [k]: number(e.target.value) })
@@ -525,7 +556,13 @@ function PublishedRatings({ state, publication }) {
                 </td>
                 <td className="overall">{stars(c.overall)}</td>
                 {['bat', 'bowl', 'field'].map((key) => (
-                  <td key={key}>{c.unrated.includes(key) ? '— Unrated' : stars(c[key])}</td>
+                  <td key={key}>
+                    {key === 'bowl' && c.pureBatter
+                      ? 'Excluded'
+                      : c.unrated.includes(key)
+                        ? '— Unrated'
+                        : stars(c[key])}
+                  </td>
                 ))}
                 <td>{cr(c.basePriceLakh)}</td>
                 <td>
@@ -724,7 +761,9 @@ function DraftRatings({ draft, state, setState }) {
                 {['bat', 'bowl', 'field', 'impact', 'skill', 'prevOverall', 'overall'].map((k) => (
                   <td key={k} className={k === 'overall' ? 'overall' : ''}>
                     {p[k] == null ? '—' : stars(p[k])}
-                    {p.unrated.includes(k) && <small>Unrated</small>}
+                    {p.unrated.includes(k) && (
+                      <small>{p.pureBatter && k === 'bowl' ? 'Excluded' : 'Unrated'}</small>
+                    )}
                   </td>
                 ))}
                 <td>{arrow(p)}</td>

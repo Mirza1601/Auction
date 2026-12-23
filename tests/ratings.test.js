@@ -52,15 +52,20 @@ test('exposure weighting, ties, inversion, anchors and tiny samples', () => {
   assert.equal(shrink(0, null, 4, 3), 3)
 })
 test('all committed matches and real scorecard totals reconcile', () => {
-  assert.equal(all.included.length, 29)
+  const expected = new Map([
+    [29, { totals: [3197, 132, 101, 32, 31, 6], events: 170, bothSides: 6 }],
+    [33, { totals: [3744, 149, 115, 37, 34, 6], events: 192, bothSides: 6 }],
+  ]).get(rows.length)
+  assert.ok(expected, 'Review the totals for this batch of scoresheets')
+  assert.equal(all.included.length, rows.length)
   assert.equal(all.totals.size, 33)
   const sum = (k) => [...all.totals.values()].reduce((a, t) => a + t[k], 0)
   assert.deepEqual(
     ['runs', 'outs', 'wickets', 'catches', 'runOuts', 'stumpings'].map(sum),
-    [3197, 132, 101, 32, 31, 6],
+    expected.totals,
   )
 
-  assert.equal(all.events.length, 170)
+  assert.equal(all.events.length, expected.events)
   assert.equal(all.events.filter((e) => e.dismissal === 'hit_wicket' && e.event === 'wicket').length, 1)
   assert.ok(!all.events.some((e) => e.event === 'wicket' && e.dismissal === 'run_out'))
   for (const p of all.ratings) {
@@ -89,7 +94,7 @@ test('all committed matches and real scorecard totals reconcile', () => {
     }
   }
   const games = [...all.history.values()].flat()
-  assert.equal(games.filter((g) => g.teams.length > 1).length, 6)
+  assert.equal(games.filter((g) => g.teams.length > 1).length, expected.bothSides)
   assert.ok(games.every((g) => g.teams.length === 1 || g.resultFactor === 1))
   assert.ok(games.some((g) => !g.batImpact && !g.bowlImpact && g.fieldImpact))
   for (const hash of all.included)
@@ -203,6 +208,29 @@ test('participation priors and skill blend include unused disciplines', () => {
   )
   assert.throws(() => validateProfile({ bat: 5.1 }))
 })
+test('pure batter retains fielding and raw bowling but no bowling points or prior', () => {
+  const player = all.ratings.find((p) => p.counts.wickets && p.counts.catches && p.counts.faced)
+  const role = { pureBatter: true }
+  const run = compute(rows, defaults, { [player.id]: { ...role, bowl: 5 } })
+  const p = run.ratings.find((q) => q.id === player.id)
+  assert.deepEqual(p.counts, player.counts)
+  assert.equal(p.bowl, null)
+  assert.equal(p.bowlWeight, 0)
+  assert.equal(p.batWeight, 1)
+  assert.equal(p.bowlImpact, 0)
+  assert.equal(p.impactPrior, defaults.neutral)
+  assert.ok(p.fieldImpact > 0)
+  assert.ok(run.history.get(p.id).every((g) => g.bowlImpact === 0))
+  close(p.skill, p.bat * defaults.blend_weight + p.field * defaults.field_weight)
+  const wickets = run.events.filter((e) => e.playerId === p.id && e.event === 'wicket')
+  assert.equal(wickets.length, p.counts.wickets)
+  assert.ok(wickets.every((e) => e.earned === 0))
+  assert.equal(
+    compute(rows, defaults, { [p.id]: role }).ratings.find((q) => q.id === p.id).overall,
+    p.overall,
+  )
+})
+
 test('opposing quality, sign, flat costs and wicket values', () => {
   const bat = (runs, n, q, outs = 0) => battingImpact(runs, n, 1.2, q, outs, defaults)
   close(bat(20, 9, 1), 9.2)

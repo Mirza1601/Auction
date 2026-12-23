@@ -68,6 +68,7 @@ export function tags(p) {
   return [
     p.overall == null && 'Unrated',
     p.provisional && 'Provisional',
+    p.pureBatter && 'Pure batter',
     p.manual && 'Manual',
     p.priceOverride && 'Override',
   ]
@@ -87,13 +88,19 @@ export function publicSnapshot(run, prior) {
     const r = p.overall / 20
     const tier = r >= s.special ? 'special' : r >= s.gold ? 'gold' : r >= s.silver ? 'silver' : 'bronze'
     const { id, name, overall, bat, bowl, field, manual, provisional, unrated } = p
-    if (!old || ['overall', 'bat', 'bowl', 'field'].some((k) => old[k] !== p[k])) changedRatings++
+    if (
+      !old ||
+      !!old.pureBatter !== !!p.pureBatter ||
+      ['overall', 'bat', 'bowl', 'field'].some((k) => old[k] !== p[k])
+    )
+      changedRatings++
     if (old?.basePriceLakh !== basePriceLakh) changedPrices++
     return {
       id,
       name,
       overall,
       prevOverall: old?.overall ?? null,
+      ...(p.pureBatter && { pureBatter: true }),
       bat,
       bowl,
       field,

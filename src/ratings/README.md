@@ -30,6 +30,10 @@ Void and restore changes must be exported to keep them. Re-parsing requires the 
 
 Run `npm run ratings:draft` for a fresh calculation from the local reviewed CSVs using the default settings with no overrides. The command writes `reports/ratings-draft.csv`, `reports/impact-matches.csv`, `reports/impact-wickets.csv` and a comparison in `reports/ratings-draft.md`. It stores each derived run in `reports/impact-runs/`. The CSV uses the previous CLI draft, falling back to `reports/baseline/run.json` on first use. The report always uses that original baseline where available. CLI and browser archives stay separate. Keep these local files private.
 
+### Pure batter
+
+In player settings, select **Pure batter** to count batting and fielding. The batting share of the batting and bowling blend becomes 100%. Bowling priors, runs conceded and wicket points are excluded. The player’s spells stay on the scorecard and are left out of bowling benchmarks. Export **Names** to carry the setting to another browser. It follows the player ID, including when two players share a printed name. Export the linked matches too so the individual assignments are preserved.
+
 ## Phase 4 · Publishing and prices
 
 In **Scoresheets → Ratings**, load the reviewed CSV pair. A draft previews prices using the full 0–100 scores, before display rounding. Check **Settings** for the price endpoints, step, rating anchors and card colours. A player’s optional price override uses whole lakh in multiples of 50. Published cards show the change from the last publication. The admin table compares local draft runs.

@@ -338,10 +338,18 @@ export function applyNameBackup(next, revision) {
     throw Error(
       'This names file is older or has a different decision history. Existing decisions were left intact.',
     )
-  if (current.audit.length === next.audit.length) return current
+  const sameRoles =
+    JSON.stringify([...(current.pureBatters || [])].sort()) ===
+    JSON.stringify([...(next.pureBatters || [])].sort())
+  if (current.audit.length === next.audit.length && sameRoles) return current
   if (
     !window.confirm(
-      'Restore ' + next.audit.length + ' decisions and ' + next.created.length + ' profiles?',
+      'Restore ' +
+        next.audit.length +
+        ' decisions and ' +
+        next.created.length +
+        ' profiles?' +
+        (sameRoles ? '' : ' This will also restore the pure batter settings.'),
     )
   )
     return current

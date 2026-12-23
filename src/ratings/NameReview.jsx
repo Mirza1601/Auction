@@ -1,3 +1,4 @@
+import { useCompact } from '../components/LiveLot'
 import { applyNameBackup } from './identities.js'
 import { calculate, stars } from './engine.js'
 import { identityCSV, restoreIdentities } from './csv.js'
@@ -330,6 +331,8 @@ export default function NameReview({ tab, index, book, setBook, rows, setRows, p
   const [query, setQuery] = useState('')
   const [proposal, setProposal] = useState(null)
   const [error, setError] = useState('')
+  const phone = useCompact('(max-width: 599px)') && tab === 'Name Review'
+  const [cursor, setCursor] = useState(0)
   const [showAll, setShowAll] = useState(false)
   const exact = exactChanges(index, book, players)
   const matchesQuery = (g) =>
@@ -355,6 +358,13 @@ export default function NameReview({ tab, index, book, setBook, rows, setRows, p
               },
           )
       : index.ordered.filter((g) => showAll || state.pending.has(g.key))
+  const filtered = groups.filter(matchesQuery)
+  const position = Math.max(0, Math.min(cursor, filtered.length - 1))
+  function page(n) {
+    setCursor(n)
+    setOpen('')
+    setError('')
+  }
   function backup() {
     const url = URL.createObjectURL(
       new Blob([identityCSV({ ...book, directory: players.filter((p) => !p.from_scoresheet) })], {
@@ -449,7 +459,7 @@ export default function NameReview({ tab, index, book, setBook, rows, setRows, p
             aria-label="Search names"
             placeholder="Search names"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {setQuery(e.target.value); setCursor(0)}}
           />
           {tab === 'Name Review' && (
             <>
@@ -487,7 +497,12 @@ export default function NameReview({ tab, index, book, setBook, rows, setRows, p
                 : 'Add a scoresheet or CSV to begin.'}
           </p>
         )}
-        {groups.filter(matchesQuery).map((g) => {
+        {phone && filtered.length > 0 && <div className="name-pages">
+          <button disabled={position === 0} onClick={()=>page(position-1)}>Previous</button>
+          <span aria-live="polite">{position+1} of {filtered.length}</span>
+          <button disabled={position+1 >= filtered.length} onClick={()=>page(position+1)}>Next</button>
+        </div>}
+        {(phone ? filtered.slice(position,position+1) : filtered).map((g) => {
           const ids = book.aliases[g.key] || []
           const { best, exact, duplicates } = suggest(g.key, players)
           const split = g.required > 1 || ids.length > 1

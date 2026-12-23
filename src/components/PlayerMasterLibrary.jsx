@@ -296,7 +296,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
   })
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', padding: '24px 28px' }}>
+    <div className="library" style={{ height: '100%', overflow: 'auto', padding: '24px 28px' }}>
       {/* Header Banner */}
       <div style={{
         display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
@@ -368,7 +368,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
         </div>
 
         {/* Role Filter */}
-        <select
+        <select aria-label="Filter role"
           value={roleFilter}
           onChange={e => setRoleFilter(e.target.value)}
           style={{
@@ -448,7 +448,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                     background: '#0d0417', position: 'relative'
                   }}>
                     {p.photo_url ? (
-                      <img
+                      <img loading="lazy" decoding="async"
                         src={p.photo_url}
                         alt={p.name}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
@@ -559,7 +559,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
 
       {/* Modal: Add / Edit Master Player */}
       {showAddModal && (
-        <div style={{
+        <div className="library-sheet" role="dialog" aria-modal="true" aria-label="Master player" style={{
           position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)',
           backdropFilter: 'blur(8px)', zIndex: 1000, display: 'flex',
           alignItems: 'center', justifyContent: 'center', padding: 20
@@ -574,7 +574,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                 {editingPlayer ? 'EDIT MASTER PLAYER' : 'REGISTER NEW MASTER PLAYER'}
               </h2>
               <button
-                onClick={() => setShowAddModal(false)}
+                aria-label="Close player form" onClick={() => setShowAddModal(false)}
                 style={{ background: 'transparent', border: 'none', color: '#9CA3AF', fontSize: 20, cursor: 'pointer' }}
               >
                 ✕
@@ -590,7 +590,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                   background: '#0a0214', position: 'relative'
                 }}>
                   {formPhotoUrl ? (
-                    <img src={formPhotoUrl} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img loading="lazy" decoding="async" src={formPhotoUrl} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
                     <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B7280', fontSize: 11 }}>
                       No Photo
@@ -630,8 +630,8 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
 
               {/* Player Name */}
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>PLAYER NAME</label>
-                <input
+                <label htmlFor="master-field-1" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>PLAYER NAME</label>
+                  <input id="master-field-1"
                   value={formName}
                   onChange={e => setFormName(e.target.value)}
                   placeholder="e.g. Adeen, Zabi, Virat Kohli"
@@ -647,8 +647,8 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
               {/* Role & Category */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>ROLE</label>
-                  <select
+                  <label htmlFor="master-field-2" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>ROLE</label>
+                  <select id="master-field-2"
                     value={formRole}
                     onChange={e => setFormRole(e.target.value)}
                     style={{
@@ -662,8 +662,8 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>CATEGORY</label>
-                  <select
+                  <label htmlFor="master-field-3" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>CATEGORY</label>
+                  <select id="master-field-3"
                     value={formCategory}
                     onChange={e => setFormCategory(e.target.value)}
                     style={{
@@ -679,9 +679,9 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
 
               {/* Default Base Price */}
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>DEFAULT BASE PRICE (₹ Cr)</label>
-                <input
-                  type="number"
+                <label htmlFor="master-field-4" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>DEFAULT BASE PRICE (₹ Cr)</label>
+                  <input id="master-field-4"
+                  type="number" inputMode="decimal"
                   step="0.5"
                   value={formBasePrice}
                   onChange={e => setFormBasePrice(e.target.value)}
@@ -698,8 +698,8 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
               {/* Batting & Bowling Style */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>BATTING STYLE</label>
-                  <input
+                  <label htmlFor="master-field-5" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>BATTING STYLE</label>
+                  <input id="master-field-5"
                     value={formBattingStyle}
                     onChange={e => setFormBattingStyle(e.target.value)}
                     placeholder="Right Hand Bat"
@@ -711,8 +711,8 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>BOWLING STYLE</label>
-                  <input
+                  <label htmlFor="master-field-6" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>BOWLING STYLE</label>
+                  <input id="master-field-6"
                     value={formBowlingStyle}
                     onChange={e => setFormBowlingStyle(e.target.value)}
                     placeholder="Right Arm Fast"
