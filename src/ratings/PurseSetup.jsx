@@ -163,12 +163,12 @@ export function PurseSetup({ state, setState }) {
   }
 
   const cardStyle = {
-    background: 'rgba(17,24,39,0.75)',
-    border: '1px solid rgba(139,92,246,0.28)',
+    background: 'var(--panel)',
+    border: '1px solid var(--edge)',
     borderRadius: 12,
     padding: 18,
     marginBottom: 16,
-    color: '#F3F4F6',
+    color: 'var(--ink)',
   }
 
   const inputStyle = {
@@ -185,57 +185,57 @@ export function PurseSetup({ state, setState }) {
     <section className="purse-setup" style={cardStyle} aria-label="Adaptive purse setup">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>
+          <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
             Adaptive Purse{' '}
-            <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 999, background: m.purseSource === 'manual' ? '#D97706' : m.purseSource === 'formula' ? '#6D28D9' : '#4B5563', color: '#fff', marginLeft: 6, textTransform: 'uppercase' }}>
+            <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 6, background: m.purseSource === 'manual' ? '#9e4620' : m.purseSource === 'formula' ? '#3a4e62' : '#4B5563', color: '#fff', marginLeft: 6, textTransform: 'uppercase' }}>
               {m.purseSource || 'legacy'}
             </span>
             {locked && (
-              <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 999, background: '#991B1B', color: '#fff', marginLeft: 6 }}>
+              <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 6, background: '#991B1B', color: '#fff', marginLeft: 6 }}>
                 LOCKED
               </span>
             )}
           </h3>
-          <div style={{ fontSize: 12, color: '#9CA3AF', marginTop: 2 }}>
+          <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
             Pinned run: <code>{m.runId?.slice(0, 8)}</code> · {m.publication?.publishedAt ? new Date(m.publication.publishedAt).toLocaleString() : 'Published'}
           </div>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 11, color: '#9CA3AF' }}>CURRENT PURSE / TEAM</div>
-          <div style={{ fontSize: 24, fontWeight: 900, color: '#C4B5FD' }}>{cr(m.purseLakh)}</div>
+          <div style={{ fontSize: 12, color: 'var(--muted)' }}>CURRENT PURSE / TEAM</div>
+          <div style={{ fontSize: 24, fontWeight: 600, color: 'var(--soft)' }}>{cr(m.purseLakh)}</div>
         </div>
       </div>
 
       {/* Inputs & stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 10, marginBottom: 12 }}>
-        <label style={{ fontSize: 11, color: '#9CA3AF' }}>
+        <label style={{ fontSize: 12, color: 'var(--muted)' }}>
           Teams (T)
           <input disabled={locked} type="number" min="1" step="1" value={teams} onChange={(e) => setTeams(e.target.value)} style={inputStyle} />
         </label>
-        <label style={{ fontSize: 11, color: '#9CA3AF' }}>
+        <label style={{ fontSize: 12, color: 'var(--muted)' }}>
           Squad size (S)
           <input disabled={locked} type="number" min="1" step="1" value={squadSize} onChange={(e) => setSquadSize(e.target.value)} style={inputStyle} />
         </label>
-        <label style={{ fontSize: 11, color: '#9CA3AF' }}>
+        <label style={{ fontSize: 12, color: 'var(--muted)' }}>
           Round step (cr)
           <input disabled={locked} type="number" min="0.5" step="0.5" value={roundCr} onChange={(e) => setRoundCr(e.target.value)} style={inputStyle} />
         </label>
-        <label style={{ fontSize: 11, color: '#9CA3AF' }}>
+        <label style={{ fontSize: 12, color: 'var(--muted)' }}>
           Min purse (cr)
           <input disabled={locked} type="number" min="1" step="1" value={minCr} onChange={(e) => setMinCr(e.target.value)} style={inputStyle} />
         </label>
-        <label style={{ fontSize: 11, color: '#9CA3AF' }}>
+        <label style={{ fontSize: 12, color: 'var(--muted)' }}>
           Max purse (cr)
           <input disabled={locked} type="number" min="1" step="1" value={maxCr} onChange={(e) => setMaxCr(e.target.value)} style={inputStyle} />
         </label>
       </div>
 
       {activeCalc && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8, marginBottom: 12, padding: 10, borderRadius: 8, background: 'rgba(0,0,0,0.28)', fontSize: 12 }}>
-          <div><span style={{ color: '#9CA3AF' }}>N (slots used):</span> <b>{activeCalc.N}</b></div>
-          <div><span style={{ color: '#9CA3AF' }}>Pool size:</span> <b>{activeCalc.poolCount}</b></div>
-          <div><span style={{ color: '#9CA3AF' }}>V (top N base):</span> <b>{cr(activeCalc.vLakh)}</b></div>
-          <div><span style={{ color: '#9CA3AF' }}>Avg base / slot:</span> <b>{cr(activeCalc.avgBaseLakh)}</b></div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 120px), 1fr))', gap: 8, marginBottom: 12, padding: 10, borderRadius: 8, background: 'rgba(0,0,0,0.28)', fontSize: 12 }}>
+          <div><span style={{ color: 'var(--muted)' }}>N (slots used):</span> <b>{activeCalc.N}</b></div>
+          <div><span style={{ color: 'var(--muted)' }}>Pool size:</span> <b>{activeCalc.poolCount}</b></div>
+          <div><span style={{ color: 'var(--muted)' }}>V (top N base):</span> <b>{cr(activeCalc.vLakh)}</b></div>
+          <div><span style={{ color: 'var(--muted)' }}>Avg base / slot:</span> <b>{cr(activeCalc.avgBaseLakh)}</b></div>
         </div>
       )}
 
@@ -246,7 +246,7 @@ export function PurseSetup({ state, setState }) {
       )}
 
       {/* Four Presets */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8, marginBottom: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 120px), 1fr))', gap: 8, marginBottom: 12 }}>
         {presetResults.map((p) => {
           const active = selectedPreset === p.key && Number(customM) === p.m
           return (
@@ -262,16 +262,16 @@ export function PurseSetup({ state, setState }) {
               style={{
                 padding: '10px 12px',
                 borderRadius: 10,
-                border: active ? '2px solid #A78BFA' : '1px solid rgba(255,255,255,0.14)',
-                background: active ? 'rgba(139,92,246,0.28)' : 'rgba(0,0,0,0.25)',
+                border: active ? '2px solid var(--accent)' : '1px solid rgba(255,255,255,0.14)',
+                background: active ? 'var(--raised)' : 'rgba(0,0,0,0.25)',
                 color: '#fff',
                 cursor: locked ? 'not-allowed' : 'pointer',
                 textAlign: 'left',
               }}
             >
-              <div style={{ fontWeight: 800, fontSize: 13 }}>{p.label}</div>
-              <div style={{ fontSize: 11, color: '#C4B5FD' }}>m {p.m.toFixed(1)}</div>
-              <div style={{ fontSize: 18, fontWeight: 900, marginTop: 4 }}>
+              <div style={{ fontWeight: 600, fontSize: 13 }}>{p.label}</div>
+              <div style={{ fontSize: 12, color: 'var(--soft)' }}>m {p.m.toFixed(1)}</div>
+              <div style={{ fontSize: 18, fontWeight: 600, marginTop: 4 }}>
                 {p.calc ? cr(p.calc.purseLakh) : '—'}
               </div>
             </button>
@@ -281,18 +281,18 @@ export function PurseSetup({ state, setState }) {
 
       {/* Preview Card */}
       {activeCalc && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: 12, borderRadius: 10, background: 'linear-gradient(135deg, rgba(109,40,217,0.25), rgba(59,130,246,0.15))', border: '1px solid rgba(139,92,246,0.4)', marginBottom: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: 12, borderRadius: 10, background: 'var(--raised)', border: '1px solid var(--line)', marginBottom: 12 }}>
           <div>
-            <div style={{ fontSize: 11, color: '#C4B5FD' }}>PREVIEW PURSE PER TEAM</div>
-            <div style={{ fontSize: 22, fontWeight: 900 }}>{cr(activeCalc.purseLakh)}</div>
-            <div style={{ fontSize: 11, color: '#9CA3AF' }}>
+            <div style={{ fontSize: 12, color: 'var(--soft)' }}>PREVIEW PURSE PER TEAM</div>
+            <div style={{ fontSize: 22, fontWeight: 600 }}>{cr(activeCalc.purseLakh)}</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)' }}>
               raw {activeCalc.rawCr.toFixed(2)} cr → rounded to {roundCr} cr
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: 11, color: '#C4B5FD' }}>EXPECTED AVG PREMIUM OVER BASE</div>
-            <div style={{ fontSize: 22, fontWeight: 900 }}>{activeCalc.m.toFixed(2)}×</div>
-            <div style={{ fontSize: 11, color: '#9CA3AF' }}>equal to m</div>
+            <div style={{ fontSize: 12, color: 'var(--soft)' }}>EXPECTED AVG PREMIUM OVER BASE</div>
+            <div style={{ fontSize: 22, fontWeight: 600 }}>{activeCalc.m.toFixed(2)}×</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)' }}>equal to m</div>
           </div>
         </div>
       )}
@@ -300,10 +300,10 @@ export function PurseSetup({ state, setState }) {
       {/* Actions */}
       {!locked && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
-          <button type="button" disabled={busy || !activeCalc} onClick={() => applyFormula(false)} style={{ padding: '8px 14px', borderRadius: 8, background: '#7C3AED', color: '#fff', border: 'none', fontWeight: 700, cursor: 'pointer' }}>
+          <button type="button" disabled={busy || !activeCalc} onClick={() => applyFormula(false)} style={{ padding: '8px 14px', borderRadius: 8, background: 'var(--accent)', color: 'var(--bg)', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
             Apply Formula Purse
           </button>
-          <button type="button" disabled={busy || !activeCalc} onClick={lockOnly} style={{ padding: '8px 14px', borderRadius: 8, background: '#374151', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', fontWeight: 700, cursor: 'pointer' }}>
+          <button type="button" disabled={busy || !activeCalc} onClick={lockOnly} style={{ padding: '8px 14px', borderRadius: 8, background: 'var(--raised)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', fontWeight: 600, cursor: 'pointer' }}>
             Lock Purse
           </button>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginLeft: 'auto' }}>
@@ -317,7 +317,7 @@ export function PurseSetup({ state, setState }) {
               onChange={(e) => setManualInput(e.target.value)}
               style={{ ...inputStyle, width: 170 }}
             />
-            <button type="button" disabled={busy || !manualInput} onClick={applyManual} style={{ padding: '8px 12px', borderRadius: 8, background: '#D97706', color: '#fff', border: 'none', fontWeight: 700, cursor: 'pointer' }}>
+            <button type="button" disabled={busy || !manualInput} onClick={applyManual} style={{ padding: '8px 12px', borderRadius: 8, background: '#9e4620', color: '#fff', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
               Override
             </button>
           </div>
@@ -325,7 +325,7 @@ export function PurseSetup({ state, setState }) {
       )}
 
       {highestCap > 0 && (
-        <div style={{ fontSize: 11, color: '#9CA3AF' }}>
+        <div style={{ fontSize: 12, color: 'var(--muted)' }}>
           Highest captain price set: <b>{cr(highestCap)}</b> (purse cannot be lower).
         </div>
       )}

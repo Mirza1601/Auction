@@ -9,8 +9,8 @@
   margin: 18px 0 4px;
 }
 .sheets button {
-  border: 1px solid #8051c6;
-  background: #291544;
+  border: 1px solid var(--line);
+  background: var(--raised);
   color: white;
   padding: 9px 15px;
   border-radius: 8px;
@@ -24,15 +24,15 @@
   cursor: default;
 }
 .sheets button:hover:enabled {
-  background: #482677;
+  background: var(--raised);
 }
 .sheets .drop {
   width: 100%;
-  border: 2px dashed #9262e3;
+  border: 2px dashed var(--accent);
   margin: 20px 0;
   padding: 34px 12px;
-  background: #170e28;
-  color: #dfcbff;
+  background: var(--panel);
+  color: var(--soft);
   font-size: 20px;
 }
 .sheets .counts,
@@ -49,8 +49,8 @@
 }
 .sheets article {
   margin: 12px 0;
-  background: #130d20;
-  border: 1px solid #382152;
+  background: var(--panel);
+  border: 1px solid var(--raised);
   padding: 14px;
   border-radius: 12px;
   overflow-wrap: anywhere;
@@ -62,7 +62,7 @@
   text-align: left;
   margin: 0;
   padding: 5px 0;
-  color: #d8bbff;
+  color: var(--soft);
 }
 .sheets .sheet-title:disabled {
   opacity: 1;
@@ -75,12 +75,12 @@
 }
 .sheets section {
   margin: 18px 0;
-  border-top: 1px solid #503573;
+  border-top: 1px solid var(--edge);
   padding-top: 14px;
 }
 .sheets h4 {
   text-transform: uppercase;
-  color: #bda2ff;
+  color: var(--accent);
   margin: 16px 0 4px;
 }
 .sheets fieldset {
@@ -89,12 +89,12 @@
 }
 .sheet-fields {
   padding: 7px 0;
-  border-bottom: 1px solid #2d1e43;
+  border-bottom: 1px solid var(--raised);
 }
 .sheet-fields label {
   flex: 1 1 120px;
   text-transform: capitalize;
-  color: #c7c1d6;
+  color: var(--muted);
   font-size: 14px;
 }
 .sheet-fields .small {
@@ -102,9 +102,9 @@
 }
 .sheet-fields input {
   display: block;
-  border: 1px solid #503573;
+  border: 1px solid var(--edge);
   border-radius: 5px;
-  background: #0b0714;
+  background: var(--bg);
   color: white;
   padding: 7px;
   font-size: 15px;
@@ -130,45 +130,45 @@
 }
 .sheets .identity-controls input,
 .sheets select {
-  background: #0b0714;
+  background: var(--bg);
   color: #fff;
   font: inherit;
   padding: 8px 12px;
-  border: 1px solid #735198;
+  border: 1px solid var(--line);
   border-radius: 7px;
   max-width: 100%;
   min-width: 0;
 }
 .sheets .appearance {
   justify-content: space-between;
-  border-bottom: 1px solid #352548;
+  border-bottom: 1px solid var(--edge);
   padding-bottom: 6px;
 }
 .sheets .resolution {
-  color: #79dfc4;
+  color: var(--positive);
 }
 .sheets button[aria-pressed='true'] {
-  background: #6938bd;
+  background: var(--raised);
 }
 .sheets .impact {
-  border-color: #a77cf4;
+  border-color: var(--accent);
 }
 .sheets .impact p {
   margin: 8px 0;
 }
 .sheets .identity-editor {
   margin-top: 14px;
-  border-top: 1px solid #563973;
+  border-top: 1px solid var(--edge);
 }
 .sheets .identity-editor summary {
-  color: #c9abff;
+  color: var(--soft);
 }
 .sheets summary {
   cursor: pointer;
 }
 .sheets select:focus-visible,
 .sheets button:focus-visible {
-  outline: 2px solid #bfa6ff;
+  outline: 2px solid var(--soft);
 }
 
 .verify-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -180,5 +180,5 @@
 @media(max-width:760px){.verify-grid{grid-template-columns:1fr}.verify-grid iframe{height:42vh;position:static}}
 
 .data-health>p,.data-health>h2{margin:12px 0}
-.data-health details{padding:14px;background:#201333;border:1px solid #4d336d;border-radius:12px;margin:16px 0}
+.data-health details{padding:14px;background:var(--raised);border:1px solid var(--edge);border-radius:12px;margin:16px 0}
 .data-health summary{cursor:pointer;font-weight:bold}

@@ -1,3 +1,4 @@
+import SiteHeader, { Icon } from '../components/SiteHeader'
 import { useState } from 'react'
 import { hallRecords } from './records'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -28,7 +29,7 @@ function Medal({ rank }) {
         d="M20 36 10 59 22 55 27 63 34 43 41 63 46 55 58 59 48 36Z"
       />
       <circle cx="34" cy="26" r="24" fill="currentColor" />
-      <circle cx="34" cy="26" r="20" fill="#160e24" stroke="currentColor" strokeWidth="2" />
+      <circle cx="34" cy="26" r="20" fill="var(--panel)" stroke="currentColor" strokeWidth="2" />
       <circle cx="34" cy="26" r="17" fill="currentColor" opacity=".18" />
       <text x="34" y="34" textAnchor="middle" fontSize="23" fontWeight="800" fill="currentColor">
         {rank}
@@ -58,11 +59,14 @@ function Standings({ players }) {
           </Profile>
         ))}
       </section>
-      <p className="ls-meta">
-        Rankings require 8 matches, with exceptions for Ali and Junaid. Consistency counts for 20%
-        of batting and bowling. Ratings gain weight with match experience up to 30 games.
-        Overall uses the best of batting, bowling and all-rounder plus up to 0.30 for fielding.
-      </p>
+      <details className="rating-method">
+        <summary>How ratings work</summary>
+        <p className="ls-meta">
+          Rankings require 8 matches, with exceptions for Ali and Junaid. Consistency counts for 20%
+          of batting and bowling. Ratings gain weight with match experience up to 30 games.
+          Overall uses the best of batting, bowling and all-rounder plus up to 0.30 for fielding.
+        </p>
+      </details>
       <div className="rb-tools">
         <input
           aria-label="Search players"
@@ -188,22 +192,8 @@ export default function RatingLeaderboard() {
   const players = publishedStandings(stats, tab)
   return (
     <div className="ls-page">
-      <header className="ls-header">
-        <div className="ls-brand">
-          <b>
-            Auction <span>Nexus</span>
-          </b>
-        </div>
-        <nav className="ls-nav" aria-label="Audience navigation">
-          <Link to="/">Live Auction</Link>
-          <Link to="/stats">Lifetime Stats</Link>
-          <Link to="/players">Players</Link>
-          <Link to="/leaderboard" aria-current="page">
-            Ratings
-          </Link>
-        </nav>
-      </header>
-      <main className="ls-main rb-main">
+      <SiteHeader />
+      <main id="content" className="ls-main rb-main">
         <div className="ls-topbar">
           <div>
             <h1>Rating Leaderboard</h1>
@@ -216,7 +206,7 @@ export default function RatingLeaderboard() {
             )}
           </div>
           <button className="ls-refresh" disabled={loading} onClick={refresh}>
-            Refresh
+            <Icon name="refresh" size={16}/> Refresh
           </button>
         </div>
         <nav className="rating-tabs" aria-label="Rating categories">

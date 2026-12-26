@@ -4,10 +4,10 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase'
 
 const ROLES = ['Batter', 'Bowler', 'All Rounder', 'Wicket Keeper']
 const ROLE_COLORS = {
-  Batter: '#38BDF8',
-  Bowler: '#4ADE80',
-  'All Rounder': '#F59E0B',
-  'Wicket Keeper': '#F472B6',
+  Batter: '#b9c5d5',
+  Bowler: '#7ad7a5',
+  'All Rounder': '#ffc186',
+  'Wicket Keeper': '#e0bfac',
 }
 
 const CATEGORIES = ['Platinum', 'Gold', 'Silver', 'General']
@@ -23,7 +23,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
   const [roleFilter, setRoleFilter] = useState('ALL')
   const [catFilter, setCatFilter] = useState('ALL')
   const [showArchived, setShowArchived] = useState(false)
-  
+
   // Modals
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingPlayer, setEditingPlayer] = useState(null)
@@ -48,7 +48,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
           .from('master_players')
           .select('*')
           .order('name')
-        
+
         if (!error && data && data.length > 0) {
           setMasterPlayers(data)
           setLoading(false)
@@ -195,10 +195,10 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
         const { error } = await supabase
           .from('master_players')
           .upsert(playerRecord)
-        
+
         if (error) throw error
       }
-      
+
       notify(editingPlayer ? 'Player updated in Master Library! ✏️' : 'New Player registered permanently! 🏏', 'success')
       setShowAddModal(false)
       loadMasterPlayers()
@@ -303,16 +303,16 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
         marginBottom: 24, flexWrap: 'wrap', gap: 16
       }}>
         <div>
-          <div style={{ fontSize: 10, letterSpacing: '0.25em', color: '#8B5CF6', fontWeight: 800, marginBottom: 4 }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.02em', color: '#ff763d', fontWeight: 600, marginBottom: 4 }}>
             PERMANENT CENTRALIZED REPOSITORY
           </div>
           <h1 style={{
-            margin: 0, fontSize: 32, fontWeight: 900, color: '#fff',
-            fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.04em'
+            margin: 0, fontSize: 32, fontWeight: 600, color: '#fff',
+            fontFamily: 'var(--body)', letterSpacing: '0.02em'
           }}>
-            PLAYER <span style={{ color: '#8B5CF6' }}>MASTER LIBRARY</span>
+            PLAYER <span style={{ color: '#ff763d' }}>MASTER LIBRARY</span>
           </h1>
-          <div style={{ fontSize: 13, color: '#9CA3AF', marginTop: 4 }}>
+          <div style={{ fontSize: 13, color: '#a4a7b0', marginTop: 4 }}>
             Every player and high-resolution photograph registered here is permanently saved in Supabase and reusable across unlimited auctions.
           </div>
         </div>
@@ -322,23 +322,23 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
             onClick={() => setShowArchived(!showArchived)}
             style={{
               background: showArchived ? 'rgba(239,68,68,0.2)' : 'rgba(255,255,255,0.05)',
-              border: `1px solid ${showArchived ? 'rgba(239,68,68,0.4)' : 'rgba(139,92,246,0.25)'}`,
-              color: showArchived ? '#F87171' : '#9CA3AF',
-              borderRadius: 6, padding: '8px 14px', fontSize: 12, fontWeight: 700,
-              cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif"
+              border: `1px solid ${showArchived ? 'rgba(239,68,68,0.4)' : 'var(--edge)'}`,
+              color: showArchived ? '#F87171' : '#a4a7b0',
+              borderRadius: 6, padding: '8px 14px', fontSize: 12, fontWeight: 600,
+              cursor: 'pointer', fontFamily: 'var(--body)'
             }}
           >
-            {showArchived ? '← Active Players' : '📦 Archived Players'}
+            {showArchived ? '← Active Players' : 'Archived Players'}
           </button>
 
           <button
             onClick={openAddModal}
             style={{
-              background: 'linear-gradient(135deg, #7C3AED, #8B5CF6)',
+              background: '#9e4620',
               color: '#fff', border: 'none', borderRadius: 6, padding: '9px 18px',
-              fontSize: 13, fontWeight: 700, cursor: 'pointer',
-              fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.06em',
-              boxShadow: '0 0 20px rgba(139,92,246,0.4)'
+              fontSize: 13, fontWeight: 600, cursor: 'pointer',
+              fontFamily: 'var(--body)', letterSpacing: '0.02em',
+              boxShadow: '0 0 20px var(--line)'
             }}
           >
             + ADD MASTER PLAYER
@@ -348,7 +348,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
 
       {/* Filter and Stats Toolbar */}
       <div style={{
-        background: 'rgba(18,9,31,0.85)', border: '1px solid rgba(139,92,246,0.2)',
+        background: 'var(--panel)', border: '1px solid var(--edge)',
         borderRadius: 12, padding: '16px 20px', marginBottom: 24,
         display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center'
       }}>
@@ -360,9 +360,9 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
             placeholder="Search master players by name or role..."
             style={{
               width: '100%', background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(139,92,246,0.25)', borderRadius: 6,
+              border: '1px solid var(--edge)', borderRadius: 6,
               color: '#fff', padding: '8px 14px', fontSize: 13,
-              fontFamily: "'Rajdhani', sans-serif", outline: 'none'
+              fontFamily: 'var(--body)', outline: 'none'
             }}
           />
         </div>
@@ -372,9 +372,9 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
           value={roleFilter}
           onChange={e => setRoleFilter(e.target.value)}
           style={{
-            background: 'rgba(18,9,31,0.9)', border: '1px solid rgba(139,92,246,0.3)',
+            background: 'var(--panel)', border: '1px solid var(--edge)',
             borderRadius: 6, color: '#E5E7EB', padding: '8px 12px', fontSize: 12,
-            fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, outline: 'none'
+            fontFamily: 'var(--body)', fontWeight: 600, outline: 'none'
           }}
         >
           <option value="ALL">All Roles ({masterPlayers.length})</option>
@@ -388,9 +388,9 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
           value={catFilter}
           onChange={e => setCatFilter(e.target.value)}
           style={{
-            background: 'rgba(18,9,31,0.9)', border: '1px solid rgba(139,92,246,0.3)',
+            background: 'var(--panel)', border: '1px solid var(--edge)',
             borderRadius: 6, color: '#E5E7EB', padding: '8px 12px', fontSize: 12,
-            fontFamily: "'Rajdhani', sans-serif", fontWeight: 700, outline: 'none'
+            fontFamily: 'var(--body)', fontWeight: 600, outline: 'none'
           }}
         >
           <option value="ALL">All Categories</option>
@@ -399,20 +399,20 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
           ))}
         </select>
 
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 16, fontSize: 12, color: '#9CA3AF' }}>
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: 16, fontSize: 12, color: '#a4a7b0' }}>
           <div>Total Registered: <strong style={{ color: '#fff' }}>{masterPlayers.length}</strong></div>
-          <div>In Current Auction: <strong style={{ color: '#8B5CF6' }}>{state.playerPool?.length || 0}</strong></div>
+          <div>In Current Auction: <strong style={{ color: '#ff763d' }}>{state.playerPool?.length || 0}</strong></div>
         </div>
       </div>
 
       {/* Players Grid */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: '#8B5CF6', fontSize: 18 }}>
+        <div style={{ textAlign: 'center', padding: '60px 0', color: '#ff763d', fontSize: 18 }}>
           Loading Master Library from Supabase...
         </div>
       ) : filteredPlayers.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: '#6B7280' }}>
-          <div style={{ fontSize: 36, marginBottom: 8 }}>🏏</div>
+        <div style={{ textAlign: 'center', padding: '60px 0', color: '#a4a7b0' }}>
+
           <div style={{ fontSize: 16 }}>No players found matching current filters</div>
         </div>
       ) : (
@@ -426,17 +426,17 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
             const inAuction = state.playerPool.some(
               poolP => poolP.masterPlayerId === p.id || !state.market && poolP.name.toLowerCase() === p.name.toLowerCase()
             )
-            const roleColor = ROLE_COLORS[p.role] || '#8B5CF6'
+            const roleColor = ROLE_COLORS[p.role] || '#ff763d'
 
             return (
               <div
                 key={p.id}
                 style={{
-                  background: 'rgba(18,9,31,0.85)',
-                  border: `1px solid ${inAuction ? 'rgba(139,92,246,0.45)' : 'rgba(255,255,255,0.06)'}`,
+                  background: 'var(--panel)',
+                  border: `1px solid ${inAuction ? 'var(--line)' : 'rgba(255,255,255,0.06)'}`,
                   borderRadius: 12, padding: 16, position: 'relative',
                   display: 'flex', flexDirection: 'column', gap: 12,
-                  boxShadow: inAuction ? '0 0 20px rgba(139,92,246,0.1)' : 'none',
+                  boxShadow: inAuction ? '0 0 20px var(--panel)' : 'none',
                   transition: 'all 0.15s ease'
                 }}
               >
@@ -445,7 +445,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                   <div style={{
                     width: 68, height: 68, borderRadius: 10, overflow: 'hidden',
                     border: `2px solid ${roleColor}55`, flexShrink: 0,
-                    background: '#0d0417', position: 'relative'
+                    background: 'var(--bg)', position: 'relative'
                   }}>
                     {p.photo_url ? (
                       <img loading="lazy" decoding="async"
@@ -460,7 +460,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                       <div style={{
                         width: '100%', height: '100%', display: 'flex',
                         alignItems: 'center', justifyContent: 'center',
-                        fontSize: 22, fontWeight: 800, color: '#fff'
+                        fontSize: 22, fontWeight: 600, color: '#fff'
                       }}>
                         {p.name.charAt(0)}
                       </div>
@@ -469,8 +469,8 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
 
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{
-                      fontSize: 18, fontWeight: 800, color: '#fff',
-                      fontFamily: "'Rajdhani', sans-serif",
+                      fontSize: 18, fontWeight: 600, color: '#fff',
+                      fontFamily: 'var(--body)',
                       whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
                     }}>
                       {p.name}
@@ -480,16 +480,16 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                       <span style={{
                         background: `${roleColor}22`, border: `1px solid ${roleColor}55`,
                         color: roleColor, borderRadius: 4, padding: '1px 6px',
-                        fontSize: 10, fontWeight: 700, letterSpacing: '0.06em'
+                        fontSize: 12, fontWeight: 600, letterSpacing: '0.02em'
                       }}>
                         {p.role.toUpperCase()}
                       </span>
-                      <span style={{ fontSize: 11, color: '#9CA3AF' }}>
+                      <span style={{ fontSize: 12, color: '#a4a7b0' }}>
                         {p.category || 'General'}
                       </span>
                     </div>
 
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#A78BFA', marginTop: 4 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: '#d4d6db', marginTop: 4 }}>
                       Base: {formatCr(p.default_base_price || 3.0)}
                     </div>
                   </div>
@@ -497,14 +497,14 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
 
                 {/* Status Indicator */}
                 <div style={{
-                  padding: '6px 10px', borderRadius: 6, fontSize: 11,
+                  padding: '6px 10px', borderRadius: 6, fontSize: 12,
                   background: inAuction ? 'rgba(34,197,94,0.1)' : 'rgba(255,255,255,0.03)',
                   border: `1px solid ${inAuction ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.05)'}`,
-                  color: inAuction ? '#4ADE80' : '#6B7280',
+                  color: inAuction ? '#7ad7a5' : '#a4a7b0',
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center'
                 }}>
                   <span>{inAuction ? '✓ In Current Auction Roster' : '○ Not in Active Auction'}</span>
-                  {p.is_archived && <span style={{ color: '#F87171', fontWeight: 700 }}>ARCHIVED</span>}
+                  {p.is_archived && <span style={{ color: '#F87171', fontWeight: 600 }}>ARCHIVED</span>}
                 </div>
 
                 {/* Actions */}
@@ -514,11 +514,11 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                     onClick={() => toggleAuctionParticipation(p)}
                     style={{
                       flex: 1,
-                      background: inAuction ? 'rgba(239,68,68,0.15)' : 'rgba(139,92,246,0.25)',
-                      border: `1px solid ${inAuction ? 'rgba(239,68,68,0.35)' : 'rgba(139,92,246,0.5)'}`,
-                      color: inAuction ? '#F87171' : '#C4B5FD',
-                      borderRadius: 6, padding: '6px 10px', fontSize: 11, fontWeight: 700,
-                      cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif"
+                      background: inAuction ? 'rgba(239,68,68,0.15)' : 'var(--edge)',
+                      border: `1px solid ${inAuction ? 'rgba(239,68,68,0.35)' : 'var(--line)'}`,
+                      color: inAuction ? '#F87171' : '#dedfe2',
+                      borderRadius: 6, padding: '6px 10px', fontSize: 12, fontWeight: 600,
+                      cursor: 'pointer', fontFamily: 'var(--body)'
                     }}
                   >
                     {inAuction ? '− Remove from Auction' : '+ Add to Auction'}
@@ -530,11 +530,11 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                       background: 'rgba(255,255,255,0.04)',
                       border: '1px solid rgba(255,255,255,0.1)',
                       color: '#E5E7EB', borderRadius: 6, padding: '6px 10px',
-                      fontSize: 11, cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif"
+                      fontSize: 12, cursor: 'pointer', fontFamily: 'var(--body)'
                     }}
                     title="Edit Player Details"
                   >
-                    ✏️
+                    Edit
                   </button>
 
                   <button
@@ -542,13 +542,13 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                     style={{
                       background: 'rgba(255,255,255,0.04)',
                       border: '1px solid rgba(255,255,255,0.1)',
-                      color: p.is_archived ? '#4ADE80' : '#9CA3AF',
+                      color: p.is_archived ? '#7ad7a5' : '#a4a7b0',
                       borderRadius: 6, padding: '6px 10px',
-                      fontSize: 11, cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif"
+                      fontSize: 12, cursor: 'pointer', fontFamily: 'var(--body)'
                     }}
                     title={p.is_archived ? 'Restore' : 'Archive'}
                   >
-                    {p.is_archived ? '♻️' : '📦'}
+                    {p.is_archived ? 'Restore' : 'Archive'}
                   </button>
                 </div>
               </div>
@@ -561,21 +561,21 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
       {showAddModal && (
         <div className="library-sheet" role="dialog" aria-modal="true" aria-label="Master player" style={{
           position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)',
-          backdropFilter: 'blur(8px)', zIndex: 1000, display: 'flex',
+           zIndex: 1000, display: 'flex',
           alignItems: 'center', justifyContent: 'center', padding: 20
         }}>
           <div style={{
-            background: '#12091F', border: '1px solid rgba(139,92,246,0.4)',
+            background: 'var(--panel)', border: '1px solid var(--line)',
             borderRadius: 14, width: '100%', maxWidth: 500, padding: 28,
-            boxShadow: '0 0 50px rgba(139,92,246,0.25)', maxHeight: '90vh', overflow: 'auto'
+            boxShadow: '0 0 50px var(--edge)', maxHeight: '90vh', overflow: 'auto'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: '#fff', fontFamily: "'Rajdhani', sans-serif" }}>
+              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600, color: '#fff', fontFamily: 'var(--body)' }}>
                 {editingPlayer ? 'EDIT MASTER PLAYER' : 'REGISTER NEW MASTER PLAYER'}
               </h2>
               <button
                 aria-label="Close player form" onClick={() => setShowAddModal(false)}
-                style={{ background: 'transparent', border: 'none', color: '#9CA3AF', fontSize: 20, cursor: 'pointer' }}
+                style={{ background: 'transparent', border: 'none', color: '#a4a7b0', fontSize: 20, cursor: 'pointer' }}
               >
                 ✕
               </button>
@@ -586,13 +586,13 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
               <div style={{ marginBottom: 18, textAlign: 'center' }}>
                 <div style={{
                   width: 100, height: 100, borderRadius: 12, margin: '0 auto 10px',
-                  overflow: 'hidden', border: '2px solid rgba(139,92,246,0.5)',
-                  background: '#0a0214', position: 'relative'
+                  overflow: 'hidden', border: '2px solid var(--line)',
+                  background: 'var(--bg)', position: 'relative'
                 }}>
                   {formPhotoUrl ? (
                     <img loading="lazy" decoding="async" src={formPhotoUrl} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   ) : (
-                    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6B7280', fontSize: 11 }}>
+                    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#a4a7b0', fontSize: 12 }}>
                       No Photo
                     </div>
                   )}
@@ -600,7 +600,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                     <div style={{
                       position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.7)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: '#8B5CF6', fontSize: 11, fontWeight: 700
+                      color: '#ff763d', fontSize: 12, fontWeight: 600
                     }}>
                       Uploading...
                     </div>
@@ -619,18 +619,18 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   style={{
-                    background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.3)',
-                    color: '#C4B5FD', borderRadius: 6, padding: '6px 14px', fontSize: 12,
-                    cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif", fontWeight: 700
+                    background: 'var(--edge)', border: '1px solid var(--edge)',
+                    color: '#dedfe2', borderRadius: 6, padding: '6px 14px', fontSize: 12,
+                    cursor: 'pointer', fontFamily: 'var(--body)', fontWeight: 600
                   }}
                 >
-                  📁 Upload Photo to Supabase Storage
+                  Upload Photo to Supabase Storage
                 </button>
               </div>
 
               {/* Player Name */}
               <div style={{ marginBottom: 14 }}>
-                <label htmlFor="master-field-1" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>PLAYER NAME</label>
+                <label htmlFor="master-field-1" style={{ display: 'block', fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>PLAYER NAME</label>
                   <input id="master-field-1"
                   value={formName}
                   onChange={e => setFormName(e.target.value)}
@@ -638,7 +638,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                   required
                   style={{
                     width: '100%', background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(139,92,246,0.3)', borderRadius: 6,
+                    border: '1px solid var(--edge)', borderRadius: 6,
                     color: '#fff', padding: '8px 12px', fontSize: 13, outline: 'none'
                   }}
                 />
@@ -647,13 +647,13 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
               {/* Role & Category */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
                 <div>
-                  <label htmlFor="master-field-2" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>ROLE</label>
+                  <label htmlFor="master-field-2" style={{ display: 'block', fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>ROLE</label>
                   <select id="master-field-2"
                     value={formRole}
                     onChange={e => setFormRole(e.target.value)}
                     style={{
-                      width: '100%', background: '#12091F',
-                      border: '1px solid rgba(139,92,246,0.3)', borderRadius: 6,
+                      width: '100%', background: 'var(--panel)',
+                      border: '1px solid var(--edge)', borderRadius: 6,
                       color: '#fff', padding: '8px 10px', fontSize: 12, outline: 'none'
                     }}
                   >
@@ -662,13 +662,13 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                 </div>
 
                 <div>
-                  <label htmlFor="master-field-3" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>CATEGORY</label>
+                  <label htmlFor="master-field-3" style={{ display: 'block', fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>CATEGORY</label>
                   <select id="master-field-3"
                     value={formCategory}
                     onChange={e => setFormCategory(e.target.value)}
                     style={{
-                      width: '100%', background: '#12091F',
-                      border: '1px solid rgba(139,92,246,0.3)', borderRadius: 6,
+                      width: '100%', background: 'var(--panel)',
+                      border: '1px solid var(--edge)', borderRadius: 6,
                       color: '#fff', padding: '8px 10px', fontSize: 12, outline: 'none'
                     }}
                   >
@@ -679,7 +679,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
 
               {/* Default Base Price */}
               <div style={{ marginBottom: 14 }}>
-                <label htmlFor="master-field-4" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>DEFAULT BASE PRICE (₹ Cr)</label>
+                <label htmlFor="master-field-4" style={{ display: 'block', fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>DEFAULT BASE PRICE (₹ Cr)</label>
                   <input id="master-field-4"
                   type="number" inputMode="decimal"
                   step="0.5"
@@ -689,7 +689,7 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
                   required
                   style={{
                     width: '100%', background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(139,92,246,0.3)', borderRadius: 6,
+                    border: '1px solid var(--edge)', borderRadius: 6,
                     color: '#fff', padding: '8px 12px', fontSize: 13, outline: 'none'
                   }}
                 />
@@ -698,27 +698,27 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
               {/* Batting & Bowling Style */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
                 <div>
-                  <label htmlFor="master-field-5" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>BATTING STYLE</label>
+                  <label htmlFor="master-field-5" style={{ display: 'block', fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>BATTING STYLE</label>
                   <input id="master-field-5"
                     value={formBattingStyle}
                     onChange={e => setFormBattingStyle(e.target.value)}
                     placeholder="Right Hand Bat"
                     style={{
                       width: '100%', background: 'rgba(255,255,255,0.05)',
-                      border: '1px solid rgba(139,92,246,0.3)', borderRadius: 6,
+                      border: '1px solid var(--edge)', borderRadius: 6,
                       color: '#fff', padding: '8px 10px', fontSize: 12, outline: 'none'
                     }}
                   />
                 </div>
                 <div>
-                  <label htmlFor="master-field-6" style={{ display: 'block', fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>BOWLING STYLE</label>
+                  <label htmlFor="master-field-6" style={{ display: 'block', fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>BOWLING STYLE</label>
                   <input id="master-field-6"
                     value={formBowlingStyle}
                     onChange={e => setFormBowlingStyle(e.target.value)}
                     placeholder="Right Arm Fast"
                     style={{
                       width: '100%', background: 'rgba(255,255,255,0.05)',
-                      border: '1px solid rgba(139,92,246,0.3)', borderRadius: 6,
+                      border: '1px solid var(--edge)', borderRadius: 6,
                       color: '#fff', padding: '8px 10px', fontSize: 12, outline: 'none'
                     }}
                   />
@@ -729,11 +729,11 @@ export default function PlayerMasterLibrary({ state, setState, notify }) {
               <button
                 type="submit"
                 style={{
-                  width: '100%', background: 'linear-gradient(135deg, #7C3AED, #8B5CF6)',
+                  width: '100%', background: '#9e4620',
                   color: '#fff', border: 'none', borderRadius: 6, padding: '12px',
-                  fontSize: 14, fontWeight: 700, cursor: 'pointer',
-                  fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.08em',
-                  boxShadow: '0 0 20px rgba(139,92,246,0.3)'
+                  fontSize: 14, fontWeight: 600, cursor: 'pointer',
+                  fontFamily: 'var(--body)', letterSpacing: '0.02em',
+                  boxShadow: '0 0 20px var(--edge)'
                 }}
               >
                 {editingPlayer ? 'UPDATE MASTER RECORD' : 'SAVE TO PERMANENT MASTER LIBRARY'}

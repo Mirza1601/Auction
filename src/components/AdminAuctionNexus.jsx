@@ -20,10 +20,10 @@ import { loadBook } from '../ratings/identities'
 
 const ROLES = ['Batter', 'Bowler', 'All Rounder', 'Wicket Keeper']
 const ROLE_COLORS = {
-  Batter: '#38BDF8',
-  Bowler: '#4ADE80',
-  'All Rounder': '#F59E0B',
-  'Wicket Keeper': '#F472B6',
+  Batter: '#b9c5d5',
+  Bowler: '#7ad7a5',
+  'All Rounder': '#ffc186',
+  'Wicket Keeper': '#e0bfac',
 }
 const ROLE_SHORT = {
   Batter: 'BAT',
@@ -46,14 +46,14 @@ function formatCr(val) {
   return `₹${Number(val).toFixed(1)} Cr`
 }
 
-const AVATAR_BG = ['#6D28D9','#7C3AED','#8B5CF6','#A855F7','#6366F1','#3B82F6','#0EA5E9','#06B6D4']
+const AVATAR_BG = ['#373b41','#403837','#354355','#48372e']
 
 function PlayerAvatar({ player, size = 64 }) {
   const color = AVATAR_BG[player.name.charCodeAt(0) % AVATAR_BG.length]
   const initials = player.name.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase()
   if (player.image) {
     return (
-      <div style={{ width: size, height: size, borderRadius: '50%', border: '2px solid rgba(139,92,246,0.5)', flexShrink: 0, overflow: 'hidden', background: '#12091F' }}>
+      <div style={{ width: size, height: size, borderRadius: '50%', border: '2px solid var(--line)', flexShrink: 0, overflow: 'hidden', background: 'var(--panel)' }}>
         <img loading="lazy" decoding="async" src={player.image} alt={player.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       </div>
     )
@@ -61,11 +61,11 @@ function PlayerAvatar({ player, size = 64 }) {
   return (
     <div style={{
       width: size, height: size, borderRadius: '50%',
-      background: `radial-gradient(circle at 35% 35%, ${color}cc, ${color})`,
+      background: color,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: size * 0.32, fontWeight: 700, color: '#fff',
-      border: '2px solid rgba(139,92,246,0.5)', flexShrink: 0,
-      fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.05em'
+      fontSize: size * 0.32, fontWeight: 600, color: '#fff',
+      border: '2px solid var(--line)', flexShrink: 0,
+      fontFamily: 'var(--body)', letterSpacing: '0.02em'
     }}>
       {initials}
     </div>
@@ -73,13 +73,13 @@ function PlayerAvatar({ player, size = 64 }) {
 }
 
 function RoleBadge({ role, small }) {
-  const color = ROLE_COLORS[role] || '#8B5CF6'
+  const color = ROLE_COLORS[role] || '#ff763d'
   return (
     <span style={{
       background: `${color}22`, border: `1px solid ${color}55`,
       color, borderRadius: 4, padding: small ? '1px 5px' : '2px 8px',
-      fontSize: small ? 10 : 11, fontWeight: 700, letterSpacing: '0.08em',
-      fontFamily: "'Rajdhani', sans-serif", whiteSpace: 'nowrap'
+      fontSize: small ? 10 : 11, fontWeight: 600, letterSpacing: '0.02em',
+      fontFamily: 'var(--body)', whiteSpace: 'nowrap'
     }}>
       {small ? ROLE_SHORT[role] : role?.toUpperCase()}
     </span>
@@ -89,9 +89,8 @@ function RoleBadge({ role, small }) {
 function GlassCard({ children, style, className, onClick }) {
   return (
     <div onClick={onClick} className={className} style={{
-      background: 'rgba(18,9,31,0.85)', border: '1px solid rgba(139,92,246,0.2)',
-      borderRadius: 12, backdropFilter: 'blur(12px)',
-      boxShadow: '0 0 30px rgba(139,92,246,0.08), inset 0 1px 0 rgba(255,255,255,0.03)',
+      background: 'var(--panel)', border: '1px solid var(--edge)',
+      borderRadius: 12,
       ...style
     }}>
       {children}
@@ -102,9 +101,9 @@ function GlassCard({ children, style, className, onClick }) {
 function SectionTitle({ children }) {
   return (
     <div style={{
-      fontSize: 10, fontWeight: 700, letterSpacing: '0.2em',
-      color: '#8B5CF6', textTransform: 'uppercase', marginBottom: 8,
-      fontFamily: "'Rajdhani', sans-serif"
+      fontSize: 12, fontWeight: 600, letterSpacing: '0.02em',
+      color: '#ff763d', textTransform: 'uppercase', marginBottom: 8,
+      fontFamily: 'var(--body)'
     }}>{children}</div>
   )
 }
@@ -112,22 +111,22 @@ function SectionTitle({ children }) {
 function Btn({ children, onClick, variant = 'primary', small, disabled, style, title }) {
   const base = {
     border: 'none', cursor: disabled ? 'not-allowed' : 'pointer',
-    borderRadius: 6, fontFamily: "'Rajdhani', sans-serif",
-    fontWeight: 700, letterSpacing: '0.05em',
+    borderRadius: 6, fontFamily: 'var(--body)',
+    fontWeight: 600, letterSpacing: '0.02em',
     padding: small ? '4px 10px' : '8px 16px',
-    fontSize: small ? 12 : 13,
-    transition: 'all 0.15s', opacity: disabled ? 0.4 : 1,
+    fontSize: small ? 13 : 14, minHeight: small ? 34 : 42,
+    transition: 'background-color .18s, transform .18s', opacity: disabled ? 0.4 : 1,
     ...style
   }
   const variants = {
-    primary: { background: 'linear-gradient(135deg,#7C3AED,#8B5CF6)', color: '#fff', boxShadow: '0 0 16px rgba(139,92,246,0.3)' },
-    secondary: { background: 'rgba(139,92,246,0.12)', color: '#A78BFA', border: '1px solid rgba(139,92,246,0.3)' },
+    primary: { background: 'var(--accent)', color: 'var(--bg)' },
+    secondary: { background: 'var(--panel)', color: '#d4d6db', border: '1px solid var(--edge)' },
     danger: { background: 'rgba(239,68,68,0.15)', color: '#F87171', border: '1px solid rgba(239,68,68,0.3)' },
-    success: { background: 'rgba(34,197,94,0.15)', color: '#4ADE80', border: '1px solid rgba(34,197,94,0.3)' },
-    accent: { background: 'rgba(56,189,248,0.12)', color: '#38BDF8', border: '1px solid rgba(56,189,248,0.3)' },
-    ghost: { background: 'transparent', color: '#6B7280', border: '1px solid rgba(107,114,128,0.3)' },
-    teamA: { background: 'linear-gradient(135deg,#1D4ED8,#3B82F6)', color: '#fff', boxShadow: '0 0 16px rgba(59,130,246,0.3)' },
-    teamB: { background: 'linear-gradient(135deg,#BE185D,#EC4899)', color: '#fff', boxShadow: '0 0 16px rgba(236,72,153,0.3)' },
+    success: { background: 'rgba(34,197,94,0.15)', color: '#7ad7a5', border: '1px solid rgba(34,197,94,0.3)' },
+    accent: { background: 'rgba(170,183,201,0.12)', color: '#b9c5d5', border: '1px solid rgba(170,183,201,0.3)' },
+    ghost: { background: 'transparent', color: '#a4a7b0', border: '1px solid rgba(107,114,128,0.3)' },
+    teamA: { background: '#9e4620', color: '#fff' },
+    teamB: { background: '#3a4e62', color: '#fff' },
   }
   return (
     <button aria-label={title} data-variant={variant} disabled={disabled} onClick={onClick} title={title} style={{ ...base, ...variants[variant] }}>
@@ -140,9 +139,9 @@ function Input({ value, onChange, placeholder,label, type = 'text', style }) {
   return (
     <input aria-label={label||placeholder} inputMode={type==="number"?"decimal":undefined} type={type} value={value} onChange={onChange} placeholder={placeholder}
       style={{
-        background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(139,92,246,0.25)',
+        background: 'rgba(255,255,255,0.04)', border: '1px solid var(--edge)',
         borderRadius: 6, color: '#E5E7EB', padding: '7px 11px', fontSize: 13,
-        fontFamily: "'Rajdhani', sans-serif", outline: 'none', width: '100%',
+        fontFamily: 'var(--body)', outline: 'none', width: '100%',
         ...style
       }}
     />
@@ -181,43 +180,43 @@ function AuctionStatusBar({ state, setState, notify }) {
   }
 
   const statusConfig = {
-    upcoming: { color: '#6B7280', label: 'UPCOMING' },
-    live: { color: '#4ADE80', label: '● LIVE', glow: true },
-    paused: { color: '#F59E0B', label: '⏸ PAUSED' },
-    completed: { color: '#8B5CF6', label: '✓ COMPLETED' },
+    upcoming: { color: '#a4a7b0', label: 'UPCOMING' },
+    live: { color: '#7ad7a5', label: '● LIVE', glow: true },
+    paused: { color: '#ffc186', label: '⏸ PAUSED' },
+    completed: { color: '#ff763d', label: '✓ COMPLETED' },
   }
   const sc = statusConfig[status] || statusConfig.upcoming
 
   return (
     <div className="auction-status" style={{
-      background: 'rgba(8,0,20,0.9)', borderBottom: '1px solid rgba(139,92,246,0.25)',
+      background: 'var(--bg)', borderBottom: '1px solid var(--edge)',
       padding: '8px 20px', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0
     }}>
-      <div style={{ fontSize: 10, color: '#6B7280', letterSpacing: '0.15em', fontFamily: "'Rajdhani', sans-serif" }}>AUCTION STATUS</div>
+      <div style={{ fontSize: 12, color: '#a4a7b0', letterSpacing: '0.02em', fontFamily: 'var(--body)' }}>AUCTION STATUS</div>
       <div style={{
         display: 'inline-flex', alignItems: 'center',
         background: `${sc.color}22`, border: `1px solid ${sc.color}44`,
         borderRadius: 20, padding: '3px 12px',
-        color: sc.color, fontSize: 11, fontWeight: 700, fontFamily: "'Rajdhani', sans-serif",
-        letterSpacing: '0.1em',
-        boxShadow: sc.glow ? `0 0 16px ${sc.color}44` : 'none'
+        color: sc.color, fontSize: 12, fontWeight: 600, fontFamily: 'var(--body)',
+        letterSpacing: '0.02em',
+
       }}>
         {sc.label}
       </div>
       <div style={{ display: 'flex', gap: 6 }}>
         {status === 'upcoming' && (
-          <Btn onClick={() => setStatus('live')} variant="success" small>▶ Start Auction</Btn>
+          <Btn onClick={() => setStatus('live')} variant="success" small>Start Auction</Btn>
         )}
         {status === 'live' && (
           <>
-            <Btn onClick={() => setStatus('paused')} variant="secondary" small>⏸ Pause</Btn>
-            <Btn onClick={() => setStatus('completed')} variant="ghost" small>■ End Auction</Btn>
+            <Btn onClick={() => setStatus('paused')} variant="secondary" small>Pause</Btn>
+            <Btn onClick={() => setStatus('completed')} variant="ghost" small>End Auction</Btn>
           </>
         )}
         {status === 'paused' && (
           <>
-            <Btn onClick={() => setStatus('live')} variant="success" small>▶ Resume</Btn>
-            <Btn onClick={() => setStatus('completed')} variant="ghost" small>■ End Auction</Btn>
+            <Btn onClick={() => setStatus('live')} variant="success" small>Resume</Btn>
+            <Btn onClick={() => setStatus('completed')} variant="ghost" small>End Auction</Btn>
           </>
         )}
         {status === 'completed' && !state.market && (
@@ -253,57 +252,36 @@ function SetupView({ state, setState }) {
     }))
   }
 
-  const teamCardStyle = (color) => ({
-    background: `linear-gradient(135deg, ${color}18, ${color}08)`,
-    border: `1px solid ${color}44`,
-    borderRadius: 12, padding: 20,
-  })
-
   return (
-    <div className="setup-form" style={{ maxWidth: 640, margin: '0 auto', padding: '40px 20px' }}>
-      <div style={{ textAlign: 'center', marginBottom: 40 }}>
-        <div style={{ fontSize: 11, letterSpacing: '0.3em', color: '#8B5CF6', marginBottom: 8, fontFamily: "'Rajdhani', sans-serif" }}>WELCOME TO</div>
-        <h1 style={{ fontSize: 52, fontWeight: 900, color: '#fff', margin: 0, fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.05em', textShadow: '0 0 40px rgba(139,92,246,0.4)' }}>
-          AUCTION <span style={{ color: '#8B5CF6' }}>NEXUS</span>
-        </h1>
-        <div style={{ fontSize: 13, color: '#6B7280', marginTop: 8 }}>IPL-Style Fantasy Cricket Auction System</div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-        <div style={teamCardStyle('#3B82F6')}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#3B82F6', boxShadow: '0 0 10px #3B82F6' }} />
-            <div style={{ fontFamily: "'Rajdhani', sans-serif", fontWeight: 800, fontSize: 14, color: '#93C5FD', letterSpacing: '0.1em' }}>TEAM A</div>
-          </div>
+    <div className="setup-form">
+      <h1>Team setup</h1>
+      <div className="setup-teams" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+        <div className="setup-team"><h2>Team A</h2>
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>TEAM NAME</div>
+            <div className="field-name">Team name</div>
             <Input label="Team A name" value={teamNameA} onChange={e => setTeamNameA(e.target.value)} placeholder="e.g. Mumbai Indians" />
           </div>
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>CAPTAIN NAME</div>
+            <div className="field-name">Captain name</div>
             {state.market ? state.teamA.captain || 'Optional · Captain Setup' : <Input label="Team A captain" value={captainA} onChange={e => setCaptainA(e.target.value)} placeholder="e.g. Rohit Sharma" />}
           </div>
           <div>
-            <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>PURSE (CR)</div>
+            <div className="field-name">Purse (Cr)</div>
             {state.market ? formatCr(state.teamA.purse) : <Input type="number" label="Team A purse" value={purseA} onChange={e => setPurseA(e.target.value)} placeholder="100" />}
           </div>
         </div>
 
-        <div style={teamCardStyle('#EC4899')}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
-            <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#EC4899', boxShadow: '0 0 10px #EC4899' }} />
-            <div style={{ fontFamily: "'Rajdhani', sans-serif", fontWeight: 800, fontSize: 14, color: '#F9A8D4', letterSpacing: '0.1em' }}>TEAM B</div>
-          </div>
+        <div className="setup-team"><h2>Team B</h2>
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>TEAM NAME</div>
+            <div className="field-name">Team name</div>
             <Input label="Team B name" value={teamNameB} onChange={e => setTeamNameB(e.target.value)} placeholder="e.g. Chennai Super Kings" />
           </div>
           <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>CAPTAIN NAME</div>
+            <div className="field-name">Captain name</div>
             {state.market ? state.teamB.captain || 'Optional · Captain Setup' : <Input label="Team B captain" value={captainB} onChange={e => setCaptainB(e.target.value)} placeholder="e.g. MS Dhoni" />}
           </div>
           <div>
-            <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 5, letterSpacing: '0.08em' }}>PURSE (CR)</div>
+            <div className="field-name">Purse (Cr)</div>
             {state.market ? formatCr(state.teamB.purse) : <Input type="number" label="Team B purse" value={purseB} onChange={e => setPurseB(e.target.value)} placeholder="100" />}
           </div>
         </div>
@@ -313,7 +291,7 @@ function SetupView({ state, setState }) {
 
       <GlassCard style={{ padding: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: 12, color: '#6B7280' }}>Fill in team details above, then continue to add players.</div>
+          <div style={{ fontSize: 12, color: '#a4a7b0' }}>Fill in team details above, then continue to add players.</div>
           <Btn onClick={save} variant="primary">Continue to Player Pool →</Btn>
         </div>
       </GlassCard>
@@ -408,8 +386,8 @@ function PlayerPoolView({ state, setState }) {
     <div className="player-pool" style={{ padding: '24px 28px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
         <div>
-          <h2 style={{ margin: 0, color: '#fff', fontSize: 22, fontFamily: "'Rajdhani', sans-serif", fontWeight: 800 }}>Player Pool</h2>
-          <div style={{ fontSize: 12, color: '#6B7280' }}>{state.playerPool.filter(p=>!p.isCaptain).length} players total</div>
+          <h2 style={{ margin: 0, color: '#fff', fontSize: 22, fontFamily: 'var(--body)', fontWeight: 600 }}>Player Pool</h2>
+          <div style={{ fontSize: 12, color: '#a4a7b0' }}>{state.playerPool.filter(p=>!p.isCaptain).length} players total</div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Btn onClick={importPool} variant="ghost" small>Import JSON</Btn>
@@ -424,11 +402,11 @@ function PlayerPoolView({ state, setState }) {
         <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search players..." style={{ width: 200 }} />
         {['All', ...ROLES].map(r => (
           <button key={r} onClick={() => setRoleFilter(r)} style={{
-            background: roleFilter === r ? 'rgba(139,92,246,0.3)' : 'rgba(255,255,255,0.04)',
-            border: `1px solid ${roleFilter === r ? 'rgba(139,92,246,0.6)' : 'rgba(139,92,246,0.15)'}`,
-            color: roleFilter === r ? '#C4B5FD' : '#9CA3AF', borderRadius: 6,
+            background: roleFilter === r ? 'var(--edge)' : 'rgba(255,255,255,0.04)',
+            border: `1px solid ${roleFilter === r ? 'var(--line)' : 'var(--edge)'}`,
+            color: roleFilter === r ? '#dedfe2' : '#a4a7b0', borderRadius: 6,
             padding: '5px 12px', cursor: 'pointer', fontSize: 12,
-            fontFamily: "'Rajdhani', sans-serif", fontWeight: 600
+            fontFamily: 'var(--body)', fontWeight: 600
           }}>
             {r} {r !== 'All' ? `(${byRole[r] || 0})` : `(${state.playerPool.length})`}
           </button>
@@ -449,32 +427,32 @@ function PlayerPoolView({ state, setState }) {
           <SectionTitle>{editing ? 'Edit Player' : 'Add Player'}</SectionTitle>
           <div className="pool-inputs" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 120px', gap: 10, alignItems: 'end' }}>
             <div>
-              <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>Name</div>
+              <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>Name</div>
               <Input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Player name" />
             </div>
             <div>
-              <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>Role</div>
+              <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>Role</div>
               <select aria-label="Role" value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))} style={{
-                background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(139,92,246,0.25)',
+                background: 'rgba(255,255,255,0.04)', border: '1px solid var(--edge)',
                 borderRadius: 6, color: '#E5E7EB', padding: '7px 11px', fontSize: 13, width: '100%',
-                fontFamily: "'Rajdhani', sans-serif"
+                fontFamily: 'var(--body)'
               }}>
                 {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
               </select>
             </div>
             <div>
-              <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 4 }}>Base Price (Cr)</div>
+              <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>Base Price (Cr)</div>
               {state.market ? 'Published price' : <Input type="number" label="Base price in crore" value={form.basePrice} onChange={e => setForm(f => ({ ...f, basePrice: e.target.value }))} />}
             </div>
           </div>
 
           <div style={{ marginTop: 12 }}>
-            <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 6 }}>Player Photo (optional)</div>
+            <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 6 }}>Player Photo (optional)</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {form.image ? (
-                <img src={form.image} alt="preview" style={{ width: 56, height: 56, borderRadius: 8, objectFit: 'cover', border: '1px solid rgba(139,92,246,0.4)' }} />
+                <img src={form.image} alt="preview" style={{ width: 56, height: 56, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--line)' }} />
               ) : (
-                <div style={{ width: 56, height: 56, borderRadius: 8, background: 'rgba(139,92,246,0.1)', border: '1px dashed rgba(139,92,246,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>📷</div>
+                <div style={{ width: 56, height: 56, borderRadius: 8, background: 'var(--panel)', border: '1px dashed var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>Photo</div>
               )}
               <div style={{ display: 'flex', gap: 8 }}>
                 <input ref={imageInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleImageUpload} />
@@ -496,22 +474,22 @@ function PlayerPoolView({ state, setState }) {
           <GlassCard key={p.id} style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
             <PlayerAvatar player={p} size={44} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ color: '#E5E7EB', fontWeight: 700, fontSize: 14, fontFamily: "'Rajdhani', sans-serif", whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+              <div style={{ color: '#E5E7EB', fontWeight: 600, fontSize: 14, fontFamily: 'var(--body)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
               <PlayerCard state={state} player={p} compact />
               <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 3 }}>
-                {p.fromScoresheet && <span style={{ color: '#C4B5FD', fontSize: 11 }}>From scoresheet</span>}
+                {p.fromScoresheet && <span style={{ color: '#dedfe2', fontSize: 12 }}>From scoresheet</span>}
                 <RoleBadge role={p.role} small />
-                <span style={{ fontSize: 11, color: '#8B5CF6' }}>{formatCr(p.basePrice)}</span>
+                <span style={{ fontSize: 12, color: '#ff763d' }}>{formatCr(p.basePrice)}</span>
               </div>
             </div>
             <div style={{ display: 'flex', gap: 4 }}>
-              <Btn title={"Edit "+p.name} onClick={() => openEdit(p)} variant="ghost" small>✏️</Btn>
+              <Btn title={"Edit "+p.name} onClick={() => openEdit(p)} variant="ghost" small>Edit</Btn>
               <Btn title={"Delete "+p.name} onClick={() => deletePlayer(p.id)} variant="danger" small>✕</Btn>
             </div>
           </GlassCard>
         ))}
         {filtered.length === 0 && (
-          <div style={{ gridColumn: '1/-1', textAlign: 'center', color: '#6B7280', padding: 40, fontSize: 14 }}>
+          <div style={{ gridColumn: '1/-1', textAlign: 'center', color: '#a4a7b0', padding: 40, fontSize: 14 }}>
             {state.playerPool.length === 0 ? 'No players yet. Add players to start.' : 'No players match your search.'}
           </div>
         )}
@@ -523,7 +501,7 @@ function PlayerPoolView({ state, setState }) {
 // ─── SquadList ───────────────────────────────────────────────────────────────
 
 function SquadList({ state, players, playerPool }) {
-  if (!players.length) return <div style={{ color: '#4B5563', fontSize: 12, textAlign: 'center', padding: '12px 0' }}>No players yet</div>
+  if (!players.length) return <div style={{ color: '#a4a7b0', fontSize: 12, textAlign: 'center', padding: '12px 0' }}>No players yet</div>
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       {players.map(pid => {
@@ -533,11 +511,11 @@ function SquadList({ state, players, playerPool }) {
           <div key={pid} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 8px', background: 'rgba(255,255,255,0.03)', borderRadius: 6 }}>
             <PlayerAvatar player={p} size={26} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: "'Rajdhani', sans-serif" }}>{p.name}</div>
+              <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: 'var(--body)' }}>{p.name}</div>
               <PlayerCard state={state} player={p} compact />
             </div>
             {!state.market&&<RoleBadge role={p.role} small />}
-            <div style={{ fontSize: 10, color: '#8B5CF6', whiteSpace: 'nowrap' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
+            <div style={{ fontSize: 12, color: '#ff763d', whiteSpace: 'nowrap' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
           </div>
         )
       })}
@@ -558,7 +536,7 @@ function DraftBoardView({ state, selectPlayer, setActiveTab }) {
   }, {})
 
   const statusStyle = {
-    available: { border: 'rgba(139,92,246,0.3)', glow: '' },
+    available: { border: 'var(--edge)', glow: '' },
     sold: { border: 'rgba(34,197,94,0.4)', glow: 'rgba(34,197,94,0.08)' },
     unsold: { border: 'rgba(107,114,128,0.3)', glow: '' },
   }
@@ -566,13 +544,13 @@ function DraftBoardView({ state, selectPlayer, setActiveTab }) {
   return (
     <div className="board" style={{ height: '100%', overflow: 'auto', padding: '20px 24px' }}>
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, alignItems: 'center' }}>
-        <h2 style={{ margin: 0, color: '#fff', fontFamily: "'Rajdhani', sans-serif", fontWeight: 800, fontSize: 20 }}>Draft Board</h2>
+        <h2 style={{ margin: 0, color: '#fff', fontFamily: 'var(--body)', fontWeight: 600, fontSize: 20 }}>Draft Board</h2>
         <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search..." style={{ width: 200 }} />
-        <div style={{ display: 'flex', gap: 12, marginLeft: 'auto', fontSize: 11 }}>
-          {[{ color: '#8B5CF6', label: 'Available' }, { color: '#4ADE80', label: 'Sold' }, { color: '#6B7280', label: 'Unsold' }].map(l => (
+        <div style={{ display: 'flex', gap: 12, marginLeft: 'auto', fontSize: 12 }}>
+          {[{ color: '#ff763d', label: 'Available' }, { color: '#7ad7a5', label: 'Sold' }, { color: '#a4a7b0', label: 'Unsold' }].map(l => (
             <div key={l.label} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <div style={{ width: 8, height: 8, borderRadius: 2, background: l.color }} />
-              <span style={{ color: '#9CA3AF' }}>{l.label}</span>
+              <span style={{ color: '#a4a7b0' }}>{l.label}</span>
             </div>
           ))}
         </div>
@@ -580,9 +558,9 @@ function DraftBoardView({ state, selectPlayer, setActiveTab }) {
       {ROLES.map(role => (
         <div key={role} style={{ marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: ROLE_COLORS[role], letterSpacing: '0.15em', fontFamily: "'Rajdhani', sans-serif" }}>{role.toUpperCase()}S</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: ROLE_COLORS[role], letterSpacing: '0.02em', fontFamily: 'var(--body)' }}>{role.toUpperCase()}S</div>
             <div style={{ height: 1, flex: 1, background: `linear-gradient(to right, ${ROLE_COLORS[role]}44, transparent)` }} />
-            <div style={{ fontSize: 11, color: '#6B7280' }}>{grouped[role]?.length || 0}</div>
+            <div style={{ fontSize: 12, color: '#a4a7b0' }}>{grouped[role]?.length || 0}</div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px,1fr))', gap: 8 }}>
             {grouped[role]?.map(p => {
@@ -590,25 +568,25 @@ function DraftBoardView({ state, selectPlayer, setActiveTab }) {
               const soldTeam = p.soldTo
               return (
                 <div key={p.id} role="button" aria-label={"Select "+p.name} aria-disabled={p.status==="sold"} tabIndex={p.status==="sold"?-1:0} onKeyDown={activate} onClick={() => { if (p.status !== 'sold') { selectPlayer(p.id); setActiveTab('auction') } }} style={{
-                  background: p.status === 'sold' ? 'rgba(34,197,94,0.05)' : 'rgba(18,9,31,0.7)',
+                  background: p.status === 'sold' ? 'rgba(34,197,94,0.05)' : 'var(--panel)',
                   border: `1px solid ${st.border}`,
                   borderRadius: 8, padding: 12, cursor: p.status === 'sold' ? 'default' : 'pointer',
                   opacity: p.status === 'unsold' ? 0.5 : 1,
                   transition: 'all 0.15s', position: 'relative', overflow: 'hidden'
                 }}>
-                  {p.status === 'sold' && <div style={{ position: 'absolute', top: 0, right: 0, background: '#4ADE80', color: '#000', fontSize: 8, fontWeight: 800, padding: '2px 6px', borderRadius: '0 0 0 6px' }}>SOLD</div>}
-                  {p.status === 'unsold' && <div style={{ position: 'absolute', top: 0, right: 0, background: '#6B7280', color: '#000', fontSize: 8, fontWeight: 800, padding: '2px 6px', borderRadius: '0 0 0 6px' }}>UNSOLD</div>}
-                  {p.id === state.activePlayerId && <div style={{ position: 'absolute', top: 0, right: 0, background: '#8B5CF6', color: '#fff', fontSize: 8, fontWeight: 800, padding: '2px 6px', borderRadius: '0 0 0 6px' }}>LIVE</div>}
+                  {p.status === 'sold' && <div style={{ position: 'absolute', top: 0, right: 0, background: '#7ad7a5', color: '#000', fontSize: 12, fontWeight: 600, padding: '2px 6px', borderRadius: '0 0 0 6px' }}>SOLD</div>}
+                  {p.status === 'unsold' && <div style={{ position: 'absolute', top: 0, right: 0, background: '#a4a7b0', color: '#000', fontSize: 12, fontWeight: 600, padding: '2px 6px', borderRadius: '0 0 0 6px' }}>UNSOLD</div>}
+                  {p.id === state.activePlayerId && <div style={{ position: 'absolute', top: 0, right: 0, background: '#ff763d', color: '#fff', fontSize: 12, fontWeight: 600, padding: '2px 6px', borderRadius: '0 0 0 6px' }}>LIVE</div>}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <PlayerAvatar player={p} size={32} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, color: '#E5E7EB', fontWeight: 700, fontFamily: "'Rajdhani', sans-serif", whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+                      <div style={{ fontSize: 13, color: '#E5E7EB', fontWeight: 600, fontFamily: 'var(--body)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
               <PlayerCard state={state} player={p} compact />
-                      <div style={{ fontSize: 11, color: '#8B5CF6' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
+                      <div style={{ fontSize: 12, color: '#ff763d' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
                     </div>
                   </div>
                   {p.status === 'sold' && (
-                    <div style={{ marginTop: 6, fontSize: 10, color: '#4ADE80' }}>
+                    <div style={{ marginTop: 6, fontSize: 12, color: '#7ad7a5' }}>
                       → {soldTeam === 'A' ? (state.teamA.teamName || state.teamA.captain) : (state.teamB.teamName || state.teamB.captain)}
                     </div>
                   )}
@@ -616,7 +594,7 @@ function DraftBoardView({ state, selectPlayer, setActiveTab }) {
               )
             })}
             {(!grouped[role] || grouped[role].length === 0) && (
-              <div style={{ color: '#4B5563', fontSize: 12, padding: '8px 0' }}>No players</div>
+              <div style={{ color: '#a4a7b0', fontSize: 12, padding: '8px 0' }}>No players</div>
             )}
           </div>
         </div>
@@ -645,11 +623,11 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
       <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
         {['new', 'history'].map(t => (
           <button key={t} aria-pressed={tradeTab===t} onClick={() => setTradeTab(t)} style={{
-            background: tradeTab === t ? 'rgba(139,92,246,0.25)' : 'transparent',
-            border: `1px solid ${tradeTab === t ? 'rgba(139,92,246,0.5)' : 'transparent'}`,
-            color: tradeTab === t ? '#C4B5FD' : '#6B7280',
+            background: tradeTab === t ? 'var(--edge)' : 'transparent',
+            border: `1px solid ${tradeTab === t ? 'var(--line)' : 'transparent'}`,
+            color: tradeTab === t ? '#dedfe2' : '#a4a7b0',
             borderRadius: 6, padding: '5px 14px', cursor: 'pointer', fontSize: 12,
-            fontFamily: "'Rajdhani', sans-serif", fontWeight: 700
+            fontFamily: 'var(--body)', fontWeight: 600
           }}>{t === 'new' ? 'New Trade' : 'Trade History'}</button>
         ))}
       </div>
@@ -659,9 +637,9 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
           <div className="trade-grid" style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', gap: 20, marginBottom: 20 }}>
             <GlassCard style={{ padding: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-                <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#3B82F6' }} />
-                <div style={{ fontFamily: "'Rajdhani', sans-serif", fontWeight: 800, color: '#93C5FD', fontSize: 14 }}>{state.teamA.teamName || state.teamA.captain}</div>
-                <div style={{ fontSize: 10, color: '#6B7280' }}>gives away</div>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#ff874e' }} />
+                <div style={{ fontFamily: 'var(--body)', fontWeight: 600, color: '#ff9666', fontSize: 14 }}>{state.teamA.teamName || state.teamA.captain}</div>
+                <div style={{ fontSize: 12, color: '#a4a7b0' }}>gives away</div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {state.teamA.players.map(pid => {
@@ -671,42 +649,42 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
                   return (
                     <div key={pid} role="button" tabIndex={0} onKeyDown={activate} aria-pressed={tradeTeamA.includes(pid)||tradeTeamB.includes(pid)} onClick={() => toggleTradePlayer('A', pid)} style={{
                       display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px',
-                      background: selected ? 'rgba(59,130,246,0.2)' : 'rgba(255,255,255,0.03)',
-                      border: `1px solid ${selected ? 'rgba(59,130,246,0.5)' : 'rgba(255,255,255,0.06)'}`,
+                      background: selected ? 'rgba(255,118,61,0.2)' : 'rgba(255,255,255,0.03)',
+                      border: `1px solid ${selected ? 'rgba(255,118,61,0.5)' : 'rgba(255,255,255,0.06)'}`,
                       borderRadius: 6, cursor: 'pointer'
                     }}>
                       <PlayerAvatar player={p} size={28} />
                       <div>
-                        <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, fontFamily: "'Rajdhani', sans-serif" }}>{p.name}</div>
+                        <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, fontFamily: 'var(--body)' }}>{p.name}</div>
               <PlayerCard state={state} player={p} compact />
-                        <div style={{ fontSize: 10, color: '#8B5CF6' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
+                        <div style={{ fontSize: 12, color: '#ff763d' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
                       </div>
-                      {selected && <div style={{ marginLeft: 'auto', color: '#3B82F6', fontSize: 14 }}>✓</div>}
+                      {selected && <div style={{ marginLeft: 'auto', color: '#ff874e', fontSize: 14 }}>✓</div>}
                     </div>
                   )
                 })}
-                {state.teamA.players.length === 0 && <div style={{ color: '#4B5563', fontSize: 12 }}>No players</div>}
+                {state.teamA.players.length === 0 && <div style={{ color: '#a4a7b0', fontSize: 12 }}>No players</div>}
               </div>
             </GlassCard>
 
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-              <div style={{ fontSize: 24, color: '#8B5CF6' }}>⇄</div>
+              <div style={{ fontSize: 24, color: '#ff763d' }}>⇄</div>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 10, color: '#6B7280', marginBottom: 6 }}>CASH ADJUSTMENT</div>
+                <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 6 }}>CASH ADJUSTMENT</div>
                 <Input type="number" label="Trade cash in crore" value={tradeCash} onChange={e => setTradeCash(e.target.value)} placeholder="0" style={{ width: 80, textAlign: 'center' }} />
-                <div style={{ fontSize: 10, color: '#6B7280', marginTop: 4, marginBottom: 6 }}>Cr transfer direction:</div>
+                <div style={{ fontSize: 12, color: '#a4a7b0', marginTop: 4, marginBottom: 6 }}>Cr transfer direction:</div>
                 <div style={{ display: 'flex', gap: 4, justifyContent: 'center' }}>
-                  <button onClick={() => setTradeCashDir('AtoB')} style={{ background: tradeCashDir === 'AtoB' ? 'rgba(59,130,246,0.3)' : 'transparent', border: '1px solid rgba(59,130,246,0.3)', borderRadius: 4, color: '#93C5FD', cursor: 'pointer', padding: '2px 6px', fontSize: 10 }}>A→B</button>
-                  <button onClick={() => setTradeCashDir('BtoA')} style={{ background: tradeCashDir === 'BtoA' ? 'rgba(236,72,153,0.3)' : 'transparent', border: '1px solid rgba(236,72,153,0.3)', borderRadius: 4, color: '#F9A8D4', cursor: 'pointer', padding: '2px 6px', fontSize: 10 }}>B→A</button>
+                  <button onClick={() => setTradeCashDir('AtoB')} style={{ background: tradeCashDir === 'AtoB' ? 'rgba(255,118,61,0.3)' : 'transparent', border: '1px solid rgba(255,118,61,0.3)', borderRadius: 4, color: '#ff9666', cursor: 'pointer', padding: '2px 6px', fontSize: 12 }}>A→B</button>
+                  <button onClick={() => setTradeCashDir('BtoA')} style={{ background: tradeCashDir === 'BtoA' ? 'rgba(179,196,220,0.3)' : 'transparent', border: '1px solid rgba(179,196,220,0.3)', borderRadius: 4, color: '#c1d0e3', cursor: 'pointer', padding: '2px 6px', fontSize: 12 }}>B→A</button>
                 </div>
               </div>
             </div>
 
             <GlassCard style={{ padding: 16 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-                <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#EC4899' }} />
-                <div style={{ fontFamily: "'Rajdhani', sans-serif", fontWeight: 800, color: '#F9A8D4', fontSize: 14 }}>{state.teamB.teamName || state.teamB.captain}</div>
-                <div style={{ fontSize: 10, color: '#6B7280' }}>gives away</div>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#b3c4dc' }} />
+                <div style={{ fontFamily: 'var(--body)', fontWeight: 600, color: '#c1d0e3', fontSize: 14 }}>{state.teamB.teamName || state.teamB.captain}</div>
+                <div style={{ fontSize: 12, color: '#a4a7b0' }}>gives away</div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {state.teamB.players.map(pid => {
@@ -716,35 +694,35 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
                   return (
                     <div key={pid} role="button" tabIndex={0} onKeyDown={activate} aria-pressed={tradeTeamA.includes(pid)||tradeTeamB.includes(pid)} onClick={() => toggleTradePlayer('B', pid)} style={{
                       display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px',
-                      background: selected ? 'rgba(236,72,153,0.2)' : 'rgba(255,255,255,0.03)',
-                      border: `1px solid ${selected ? 'rgba(236,72,153,0.5)' : 'rgba(255,255,255,0.06)'}`,
+                      background: selected ? 'rgba(179,196,220,0.2)' : 'rgba(255,255,255,0.03)',
+                      border: `1px solid ${selected ? 'rgba(179,196,220,0.5)' : 'rgba(255,255,255,0.06)'}`,
                       borderRadius: 6, cursor: 'pointer'
                     }}>
                       <PlayerAvatar player={p} size={28} />
                       <div>
-                        <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, fontFamily: "'Rajdhani', sans-serif" }}>{p.name}</div>
+                        <div style={{ fontSize: 12, color: '#D1D5DB', fontWeight: 600, fontFamily: 'var(--body)' }}>{p.name}</div>
               <PlayerCard state={state} player={p} compact />
-                        <div style={{ fontSize: 10, color: '#8B5CF6' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
+                        <div style={{ fontSize: 12, color: '#ff763d' }}>{formatCr(p.soldPrice || p.basePrice)}</div>
                       </div>
-                      {selected && <div style={{ marginLeft: 'auto', color: '#EC4899', fontSize: 14 }}>✓</div>}
+                      {selected && <div style={{ marginLeft: 'auto', color: '#b3c4dc', fontSize: 14 }}>✓</div>}
                     </div>
                   )
                 })}
-                {state.teamB.players.length === 0 && <div style={{ color: '#4B5563', fontSize: 12 }}>No players</div>}
+                {state.teamB.players.length === 0 && <div style={{ color: '#a4a7b0', fontSize: 12 }}>No players</div>}
               </div>
             </GlassCard>
           </div>
 
           {(tradeTeamA.length > 0 || tradeTeamB.length > 0) && (
-            <GlassCard style={{ padding: 16, marginBottom: 16, border: '1px solid rgba(139,92,246,0.4)' }}>
+            <GlassCard style={{ padding: 16, marginBottom: 16, border: '1px solid var(--line)' }}>
               <SectionTitle>Trade Preview</SectionTitle>
               <div style={{ fontSize: 13, color: '#E5E7EB', lineHeight: 1.7 }}>
-                <span style={{ color: '#93C5FD', fontWeight: 700 }}>{state.teamA.teamName || state.teamA.captain}</span> gives:{' '}
+                <span style={{ color: '#ff9666', fontWeight: 600 }}>{state.teamA.teamName || state.teamA.captain}</span> gives:{' '}
                 {tradeTeamA.length ? tradeTeamA.map(id => getPlayerObj(id)?.name).join(', ') : 'nothing'}
                 {parseFloat(tradeCash) > 0 && tradeCashDir === 'AtoB' && ` + ${formatCr(tradeCash)}`}
               </div>
               <div style={{ fontSize: 13, color: '#E5E7EB', lineHeight: 1.7 }}>
-                <span style={{ color: '#F9A8D4', fontWeight: 700 }}>{state.teamB.teamName || state.teamB.captain}</span> gives:{' '}
+                <span style={{ color: '#c1d0e3', fontWeight: 600 }}>{state.teamB.teamName || state.teamB.captain}</span> gives:{' '}
                 {tradeTeamB.length ? tradeTeamB.map(id => getPlayerObj(id)?.name).join(', ') : 'nothing'}
                 {parseFloat(tradeCash) > 0 && tradeCashDir === 'BtoA' && ` + ${formatCr(tradeCash)}`}
               </div>
@@ -759,19 +737,19 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
 
       {tradeTab === 'history' && (
         <div>
-          {state.trades.length === 0 && <div style={{ color: '#4B5563', fontSize: 14, textAlign: 'center', padding: 40 }}>No trades yet</div>}
+          {state.trades.length === 0 && <div style={{ color: '#a4a7b0', fontSize: 14, textAlign: 'center', padding: 40 }}>No trades yet</div>}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {state.trades.map(t => (
               <GlassCard key={t.id} style={{ padding: 14 }}>
                 <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 11, color: '#6B7280', marginBottom: 4 }}>{new Date(t.ts).toLocaleString()}</div>
+                    <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 4 }}>{new Date(t.ts).toLocaleString()}</div>
                     <div style={{ fontSize: 13, color: '#E5E7EB' }}>
-                      <span style={{ color: '#93C5FD', fontWeight: 700 }}>{state.teamA.teamName || state.teamA.captain}</span> gave: {t.teamAPlayers?.join(', ') || 'nothing'}
+                      <span style={{ color: '#ff9666', fontWeight: 600 }}>{state.teamA.teamName || state.teamA.captain}</span> gave: {t.teamAPlayers?.join(', ') || 'nothing'}
                       {t.cashAmount > 0 && t.cashDir === 'AtoB' && ` + ${formatCr(t.cashAmount)}`}
                     </div>
                     <div style={{ fontSize: 13, color: '#E5E7EB' }}>
-                      <span style={{ color: '#F9A8D4', fontWeight: 700 }}>{state.teamB.teamName || state.teamB.captain}</span> gave: {t.teamBPlayers?.join(', ') || 'nothing'}
+                      <span style={{ color: '#c1d0e3', fontWeight: 600 }}>{state.teamB.teamName || state.teamB.captain}</span> gave: {t.teamBPlayers?.join(', ') || 'nothing'}
                       {t.cashAmount > 0 && t.cashDir === 'BtoA' && ` + ${formatCr(t.cashAmount)}`}
                     </div>
                   </div>
@@ -813,47 +791,47 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
     setEditingTeam(null)
   }
 
-  const bidderColor = state.currentBidder === 'A' ? '#3B82F6' : state.currentBidder === 'B' ? '#EC4899' : '#8B5CF6'
+  const bidderColor = state.currentBidder === 'A' ? '#ff874e' : state.currentBidder === 'B' ? '#b3c4dc' : '#ff763d'
 
   return (
     <div className="auction-grid" data-side={side} style={{ display: 'grid', gridTemplateColumns: '260px 1fr 260px', gridTemplateRows: '1fr auto', height: '100%', gap: 0 }}>
       {compact && <TeamPicker state={state} side={side} onChange={setSide}/>}
       {/* Left Panel - Team A */}
-      <div className="auction-team team-A" style={{ background: 'rgba(8,0,20,0.7)', borderRight: '1px solid rgba(139,92,246,0.15)', padding: 16, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ background: 'linear-gradient(135deg,rgba(29,78,216,0.2),rgba(59,130,246,0.08))', border: '1px solid rgba(59,130,246,0.3)', borderRadius: 10, padding: 14 }}>
+      <div className="auction-team team-A" style={{ background: 'var(--bg)', borderRight: '1px solid var(--edge)', padding: 16, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ background: 'var(--panel)', border: '1px solid rgba(255,118,61,0.3)', borderRadius: 10, padding: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#3B82F6', boxShadow: '0 0 8px #3B82F6' }} />
+            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#ff874e' }} />
             {editingTeam === 'A' ? (
               <div style={{ display: 'flex', gap: 4, flex: 1 }}>
-                <input aria-label="Team name" value={teamNameVal} onChange={e => setTeamNameVal(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveTeamName(); if (e.key === 'Escape') setEditingTeam(null) }} autoFocus style={{ flex: 1, background: 'transparent', border: '1px solid #3B82F6', borderRadius: 4, color: '#fff', padding: '2px 6px', fontSize: 14, fontFamily: "'Rajdhani', sans-serif", fontWeight: 800 }} />
-                <button aria-label="Save team name" onClick={saveTeamName} style={{ background: '#3B82F6', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 8px', fontSize: 12 }}>✓</button>
+                <input aria-label="Team name" value={teamNameVal} onChange={e => setTeamNameVal(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveTeamName(); if (e.key === 'Escape') setEditingTeam(null) }} autoFocus style={{ flex: 1, background: 'transparent', border: '1px solid #ff874e', borderRadius: 4, color: '#fff', padding: '2px 6px', fontSize: 14, fontFamily: 'var(--body)', fontWeight: 600 }} />
+                <button aria-label="Save team name" onClick={saveTeamName} style={{ background: '#ff874e', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 8px', fontSize: 12 }}>✓</button>
               </div>
             ) : (
               <div role="button" tabIndex={0} onKeyDown={activate} onClick={() => startEditTeam('A')} title="Click to rename" style={{ flex: 1, cursor: 'pointer' }}>
-                <div style={{ fontFamily: "'Rajdhani', sans-serif", fontWeight: 800, fontSize: 15, color: '#93C5FD', lineHeight: 1 }}>{state.teamA.teamName || state.teamA.captain} ✎</div>
-                <div style={{ fontSize: 10, color: '#6B7280', marginTop: 1 }}>Capt: {state.teamA.captain}</div>
+                <div style={{ fontFamily: 'var(--body)', fontWeight: 600, fontSize: 15, color: '#ff9666', lineHeight: 1 }}>{state.teamA.teamName || state.teamA.captain} ✎</div>
+                <div style={{ fontSize: 12, color: '#a4a7b0', marginTop: 1 }}>Capt: {state.teamA.captain}</div>
               </div>
             )}
-            <div style={{ fontSize: 10, color: '#6B7280', marginLeft: 2 }}>TEAM A</div>
+            <div style={{ fontSize: 12, color: '#a4a7b0', marginLeft: 2 }}>TEAM A</div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
             <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 6, padding: '8px 10px' }}>
-              <div style={{ fontSize: 9, color: '#6B7280', marginBottom: 2 }}>PURSE</div>
+              <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 2 }}>PURSE</div>
               {editingPurse === 'A' ? (
                 <div style={{ display: 'flex', gap: 4 }}>
-                  <input inputMode="decimal" aria-label="Purse in crore" value={purseVal} onChange={e => setPurseVal(e.target.value)} style={{ width: 60, background: 'transparent', border: '1px solid #3B82F6', borderRadius: 4, color: '#fff', padding: '2px 4px', fontSize: 13 }} autoFocus />
-                  <button aria-label="Save purse" onClick={savePurse} style={{ background: '#3B82F6', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 6px', fontSize: 11 }}>✓</button>
+                  <input inputMode="decimal" aria-label="Purse in crore" value={purseVal} onChange={e => setPurseVal(e.target.value)} style={{ width: 60, background: 'transparent', border: '1px solid #ff874e', borderRadius: 4, color: '#fff', padding: '2px 4px', fontSize: 13 }} autoFocus />
+                  <button aria-label="Save purse" onClick={savePurse} style={{ background: '#ff874e', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 6px', fontSize: 12 }}>✓</button>
                 </div>
               ) : (
-                <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif" }} role={state.market?undefined:'button'} tabIndex={state.market?undefined:0} onKeyDown={activate} onClick={() => !state.market && startEditPurse('A')}>{formatCr(state.teamA.purse)}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: '#fff', cursor: 'pointer', fontFamily: 'var(--body)' }} role={state.market?undefined:'button'} tabIndex={state.market?undefined:0} onKeyDown={activate} onClick={() => !state.market && startEditPurse('A')}>{formatCr(state.teamA.purse)}</div>
               )}
             </div>
             <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 6, padding: '8px 10px' }}>
-              <div style={{ fontSize: 9, color: '#6B7280', marginBottom: 2 }}>SPENT</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: '#93C5FD', fontFamily: "'Rajdhani', sans-serif" }}>{formatCr(totalA)}</div>
+              <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 2 }}>SPENT</div>
+              <div style={{ fontSize: 16, fontWeight: 600, color: '#ff9666', fontFamily: 'var(--body)' }}>{formatCr(totalA)}</div>
             </div>
           </div>
-          <div style={{ fontSize: 10, color: '#4B7BA6', marginBottom: 6 }}>{state.teamA.players.length} PLAYERS ACQUIRED</div>
+          <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 6 }}>{state.teamA.players.length} PLAYERS ACQUIRED</div>
         </div>
         <div style={{ flex: 1 }}>
           {compact && <Slots state={state} side="A"/>}<SectionTitle>Squad</SectionTitle>
@@ -869,41 +847,44 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
             <Btn onClick={nextPlayer}>Quick Pick Next Player [N]</Btn>
           </LiveLot> :
           <GlassCard style={{ padding: 0, marginBottom: 16, position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', inset: 0, background: activePlayer ? 'radial-gradient(ellipse at 50% 0%, rgba(139,92,246,0.22), transparent 65%)' : 'none', pointerEvents: 'none' }} />
             {activePlayer ? (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '20px 24px 18px' }}>
+              <div className="admin-lot">
+                <div className="admin-person">
                 {activePlayer.image ? (
-                  <div style={{ width: 200, height: 200, borderRadius: 16, overflow: 'hidden', border: '3px solid rgba(139,92,246,0.6)', background: '#12091F', boxShadow: '0 0 50px rgba(139,92,246,0.35), 0 0 120px rgba(139,92,246,0.12)', marginBottom: 16, flexShrink: 0 }}>
+                  <div style={{ width: 76, height: 76, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--panel)', flexShrink: 0 }}>
                     <img src={activePlayer.image} alt={activePlayer.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                   </div>
                 ) : (
-                  <div style={{ marginBottom: 16 }}><PlayerAvatar player={activePlayer} size={180} /></div>
+                  <PlayerAvatar player={activePlayer} size={76} />
                 )}
-                <div style={{ fontSize: 9, letterSpacing: '0.25em', color: '#8B5CF6', marginBottom: 4, fontFamily: "'Rajdhani', sans-serif", fontWeight: 700 }}>NOW AUCTIONING</div>
-                <div style={{ fontSize: 30, fontWeight: 900, color: '#fff', fontFamily: "'Rajdhani', sans-serif", lineHeight: 1, marginBottom: 8, textAlign: 'center' }}>{activePlayer.name}</div>
+                  <div>
+                    <small>Now auctioning</small>
+                    <h2>{activePlayer.name}</h2>
+                  </div>
+                  <RoleBadge role={activePlayer.role} />
+                </div>
                 <PlayerCard state={state} player={activePlayer}/>
-                <div style={{ marginBottom: 14 }}><RoleBadge role={activePlayer.role} /></div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, width: '100%' }}>
                   <div style={{ background: 'rgba(0,0,0,0.35)', borderRadius: 8, padding: '10px 0', textAlign: 'center' }}>
-                    <div style={{ fontSize: 9, color: '#6B7280', letterSpacing: '0.1em', marginBottom: 4 }}>BASE PRICE</div>
-                    <div style={{ fontSize: 17, fontWeight: 800, color: '#A78BFA', fontFamily: "'Rajdhani', sans-serif" }}>{formatCr(activePlayer.basePrice)}</div>
+                    <div style={{ fontSize: 12, color: '#a4a7b0', letterSpacing: '0.02em', marginBottom: 4 }}>BASE PRICE</div>
+                    <div style={{ fontSize: 17, fontWeight: 600, color: '#d4d6db', fontFamily: 'var(--body)' }}>{formatCr(activePlayer.basePrice)}</div>
                   </div>
                   <div style={{ background: 'rgba(0,0,0,0.35)', borderRadius: 8, padding: '10px 0', textAlign: 'center', border: `1px solid ${bidderColor}44` }}>
-                    <div style={{ fontSize: 9, color: '#6B7280', letterSpacing: '0.1em', marginBottom: 4 }}>CURRENT BID</div>
-                    <div style={{ fontSize: 22, fontWeight: 900, fontFamily: "'Rajdhani', sans-serif", color: bidderColor, textShadow: `0 0 16px ${bidderColor}88` }}>{formatCr(state.currentBid)}</div>
+                    <div style={{ fontSize: 12, color: '#a4a7b0', letterSpacing: '0.02em', marginBottom: 4 }}>CURRENT BID</div>
+                    <div style={{ fontSize: 22, fontWeight: 600, fontFamily: 'var(--body)', color: bidderColor }}>{formatCr(state.currentBid)}</div>
                   </div>
                   <div style={{ background: 'rgba(0,0,0,0.35)', borderRadius: 8, padding: '10px 0', textAlign: 'center' }}>
-                    <div style={{ fontSize: 9, color: '#6B7280', letterSpacing: '0.1em', marginBottom: 4 }}>HIGHEST BIDDER</div>
-                    <div style={{ fontSize: 14, fontWeight: 800, color: bidderColor, fontFamily: "'Rajdhani', sans-serif", padding: '0 4px' }}>
+                    <div style={{ fontSize: 12, color: '#a4a7b0', letterSpacing: '0.02em', marginBottom: 4 }}>HIGHEST BIDDER</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: bidderColor, fontFamily: 'var(--body)', padding: '0 4px' }}>
                       {state.currentBidder ? (state.currentBidder === 'A' ? (state.teamA.teamName || state.teamA.captain) : (state.teamB.teamName || state.teamB.captain)) : '—'}
                     </div>
                   </div>
                 </div>
               </div>
             ) : (
-              <div style={{ textAlign: 'center', padding: '20px 0', color: '#4B5563' }}>
-                <div style={{ fontSize: 40, marginBottom: 8 }}>🏏</div>
-                <div style={{ fontSize: 15, fontFamily: "'Rajdhani', sans-serif" }}>Select a player to begin auction</div>
+              <div style={{ textAlign: 'center', padding: '20px 0', color: '#a4a7b0' }}>
+                <img src="/nexus.svg" width="40" height="36" alt=""/>
+                <div style={{ fontSize: 15, fontFamily: 'var(--body)' }}>Select a player to begin auction</div>
                 <div style={{ fontSize: 12, marginTop: 4 }}>Click a player from the draft board or use quick pick below</div>
                 <div style={{ marginTop: 12 }}><Btn onClick={nextPlayer} variant="primary" small>Quick Pick Next Player [N]</Btn></div>
               </div>
@@ -935,7 +916,7 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
                   >
                     {t.teamName || t.captain} [{side}]
                     <br />
-                    <span style={{ fontSize: 11, opacity: 0.85 }}>
+                    <span style={{ fontSize: 12, opacity: 0.85 }}>
                       {short ? 'Not enough purse' : formatCr(nextBidCr)}
                     </span>
                   </Btn>
@@ -943,15 +924,15 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
               })}
             </div>
             <div style={{ marginBottom: 10 }}>
-              <div style={{ fontSize: 10, color: '#6B7280', marginBottom: 6 }}>BID INCREMENT</div>
+              <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 6 }}>BID INCREMENT</div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {(state.market ? [1,2,4,10,20].map(n=>n * state.market.publication.settings.step_lakh / 100) : BID_INCREMENTS).map(inc => (
                   <button aria-pressed={inc===bidIncrement} key={inc} onClick={() => setBidIncrement(inc)} style={{
-                    background: bidIncrement === inc ? 'rgba(139,92,246,0.35)' : 'rgba(255,255,255,0.04)',
-                    border: `1px solid ${bidIncrement === inc ? 'rgba(139,92,246,0.7)' : 'rgba(139,92,246,0.2)'}`,
-                    color: bidIncrement === inc ? '#C4B5FD' : '#9CA3AF',
+                    background: bidIncrement === inc ? 'var(--line)' : 'rgba(255,255,255,0.04)',
+                    border: `1px solid ${bidIncrement === inc ? 'var(--line)' : 'var(--edge)'}`,
+                    color: bidIncrement === inc ? '#dedfe2' : '#a4a7b0',
                     borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 12,
-                    fontFamily: "'Rajdhani', sans-serif", fontWeight: 700
+                    fontFamily: 'var(--body)', fontWeight: 600
                   }}>+{inc}Cr</button>
                 ))}
               </div>
@@ -963,7 +944,7 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
               <Btn title="Custom bid for team B" onClick={() => customBidFn('B')} variant="accent" small>B</Btn>
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <Btn onClick={sellPlayer} variant="success" disabled={!activePlayer || !state.currentBidder}>🔨 Sell [S]</Btn>
+              <Btn onClick={sellPlayer} variant="success" disabled={!activePlayer || !state.currentBidder}>Sell [S]</Btn>
               <Btn onClick={markUnsold} variant="ghost" disabled={!activePlayer}>Unsold</Btn>
               <Btn onClick={undoBid} variant="secondary" disabled={!state.bidLog.length}>Undo Bid [U]</Btn>
               <Btn onClick={undoLastSale} variant="danger" disabled={!state.lastSale}>Undo Sale</Btn>
@@ -979,10 +960,10 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 120, overflow: 'auto' }}>
                 {[...state.bidLog].reverse().map((b, i) => (
                   <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, padding: '3px 0', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                    <span style={{ color: b.team === 'A' ? '#93C5FD' : '#F9A8D4', fontFamily: "'Rajdhani', sans-serif", fontWeight: 600 }}>
+                    <span style={{ color: b.team === 'A' ? '#ff9666' : '#c1d0e3', fontFamily: 'var(--body)', fontWeight: 600 }}>
                       {b.team === 'A' ? (state.teamA.teamName || state.teamA.captain) : (state.teamB.teamName || state.teamB.captain)}
                     </span>
-                    <span style={{ color: '#8B5CF6', fontWeight: 700, fontFamily: "'Rajdhani', sans-serif" }}>{formatCr(b.amount)}</span>
+                    <span style={{ color: '#ff763d', fontWeight: 600, fontFamily: 'var(--body)' }}>{formatCr(b.amount)}</span>
                   </div>
                 ))}
               </div>
@@ -992,34 +973,34 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
           {/* Quick Stats */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8 }}>
             {[
-              { label: 'Available', val: available.length, color: '#8B5CF6' },
-              { label: 'Sold', val: sold.length, color: '#4ADE80' },
-              { label: 'Unsold', val: unsold.length, color: '#6B7280' },
+              { label: 'Available', val: available.length, color: '#ff763d' },
+              { label: 'Sold', val: sold.length, color: '#7ad7a5' },
+              { label: 'Unsold', val: unsold.length, color: '#a4a7b0' },
             ].map(s => (
               <GlassCard key={s.label} style={{ padding: '10px 14px', textAlign: 'center' }}>
-                <div style={{ fontSize: 22, fontWeight: 900, color: s.color, fontFamily: "'Rajdhani', sans-serif" }}>{s.val}</div>
-                <div style={{ fontSize: 10, color: '#6B7280', letterSpacing: '0.1em' }}>{s.label.toUpperCase()}</div>
+                <div style={{ fontSize: 22, fontWeight: 600, color: s.color, fontFamily: 'var(--body)' }}>{s.val}</div>
+                <div style={{ fontSize: 12, color: '#a4a7b0', letterSpacing: '0.02em' }}>{s.label.toUpperCase()}</div>
               </GlassCard>
             ))}
           </div>
         </div>
 
         {/* Bottom History Bar */}
-        <div style={{ background: 'rgba(8,0,20,0.8)', borderTop: '1px solid rgba(139,92,246,0.15)', padding: '10px 20px', maxHeight: 160, overflow: 'auto' }}>
+        <div style={{ background: 'var(--bg)', borderTop: '1px solid var(--edge)', padding: '10px 20px', maxHeight: 160, overflow: 'auto' }}>
           <SectionTitle>Auction History</SectionTitle>
-          {state.auctionHistory.length === 0 && <div style={{ color: '#4B5563', fontSize: 12 }}>No transactions yet</div>}
+          {state.auctionHistory.length === 0 && <div style={{ color: '#a4a7b0', fontSize: 12 }}>No transactions yet</div>}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {state.auctionHistory.slice(0, 20).map(h => (
               <div key={h.id} style={{ display: 'flex', gap: 10, fontSize: 12, alignItems: 'center' }}>
-                <span style={{ color: '#4B5563', fontSize: 10, minWidth: 50 }}>{new Date(h.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                <span style={{ color: '#D1D5DB', fontFamily: "'Rajdhani', sans-serif", fontWeight: 600 }}>{h.playerName}</span>
+                <span style={{ color: '#a4a7b0', fontSize: 12, minWidth: 50 }}>{new Date(h.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                <span style={{ color: '#D1D5DB', fontFamily: 'var(--body)', fontWeight: 600 }}>{h.playerName}</span>
                 {h.unsold ? (
-                  <span style={{ color: '#6B7280', fontSize: 10 }}>UNSOLD</span>
+                  <span style={{ color: '#a4a7b0', fontSize: 12 }}>UNSOLD</span>
                 ) : (
                   <>
-                    <span style={{ color: '#6B7280' }}>→</span>
-                    <span style={{ color: h.team === 'A' ? '#93C5FD' : '#F9A8D4', fontWeight: 600 }}>{h.team === 'A' ? (state.teamA.teamName || state.teamA.captain) : (state.teamB.teamName || state.teamB.captain)}</span>
-                    <span style={{ color: '#8B5CF6', fontFamily: "'Rajdhani', sans-serif", fontWeight: 700 }}>{formatCr(h.amount)}</span>
+                    <span style={{ color: '#a4a7b0' }}>→</span>
+                    <span style={{ color: h.team === 'A' ? '#ff9666' : '#c1d0e3', fontWeight: 600 }}>{h.team === 'A' ? (state.teamA.teamName || state.teamA.captain) : (state.teamB.teamName || state.teamB.captain)}</span>
+                    <span style={{ color: '#ff763d', fontFamily: 'var(--body)', fontWeight: 600 }}>{formatCr(h.amount)}</span>
                   </>
                 )}
               </div>
@@ -1029,41 +1010,41 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
       </div>
 
       {/* Right Panel - Team B */}
-      <div className="auction-team team-B" style={{ background: 'rgba(8,0,20,0.7)', borderLeft: '1px solid rgba(139,92,246,0.15)', padding: 16, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ background: 'linear-gradient(135deg,rgba(190,24,93,0.2),rgba(236,72,153,0.08))', border: '1px solid rgba(236,72,153,0.3)', borderRadius: 10, padding: 14 }}>
+      <div className="auction-team team-B" style={{ background: 'var(--bg)', borderLeft: '1px solid var(--edge)', padding: 16, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ background: 'var(--panel)', border: '1px solid rgba(179,196,220,0.3)', borderRadius: 10, padding: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#EC4899', boxShadow: '0 0 8px #EC4899' }} />
+            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#b3c4dc' }} />
             {editingTeam === 'B' ? (
               <div style={{ display: 'flex', gap: 4, flex: 1 }}>
-                <input aria-label="Team name" value={teamNameVal} onChange={e => setTeamNameVal(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveTeamName(); if (e.key === 'Escape') setEditingTeam(null) }} autoFocus style={{ flex: 1, background: 'transparent', border: '1px solid #EC4899', borderRadius: 4, color: '#fff', padding: '2px 6px', fontSize: 14, fontFamily: "'Rajdhani', sans-serif", fontWeight: 800 }} />
-                <button aria-label="Save team name" onClick={saveTeamName} style={{ background: '#EC4899', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 8px', fontSize: 12 }}>✓</button>
+                <input aria-label="Team name" value={teamNameVal} onChange={e => setTeamNameVal(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') saveTeamName(); if (e.key === 'Escape') setEditingTeam(null) }} autoFocus style={{ flex: 1, background: 'transparent', border: '1px solid #b3c4dc', borderRadius: 4, color: '#fff', padding: '2px 6px', fontSize: 14, fontFamily: 'var(--body)', fontWeight: 600 }} />
+                <button aria-label="Save team name" onClick={saveTeamName} style={{ background: '#b3c4dc', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 8px', fontSize: 12 }}>✓</button>
               </div>
             ) : (
               <div role="button" tabIndex={0} onKeyDown={activate} onClick={() => startEditTeam('B')} title="Click to rename" style={{ flex: 1, cursor: 'pointer' }}>
-                <div style={{ fontFamily: "'Rajdhani', sans-serif", fontWeight: 800, fontSize: 15, color: '#F9A8D4', lineHeight: 1 }}>{state.teamB.teamName || state.teamB.captain} ✎</div>
-                <div style={{ fontSize: 10, color: '#6B7280', marginTop: 1 }}>Capt: {state.teamB.captain}</div>
+                <div style={{ fontFamily: 'var(--body)', fontWeight: 600, fontSize: 15, color: '#c1d0e3', lineHeight: 1 }}>{state.teamB.teamName || state.teamB.captain} ✎</div>
+                <div style={{ fontSize: 12, color: '#a4a7b0', marginTop: 1 }}>Capt: {state.teamB.captain}</div>
               </div>
             )}
-            <div style={{ fontSize: 10, color: '#6B7280', marginLeft: 2 }}>TEAM B</div>
+            <div style={{ fontSize: 12, color: '#a4a7b0', marginLeft: 2 }}>TEAM B</div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
             <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 6, padding: '8px 10px' }}>
-              <div style={{ fontSize: 9, color: '#6B7280', marginBottom: 2 }}>PURSE</div>
+              <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 2 }}>PURSE</div>
               {editingPurse === 'B' ? (
                 <div style={{ display: 'flex', gap: 4 }}>
-                  <input inputMode="decimal" aria-label="Purse in crore" value={purseVal} onChange={e => setPurseVal(e.target.value)} style={{ width: 60, background: 'transparent', border: '1px solid #EC4899', borderRadius: 4, color: '#fff', padding: '2px 4px', fontSize: 13 }} autoFocus />
-                  <button aria-label="Save purse" onClick={savePurse} style={{ background: '#EC4899', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 6px', fontSize: 11 }}>✓</button>
+                  <input inputMode="decimal" aria-label="Purse in crore" value={purseVal} onChange={e => setPurseVal(e.target.value)} style={{ width: 60, background: 'transparent', border: '1px solid #b3c4dc', borderRadius: 4, color: '#fff', padding: '2px 4px', fontSize: 13 }} autoFocus />
+                  <button aria-label="Save purse" onClick={savePurse} style={{ background: '#b3c4dc', border: 'none', borderRadius: 4, color: '#fff', cursor: 'pointer', padding: '2px 6px', fontSize: 12 }}>✓</button>
                 </div>
               ) : (
-                <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', cursor: 'pointer', fontFamily: "'Rajdhani', sans-serif" }} role={state.market?undefined:'button'} tabIndex={state.market?undefined:0} onKeyDown={activate} onClick={() => !state.market && startEditPurse('B')}>{formatCr(state.teamB.purse)}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: '#fff', cursor: 'pointer', fontFamily: 'var(--body)' }} role={state.market?undefined:'button'} tabIndex={state.market?undefined:0} onKeyDown={activate} onClick={() => !state.market && startEditPurse('B')}>{formatCr(state.teamB.purse)}</div>
               )}
             </div>
             <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 6, padding: '8px 10px' }}>
-              <div style={{ fontSize: 9, color: '#6B7280', marginBottom: 2 }}>SPENT</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: '#F9A8D4', fontFamily: "'Rajdhani', sans-serif" }}>{formatCr(totalB)}</div>
+              <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 2 }}>SPENT</div>
+              <div style={{ fontSize: 16, fontWeight: 600, color: '#c1d0e3', fontFamily: 'var(--body)' }}>{formatCr(totalB)}</div>
             </div>
           </div>
-          <div style={{ fontSize: 10, color: '#7A3A5A', marginBottom: 6 }}>{state.teamB.players.length} PLAYERS ACQUIRED</div>
+          <div style={{ fontSize: 12, color: '#a4a7b0', marginBottom: 6 }}>{state.teamB.players.length} PLAYERS ACQUIRED</div>
         </div>
         <div style={{ flex: 1 }}>
           {compact && <Slots state={state} side="B"/>}<SectionTitle>Squad</SectionTitle>
@@ -1347,18 +1328,15 @@ function AuctionView({ state, setState }) {
   const totalB = state.teamB.players.reduce((acc, id) => { const p = state.playerPool.find(x => x.id === id); return acc + (p?.soldPrice || 0) }, 0)
 
   return (
-    <div className="auction-workspace" style={{ height: 'calc(100vh - 88px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+    <div className="auction-workspace" style={{ height: 'calc(100dvh - 112px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       {notification && (
         <div style={{
           position: 'fixed', top: 56, left: '50%', transform: 'translateX(-50%)',
-          zIndex: 9999, padding: '10px 24px', borderRadius: 8, fontFamily: "'Rajdhani', sans-serif",
-          fontWeight: 700, fontSize: 14, letterSpacing: '0.05em',
-          background: notification.type === 'error' ? 'rgba(239,68,68,0.9)' :
-            notification.type === 'success' ? 'rgba(34,197,94,0.9)' :
-            notification.type === 'teamA' ? 'rgba(59,130,246,0.9)' :
-            notification.type === 'teamB' ? 'rgba(236,72,153,0.9)' :
-            'rgba(139,92,246,0.9)',
-          color: '#fff', boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
+          zIndex: 9999, padding: '10px 24px', borderRadius: 8, fontFamily: 'var(--body)',
+          fontWeight: 600, fontSize: 14, letterSpacing: '0.02em',
+          background: 'var(--raised)', border: '1px solid var(--line)',
+          color: notification.type === 'error' ? 'var(--negative)' : 'var(--ink)',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
           animation: 'fadeIn 0.2s ease', pointerEvents: 'none'
         }}>
           {notification.msg}
@@ -1367,9 +1345,9 @@ function AuctionView({ state, setState }) {
 
       {confirmation && <ConfirmSheet {...confirmation} close={()=>setConfirmation(null)} current={state}/>}
       {/* Top Bar */}
-      <div className="auction-nav" style={{ background: 'rgba(8,0,16,0.95)', borderBottom: '1px solid rgba(139,92,246,0.2)', padding: '8px 20px', display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
-        <div style={{ fontFamily: "'Rajdhani', sans-serif", fontWeight: 900, fontSize: 20, color: '#fff', letterSpacing: '0.05em' }}>
-          AUCTION <span style={{ color: '#8B5CF6' }}>NEXUS</span>
+      <div className="auction-nav" style={{ background: 'var(--bg)', borderBottom: '1px solid var(--edge)', padding: '8px 20px', display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
+        <div style={{ fontFamily: 'var(--body)', fontWeight: 600, fontSize: 20, color: '#fff', letterSpacing: '0.02em' }}>
+          AUCTION <span style={{ color: '#ff763d' }}>NEXUS</span>
         </div>
         <div style={{ display: 'flex', gap: 4, marginLeft: 16 }}>
           {[
@@ -1377,14 +1355,14 @@ function AuctionView({ state, setState }) {
             { key: 'board', label: 'Draft Board' },
             { key: 'trade', label: 'Trade Center' },
             { key: 'report', label: 'Report' },
-            { key: 'library', label: '📚 Master Library' }
+            { key: 'library', label: 'Master Library' }
           ].map(t => (
             <button aria-pressed={activeTab===t.key} key={t.key} onClick={() => setActiveTab(t.key)} style={{
-              background: activeTab === t.key ? 'rgba(139,92,246,0.25)' : 'transparent',
-              border: `1px solid ${activeTab === t.key ? 'rgba(139,92,246,0.5)' : 'transparent'}`,
-              color: activeTab === t.key ? '#C4B5FD' : '#6B7280',
+              background: activeTab === t.key ? 'var(--edge)' : 'transparent',
+              border: `1px solid ${activeTab === t.key ? 'var(--line)' : 'transparent'}`,
+              color: activeTab === t.key ? '#dedfe2' : '#a4a7b0',
               borderRadius: 6, padding: '4px 12px', cursor: 'pointer', fontSize: 12,
-              fontFamily: "'Rajdhani', sans-serif", fontWeight: 700
+              fontFamily: 'var(--body)', fontWeight: 600
             }}>{t.label}</button>
           ))}
         </div>
@@ -1454,23 +1432,17 @@ export default function AdminAuctionNexus({ state, setState }) {
 
   return (
     <div className="admin-app" style={{
-      minHeight: 'calc(100vh - 32px)', background: '#080010',
-      color: '#E5E7EB', fontFamily: "'Rajdhani', sans-serif",
-      backgroundImage: `
-        radial-gradient(ellipse at 20% 50%, rgba(139,92,246,0.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, rgba(168,85,247,0.06) 0%, transparent 40%),
-        repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(139,92,246,0.02) 60px, rgba(139,92,246,0.02) 61px),
-        repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(139,92,246,0.02) 60px, rgba(139,92,246,0.02) 61px)
-      `
+      minHeight: 'calc(100dvh - 56px)', background: 'var(--bg)',
+      color: '#E5E7EB', fontFamily: 'var(--body)',
     }}>
       <style>{`
 
         * { box-sizing: border-box; }
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
-        ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.3); border-radius: 2px; }
-        input::placeholder { color: #4B5563 !important; }
-        select option { background: #12091F; color: #E5E7EB; }
+        ::-webkit-scrollbar-thumb { background: var(--edge); border-radius: 2px; }
+        input::placeholder { color: #a4a7b0 !important; }
+        select option { background: var(--panel); color: #E5E7EB; }
         @keyframes fadeIn { from { opacity: 0; transform: translateX(-50%) translateY(-8px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
         button:hover:not(:disabled) { filter: brightness(1.15); }
         button:active:not(:disabled) { transform: scale(0.97); }
@@ -1481,9 +1453,9 @@ export default function AdminAuctionNexus({ state, setState }) {
       {state.view === 'setup' && <SetupView state={state} setState={setState} />}
       {state.view === 'pool' && (
         <div>
-          <div style={{ background: 'rgba(8,0,16,0.95)', borderBottom: '1px solid rgba(139,92,246,0.2)', padding: '8px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{ fontFamily: "'Rajdhani', sans-serif", fontWeight: 900, fontSize: 20, color: '#fff' }}>
-              AUCTION <span style={{ color: '#8B5CF6' }}>NEXUS</span>
+          <div style={{ background: 'var(--bg)', borderBottom: '1px solid var(--edge)', padding: '8px 20px', display: 'flex', alignItems: 'center', gap: 16 }}>
+            <div style={{ fontFamily: 'var(--body)', fontWeight: 600, fontSize: 20, color: '#fff' }}>
+              AUCTION <span style={{ color: '#ff763d' }}>NEXUS</span>
             </div>
             <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
               <Btn onClick={() => setState(s => ({ ...s, view: 'setup' }))} variant="ghost" small>← Setup</Btn>

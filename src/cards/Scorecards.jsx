@@ -1,3 +1,4 @@
+import SiteHeader from '../components/SiteHeader'
 import React, { useEffect, useState, useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -407,15 +408,16 @@ export default function Scorecards() {
   const cards = data?.cards || [],
     idx = cards.findIndex((c) => String(c.matchNumber) === id)
   return (
-    <main className="sc">
-      <div className="sc-wrap">
-        <nav>
-          <Link to="/">AUCTION NEXUS</Link>
-          <Link to="/matches">Match days</Link>
-          <Link to="/stats">Stats</Link>
-        </nav>
-        {error ||
-          (!data ? (
+    <>
+      <SiteHeader />
+      <main className="sc" id="content">
+        <div className="sc-wrap">
+          {error ? (
+            <section className="sc-unavailable" role="status">
+              <h1>Match days</h1>
+              <p>{error}</p>
+            </section>
+          ) : !data ? (
             'Loading…'
           ) : !id ? (
             <List cards={cards} />
@@ -438,9 +440,10 @@ export default function Scorecards() {
                 )}
               </nav>
             </>
-          ))}
-        {data && <footer>Last updated {new Date(data.updated).toLocaleString()} </footer>}
-      </div>
-    </main>
+          )}
+          {data && <footer>Last updated {new Date(data.updated).toLocaleString()} </footer>}
+        </div>
+      </main>
+    </>
   )
 }

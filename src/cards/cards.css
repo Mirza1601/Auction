@@ -1,15 +1,10 @@
 .sc {
-  --ink: #142e43;
-  --green: #047661;
-  --line: #dbe3e9;
+  --line: var(--edge);
   color: var(--ink);
-  background: #f2f6f8;
-  font:
-    15px/1.45 system-ui,
-    sans-serif;
-  min-height: 100vh;
+  background: var(--bg);
+  font: 15px/1.45 var(--body);
+  min-height: 80vh;
   font-variant-numeric: tabular-nums;
-  color-scheme: light;
 }
 .sc * {
   box-sizing: border-box;
@@ -27,9 +22,10 @@
   padding: 5px 0;
 }
 .sc-wrap {
-  max-width: 1020px;
+  width: var(--wrap);
+  max-width: 1120px;
   margin: auto;
-  padding: 20px;
+  padding: 24px 0;
 }
 .sc a {
   color: inherit;
@@ -52,16 +48,16 @@
 .sc nav {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
 }
 .sc nav a:first-child {
   margin-right: auto;
-  color: var(--green);
+  color: var(--accent);
   letter-spacing: 0.04em;
 }
 .sc h1 {
-  font-size: clamp(24px, 4vw, 38px);
+  font: 600 clamp(32px,4vw,52px)/1.1 var(--display);
   letter-spacing: -0.045em;
   line-height: 1.12;
   margin: 16px 0;
@@ -74,12 +70,12 @@
 }
 .sc strong,
 .sc td a {
-  color: var(--green);
+  color: var(--accent);
 }
 .sc small,
 .sc footer {
   font-size: 13px;
-  color: #52687b;
+  color: var(--muted);
 }
 .sc footer {
   padding: 18px 0;
@@ -89,12 +85,12 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
-  background: white;
+  background: var(--panel);
   margin-bottom: 14px;
 }
 .sc h2 {
   margin: 0;
-  background: var(--ink);
+  background: var(--raised);
   color: white;
   padding: 12px 16px;
   font-size: 18px;
@@ -116,12 +112,12 @@
 .sc td,
 .sc th {
   padding: 10px 14px;
-  background: white;
-  border-bottom: 1px solid #edf0f3;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
 }
 .sc th {
-  background: #e7eef2;
-  color: #485e72;
+  background: var(--raised);
+  color: var(--muted);
   font-size: 12px;
 }
 .sc tr > *:first-child {
@@ -142,11 +138,12 @@
 .sc select,
 .sc button {
   border-radius: 8px;
-  border: 1px solid #ccd7df;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--panel);
   color: var(--ink);
   padding: 10px 12px;
   font: inherit;
+  min-height: 44px;
   min-width: 0;
 }
 .sc button {
@@ -154,12 +151,12 @@
   font-weight: 600;
 }
 .sc button:hover {
-  border-color: var(--green);
+  border-color: var(--accent);
 }
 .sc button[aria-pressed='true'],
 .sc-download > button {
-  background: var(--green);
-  color: white;
+  background: var(--accent);
+  color: var(--bg);
 }
 .sc-download {
   position: relative;
@@ -168,7 +165,7 @@
   position: absolute;
   right: 0;
   z-index: 5;
-  background: white;
+  background: var(--panel);
   box-shadow: 0 6px 20px #122c4030;
   padding: 5px;
   border-radius: 10px;
@@ -184,7 +181,7 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #f2f6f8;
+  background: var(--bg);
   padding: 12px 0;
 }
 .sc-group header small {
@@ -201,7 +198,7 @@
 .sc-tile :is(b, small) {
   display: flex;
   justify-content: space-between;
-  font-weight: 700;
+  font-weight: 600;
 }
 .sc-tile b {
   font-size: 17px;
@@ -224,7 +221,7 @@
   margin: 0;
 }
 .day-intro p {
-  color: #52687b;
+  color: var(--muted);
   margin: 5px 0 0;
 }
 .day-index {
@@ -237,30 +234,31 @@
   gap: 20px;
   align-items: center;
   padding: 18px 24px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: white;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: var(--glass);
+  box-shadow: var(--glass-light);
   text-decoration: none;
 }
 #root .sc .day-link:hover {
-  border-color: var(--green);
+  border-color: var(--accent);
   box-shadow: 0 3px 14px #12374b0d;
 }
 .day-link time {
   text-align: center;
-  background: #ecf7f3;
-  color: var(--green);
+  background: var(--raised);
+  color: var(--accent);
   border-radius: 10px;
   overflow: hidden;
 }
 .day-link time span {
   display: block;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   font-size: 12px;
-  background: var(--green);
-  color: white;
+  background: var(--accent);
+  color: var(--bg);
   padding: 3px;
 }
 .day-link time b {
@@ -269,10 +267,10 @@
   line-height: 1.6;
 }
 .day-link svg {
-  color: var(--green);
+  color: var(--accent);
 }
 .day-pairs {
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.55;
   font-size: 17px;
   overflow-wrap: anywhere;
@@ -281,7 +279,7 @@
   font-weight: 400;
   font-style: normal;
   font-size: 14px;
-  color: #52687b;
+  color: var(--muted);
 }
 .day-pairs small {
   font-weight: 500;
@@ -289,13 +287,13 @@
 .day-count {
   font-weight: 600;
   font-size: 13px;
-  color: #37536b;
-  background: #eef3f7;
+  color: var(--muted);
+  background: var(--raised);
   padding: 6px 10px;
   border-radius: 20px;
 }
 .sc a.day-back {
-  color: var(--green);
+  color: var(--accent);
   display: inline-block;
   margin-bottom: 8px;
   font-weight: 600;
@@ -317,7 +315,7 @@
   font-size: 14px;
 }
 .sc-tile small span {
-  color: var(--green);
+  color: var(--accent);
 }
 .day-games .sc-tile {
   height: auto;
@@ -368,7 +366,7 @@
     grid-row: 2;
     padding: 0;
     background: none;
-    color: var(--green);
+    color: var(--accent);
   }
   .day-pairs {
     font-size: 15px;
@@ -384,7 +382,7 @@
 }
 @media (max-width: 720px) {
   .sc-wrap {
-    padding: 12px;
+    padding: 12px 0;
   }
   .sc td,
   .sc th {
@@ -409,7 +407,15 @@
     font-size: 16px;
   }
 }
+.sc-unavailable { padding: clamp(24px, 4vw, 48px); margin-top: 24px; }
+.sc-unavailable p { color: var(--muted); }
+.sc a.day-back { min-height: 44px; }
+.sc-tile:hover { border-color: var(--accent); }
+@media (max-width: 720px) {
+  .sc input,.sc select { font-size: 16px; }
+}
 @media print {
+  .site-header { display: none; }
   #root .sc a.day-parent {
     display: none;
   }
@@ -423,7 +429,7 @@
   }
   .sc article:before {
     content: 'AUCTION NEXUS   /   SCORECARD';
-    font-weight: 700;
+    font-weight: 600;
     font-size: 10pt;
   }
   .sc .sc-top {

@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import AudiencePage from './pages/AudiencePage'
 import './responsive.css'
+import './theme.css'
 const AdminLoginPage = React.lazy(() => import('./pages/admin/LoginPage'))
 const AdminDashboardPage = React.lazy(() => import('./pages/admin/DashboardPage'))
 const Scorecards=React.lazy(()=>import('./cards/Scorecards'))

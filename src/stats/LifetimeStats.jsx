@@ -1,3 +1,4 @@
+import SiteHeader, { Icon } from '../components/SiteHeader'
 import { useMemo, useState } from 'react'
 import { useSort, download } from './tables'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -135,26 +136,9 @@ export default function LifetimeStatsPage({ isAdmin = false }) {
 
   return (
     <div className="ls-page">
-      <header className="ls-header">
-        <div className="ls-brand">
-          <b>
-            Auction <span>Nexus</span>
-          </b>
-          <span className="ls-sub-label">Lifetime Stats</span>
-        </div>
-        <nav className="ls-nav" aria-label="Audience navigation">
-          <Link to="/">Live Auction</Link>
-          <Link to="/stats" aria-current="page">
-            Lifetime Stats
-          </Link>
-          <Link to="/players">Players</Link>
-          <Link to="/matches">Match days</Link>
-          <Link to="/leaderboard">Ratings</Link>
-          <Link to="/admin/login">Admin</Link>
-        </nav>
-      </header>
+      <SiteHeader />
 
-      <main className="ls-main">
+      <main id="content" className="ls-main">
         {!isVisible ? (
           <section className="ls-card ls-hidden">
             <h1>Lifetime Stats</h1>
@@ -172,14 +156,15 @@ export default function LifetimeStatsPage({ isAdmin = false }) {
                   <span>Stats updated {updatedLabel}</span>
                 </p>
               </div>
-              <button type="button" className="ls-refresh" onClick={refresh} disabled={loading}>
-                {loading ? 'Refreshing…' : 'Refresh'}
-              </button>
+              <div className="stats-tools">
+                <button type="button" className="ls-refresh" onClick={refresh} disabled={loading}>
+                  <Icon name="refresh" size={16}/>{loading ? 'Refreshing…' : 'Refresh'}
+                </button>
+                <button className="ls-refresh" onClick={exportTable}>
+                  <Icon name="download" size={16}/>Download lifetime CSV
+                </button>
+              </div>
             </section>
-
-            <button className="ls-refresh" onClick={exportTable}>
-              Download lifetime CSV
-            </button>
             {error && (
               <p className="ls-error" role="alert">
                 {error}

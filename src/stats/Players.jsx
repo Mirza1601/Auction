@@ -1,3 +1,4 @@
+import SiteHeader, { Icon } from '../components/SiteHeader'
 import { label as dayLabel } from '../cards/date'
 import React, { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -386,20 +387,26 @@ export default function Players() {
     })
   return (
     <div className="ls-page">
-      <main className="ls-main players">
-        <nav className="ls-nav">
-          <Link to="/stats">← Lifetime Stats</Link>
-          <Link to="/players">All players</Link>
-          <Link to="/matches">Match days</Link>
-          <Link to="/leaderboard">Ratings</Link>
-        </nav>
-        <input
-          type="search"
-          placeholder="Find a player"
-          aria-label="Find a player"
-          value={search}
-          onChange={(e) => query(e.target.value)}
-        />
+      <SiteHeader />
+      <main id="content" className="ls-main players">
+        {id ? (
+          <Link className="players-back" to="/players">
+            <Icon name="back" />
+            All players
+          </Link>
+        ) : (
+          <h1>Players</h1>
+        )}
+        <label className="directory-search">
+          <Icon name="search" />
+          <input
+            type="search"
+            placeholder="Find a player"
+            aria-label="Find a player"
+            value={search}
+            onChange={(e) => query(e.target.value)}
+          />
+        </label>
         {error && <p role="alert">{error}</p>}
         {(!id || search) && (
           <div className="player-list">
@@ -411,10 +418,23 @@ export default function Players() {
                   onClick={() => query('')}
                   to={'/players/' + encodeURIComponent(x.id)}
                 >
-                  {x.name}
-                  <small>{x.matches} matches</small>
+                  <span className="monogram" aria-hidden="true">
+                    {x.name.trim().slice(0, 1).toUpperCase()}
+                  </span>
+                  <span>
+                    {x.name}
+                    <small>
+                      {x.matches} {x.matches === 1 ? 'match' : 'matches'}
+                    </small>
+                  </span>
+                  <Icon name="chevron" size={16} />
                 </Link>
               ))}
+            {!loading &&
+              !error &&
+              !all.some((x) => x.name.toLowerCase().includes(search.trim().toLowerCase())) && (
+                <p role="status">{search ? 'No matching players.' : 'No players available.'}</p>
+              )}
           </div>
         )}
         {id && !p && <p>{loading ? 'Loading…' : 'Player unavailable'}</p>}
