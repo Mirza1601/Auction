@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useSort, download } from './tables'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useLifetimeStats } from './useLifetimeStats'
-import { useAudienceFeed } from '../hooks/useAudienceFeed'
 import { computeLeaders, fmtNum, fmtPct, sortStats } from './lifetime'
 import PlayerStatsDrawer from './PlayerStatsDrawer'
 import './stats.css'
 
 const PAGE_SIZE = 200
 
-const COLUMNS = {
+export const COLUMNS = {
   batting: [
     { key: 'name', label: 'Player', align: 'left' },
     { key: 'matches', label: 'M' },
@@ -27,7 +27,7 @@ const COLUMNS = {
   ],
   bowling: [
     { key: 'name', label: 'Player', align: 'left' },
-    { key: 'matchesBowled', label: 'M' },
+    { key: 'matches', label: 'M' },
     { key: 'balls', label: 'Ov', fmt: (r) => r.bowling.overs },
     { key: 'runs', label: 'Runs' },
     { key: 'wickets', label: 'Wkts' },
@@ -56,9 +56,14 @@ const DEFAULT_SORT = {
 
 export default function LifetimeStatsPage({ isAdmin = false }) {
   const { stats, loading, error, refresh } = useLifetimeStats()
-  const { state: auctionState } = useAudienceFeed()
-  const [tab, setTab] = useState('batting')
-  const [sort, setSort] = useState(DEFAULT_SORT.batting)
+  const auctionState = { market: { publication: stats.publication } }
+  const [params, setParams] = useSearchParams()
+  const tab = Object.hasOwn(COLUMNS, params.get('tab')) ? params.get('tab') : 'batting'
+  const sort = useSort(
+    tab,
+    DEFAULT_SORT[tab],
+    COLUMNS[tab].map((c) => c.key),
+  )
   const [query, setQuery] = useState('')
   const [showEmpty, setShowEmpty] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
@@ -67,10 +72,7 @@ export default function LifetimeStatsPage({ isAdmin = false }) {
   const settings = stats.settings
   const isVisible = settings.lifetime_stats_public || isAdmin
 
-  const leaders = useMemo(
-    () => computeLeaders(stats.players, settings),
-    [stats.players, settings],
-  )
+  const leaders = useMemo(() => computeLeaders(stats.players, settings), [stats.players, settings])
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -87,20 +89,33 @@ export default function LifetimeStatsPage({ isAdmin = false }) {
   const selectedPlayer = selectedId ? stats.players.find((p) => p.id === selectedId) : null
 
   const switchTab = (next) => {
-    setTab(next)
-    setSort(DEFAULT_SORT[next])
-    setPage(0)
-  }
-
-  const toggleSort = (key) => {
-    setPage(0)
-    setSort((prev) => {
-      if (prev.key === key) return { key, dir: prev.dir === 'desc' ? 'asc' : 'desc' }
-      const defaultAsc = key === 'name' || (tab === 'bowling' && key === 'economy')
-      return { key, dir: defaultAsc ? 'asc' : 'desc' }
+    setParams((p) => {
+      p.set('tab', next)
+      return p
     })
+    setPage(0)
   }
-
+  function toggleSort(k) {
+    setPage(0)
+    sort.choose(k, k === 'name')
+  }
+  function exportTable() {
+    const cols = Object.entries(COLUMNS).flatMap(([d, cols]) => cols.slice(2).map((c) => [d, c]))
+    download('lifetime', [
+      ['Player', 'Matches', ...cols.map(([d, c]) => d + ' ' + c.label)],
+      ...stats.players.map((p) => [
+        p.name,
+        p.matches,
+        ...cols.map(([d, c]) =>
+          c.key === 'highestScore'
+            ? p.batting.highestLabel
+            : c.key === 'balls' && d === 'bowling'
+              ? p.bowling.overs
+              : p[d][c.key],
+        ),
+      ]),
+    ])
+  }
   const updatedLabel = stats.updatedAt
     ? new Date(stats.updatedAt).toLocaleString([], {
         dateStyle: 'medium',
@@ -132,6 +147,9 @@ export default function LifetimeStatsPage({ isAdmin = false }) {
           <Link to="/stats" aria-current="page">
             Lifetime Stats
           </Link>
+          <Link to="/players">Players</Link>
+          <Link to="/matches">Match days</Link>
+          <Link to="/leaderboard">Ratings</Link>
           <Link to="/admin/login">Admin</Link>
         </nav>
       </header>
@@ -151,19 +169,17 @@ export default function LifetimeStatsPage({ isAdmin = false }) {
                   <span>
                     <b>{stats.matchesCounted}</b> matches counted
                   </span>
-                  <span>Updated {updatedLabel}</span>
+                  <span>Stats updated {updatedLabel}</span>
                 </p>
               </div>
-              <button
-                type="button"
-                className="ls-refresh"
-                onClick={refresh}
-                disabled={loading}
-              >
+              <button type="button" className="ls-refresh" onClick={refresh} disabled={loading}>
                 {loading ? 'Refreshing…' : 'Refresh'}
               </button>
             </section>
 
+            <button className="ls-refresh" onClick={exportTable}>
+              Download lifetime CSV
+            </button>
             {error && (
               <p className="ls-error" role="alert">
                 {error}
@@ -231,13 +247,20 @@ export default function LifetimeStatsPage({ isAdmin = false }) {
             </section>
 
             <section className="ls-table-wrap rating-scroll" aria-label={`${tab} stats table`}>
-              <table className="ls-table">
+              <table className="ls-table lifetime-grid">
                 <thead>
                   <tr>
+                    <th scope="col" aria-label="Position">
+                      #
+                    </th>
                     {columns.map((col) => {
                       const active = sort.key === col.key
                       return (
-                        <th key={col.key} className={col.align === 'left' ? 'left' : ''}>
+                        <th
+                          aria-sort={sort.aria(col.key)}
+                          key={col.key}
+                          className={col.align === 'left' ? 'left' : ''}
+                        >
                           <button
                             type="button"
                             className={`ls-sort${active ? ' active' : ''}`}
@@ -253,24 +276,22 @@ export default function LifetimeStatsPage({ isAdmin = false }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {pageRows.map((p) => {
+                  {pageRows.map((p, i) => {
                     const sec = tab === 'fielding' ? p.fielding : p[tab]
                     return (
                       <tr key={p.id} onClick={() => setSelectedId(p.id)}>
+                        <td className="position">{page * PAGE_SIZE + i + 1}</td>
                         {columns.map((col) => {
                           if (col.key === 'name') {
                             return (
                               <td key="name" className="left ls-name-cell">
-                                <button
-                                  type="button"
+                                <Link
                                   className="ls-name-btn"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    setSelectedId(p.id)
-                                  }}
+                                  to={'/players/' + encodeURIComponent(p.id)}
+                                  onClick={(e) => e.stopPropagation()}
                                 >
                                   {p.name}
-                                </button>
+                                </Link>
                                 {(tab === 'batting' || tab === 'bowling') && sec.lowSample && (
                                   <span className="ls-low-inline">Low sample</span>
                                 )}
@@ -293,7 +314,7 @@ export default function LifetimeStatsPage({ isAdmin = false }) {
                   })}
                   {!pageRows.length && (
                     <tr>
-                      <td colSpan={columns.length} className="ls-empty-row">
+                      <td colSpan={columns.length + 1} className="ls-empty-row">
                         {loading ? 'Loading stats…' : 'No matching players.'}
                       </td>
                     </tr>

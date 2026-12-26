@@ -130,7 +130,8 @@ export function scoreMatches(index, state, stats, base, s) {
           })
         }
         if (wickets.has(d?.type)) credit('wicket', 'credit')
-        if (fieldEvents[d?.type]) credit(fieldEvents[d.type], 'field')
+        if (fieldEvents[d?.type] && (d.type !== 'run_out' || d.fielder))
+          credit(fieldEvents[d.type], 'field')
       }
       for (const [j, b] of inn.bowling.entries()) {
         const { id, n } = bowlers[j],

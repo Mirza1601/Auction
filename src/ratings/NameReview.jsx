@@ -1,6 +1,7 @@
 import { useCompact } from '../components/LiveLot'
 import { applyNameBackup } from './identities.js'
-import { calculate, stars } from './engine.js'
+import {calculateV2 as calculate} from './v2.js'
+import { stars } from './engine.js'
 import { identityCSV, restoreIdentities } from './csv.js'
 import React, { useState } from 'react'
 import { suggest, exactChanges, totals, propose, bookKey, loadBook } from './identities.js'

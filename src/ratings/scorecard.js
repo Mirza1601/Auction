@@ -8,6 +8,7 @@ export function dismissal(text) {
   if (/^not out$/i.test(value)) return { type: 'not_out' }
   if (/^retired - not out$/i.test(value)) return { type: 'retired' }
   if (/^hit wicket$/i.test(value)) return { type: 'hit_wicket' }
+  if (/^run out$/i.test(value)) return { type: 'run_out' }
   let m = /^run out \((.+)\)$/i.exec(value)
   if (m) return { type: 'run_out', fielder: m[1] }
   m = /^c & b (.+)$/i.exec(value)

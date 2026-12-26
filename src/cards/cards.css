@@ -1,0 +1,477 @@
+.sc {
+  --ink: #142e43;
+  --green: #047661;
+  --line: #dbe3e9;
+  color: var(--ink);
+  background: #f2f6f8;
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+  min-height: 100vh;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+}
+.sc * {
+  box-sizing: border-box;
+}
+#root .sc a.sc-tile {
+  display: block;
+}
+#root .sc td a {
+  display: inline;
+  min-height: 0 !important;
+  font-size: inherit !important;
+}
+.sc td:first-child a {
+  display: inline-block !important;
+  padding: 5px 0;
+}
+.sc-wrap {
+  max-width: 1020px;
+  margin: auto;
+  padding: 20px;
+}
+.sc a {
+  color: inherit;
+  text-decoration: none;
+}
+.sc a:hover {
+  text-decoration: underline;
+}
+.sc nav,
+.sc-top,
+.sc h2,
+.sc-extra,
+.sc-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.sc nav {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  font-size: 14px;
+}
+.sc nav a:first-child {
+  margin-right: auto;
+  color: var(--green);
+  letter-spacing: 0.04em;
+}
+.sc h1 {
+  font-size: clamp(24px, 4vw, 38px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  margin: 16px 0;
+}
+.sc-top {
+  padding: 20px 0;
+}
+.sc-top h1 {
+  margin: 8px 0;
+}
+.sc strong,
+.sc td a {
+  color: var(--green);
+}
+.sc small,
+.sc footer {
+  font-size: 13px;
+  color: #52687b;
+}
+.sc footer {
+  padding: 18px 0;
+}
+.sc section,
+.sc-tile {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: white;
+  margin-bottom: 14px;
+}
+.sc h2 {
+  margin: 0;
+  background: var(--ink);
+  color: white;
+  padding: 12px 16px;
+  font-size: 18px;
+}
+.sc h2 span {
+  color: #8ef1cc;
+}
+.sc-scroll {
+  overflow: auto;
+}
+.sc table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+.sc td,
+.sc th {
+  padding: 10px 14px;
+  background: white;
+  border-bottom: 1px solid #edf0f3;
+}
+.sc th {
+  background: #e7eef2;
+  color: #485e72;
+  font-size: 12px;
+}
+.sc tr > *:first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  font-weight: bold;
+  box-shadow: 1px 0 var(--line);
+}
+.sc td:nth-child(2):has(a) {
+  text-align: left;
+}
+.sc-extra {
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.sc input,
+.sc select,
+.sc button {
+  border-radius: 8px;
+  border: 1px solid #ccd7df;
+  background: white;
+  color: var(--ink);
+  padding: 10px 12px;
+  font: inherit;
+  min-width: 0;
+}
+.sc button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.sc button:hover {
+  border-color: var(--green);
+}
+.sc button[aria-pressed='true'],
+.sc-download > button {
+  background: var(--green);
+  color: white;
+}
+.sc-download {
+  position: relative;
+}
+.sc-download div {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  background: white;
+  box-shadow: 0 6px 20px #122c4030;
+  padding: 5px;
+  border-radius: 10px;
+  min-width: 130px;
+}
+.sc-download div button {
+  display: block;
+  width: 100%;
+  border: 0;
+  text-align: left;
+}
+.sc-group header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f2f6f8;
+  padding: 12px 0;
+}
+.sc-group header small {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sc-tile {
+  display: block;
+  height: 174px;
+  margin-bottom: 10px;
+  padding: 12px 16px;
+}
+.sc-tile :is(b, small) {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+}
+.sc-tile b {
+  font-size: 17px;
+  margin: 3px 0;
+}
+.sc-tile footer {
+  padding: 6px 0 0;
+  border-top: 1px solid var(--line);
+  margin-top: 7px;
+}
+.day-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 26px 0 22px;
+}
+.day-intro h1 {
+  margin: 0;
+}
+.day-intro p {
+  color: #52687b;
+  margin: 5px 0 0;
+}
+.day-index {
+  display: grid;
+  gap: 10px;
+}
+#root .sc .day-link {
+  display: grid;
+  grid-template-columns: 64px 1fr auto 20px;
+  gap: 20px;
+  align-items: center;
+  padding: 18px 24px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: white;
+  text-decoration: none;
+}
+#root .sc .day-link:hover {
+  border-color: var(--green);
+  box-shadow: 0 3px 14px #12374b0d;
+}
+.day-link time {
+  text-align: center;
+  background: #ecf7f3;
+  color: var(--green);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.day-link time span {
+  display: block;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-size: 12px;
+  background: var(--green);
+  color: white;
+  padding: 3px;
+}
+.day-link time b {
+  display: block;
+  font-size: 25px;
+  line-height: 1.6;
+}
+.day-link svg {
+  color: var(--green);
+}
+.day-pairs {
+  font-weight: 700;
+  line-height: 1.55;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.day-pairs em {
+  font-weight: 400;
+  font-style: normal;
+  font-size: 14px;
+  color: #52687b;
+}
+.day-pairs small {
+  font-weight: 500;
+}
+.day-count {
+  font-weight: 600;
+  font-size: 13px;
+  color: #37536b;
+  background: #eef3f7;
+  padding: 6px 10px;
+  border-radius: 20px;
+}
+.sc a.day-back {
+  color: var(--green);
+  display: inline-block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.day-back:before {
+  content: '← ';
+  white-space: pre;
+}
+.day-parent {
+  margin-top: 18px;
+}
+.sc-group header {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sc-group header small {
+  font-size: 14px;
+}
+.sc-tile small span {
+  color: var(--green);
+}
+.day-games .sc-tile {
+  height: auto;
+  min-height: 164px;
+}
+@media (min-width: 820px) {
+  .day-games {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+}
+.sc-controls input {
+  width: 275px;
+}
+.sc-controls select {
+  max-width: 260px;
+}
+@media (max-width: 720px) {
+  .day-intro {
+    padding: 16px 0;
+  }
+  .day-intro .sc-controls {
+    width: 100%;
+    gap: 8px;
+  }
+  .day-intro .sc-controls input {
+    width: 100%;
+  }
+  .day-intro .sc-controls select {
+    width: 100%;
+    max-width: none;
+  }
+  #root .sc .day-link {
+    grid-template-columns: 50px minmax(0, 1fr) 15px;
+    gap: 2px 12px;
+    padding: 14px 12px;
+  }
+  .day-link time {
+    grid-row: 1/3;
+  }
+  .day-link svg {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .day-count {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0;
+    background: none;
+    color: var(--green);
+  }
+  .day-pairs {
+    font-size: 15px;
+  }
+  .day-link time b {
+    font-size: 22px;
+  }
+  .sc-download div {
+    left: 0;
+    right: auto;
+    width: 140px;
+  }
+}
+@media (max-width: 720px) {
+  .sc-wrap {
+    padding: 12px;
+  }
+  .sc td,
+  .sc th {
+    padding: 9px 8px;
+  }
+  .sc nav {
+    font-size: 12px;
+  }
+  .sc h2 {
+    font-size: 16px;
+  }
+  .sc-top {
+    display: block;
+  }
+  .sc-download {
+    margin-top: 12px;
+  }
+  .sc-tile {
+    padding: 12px;
+  }
+  .sc-tile b {
+    font-size: 16px;
+  }
+}
+@media print {
+  #root .sc a.day-parent {
+    display: none;
+  }
+  #root .sc td a,
+  .sc td a,
+  .sc td:first-child a {
+    display: inline !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    font-size: inherit !important;
+  }
+  .sc article:before {
+    content: 'AUCTION NEXUS   /   SCORECARD';
+    font-weight: 700;
+    font-size: 10pt;
+  }
+  .sc .sc-top {
+    display: block;
+  }
+  .sc h1 {
+    margin: 4pt 0;
+  }
+  .sc small {
+    font-size: 9pt;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  .sc,
+  .sc * {
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+  }
+  .sc nav,
+  .sc-download,
+  .sc footer {
+    display: none;
+  }
+  .sc-scroll,
+  .sc section {
+    overflow: visible;
+  }
+  .sc section {
+    break-inside: avoid;
+  }
+  .sc td,
+  .sc th,
+  .sc-extra,
+  .sc h2 {
+    padding: 3pt;
+    font-size: 9pt;
+  }
+  .sc-wrap,
+  .sc-top {
+    padding: 0;
+  }
+  .sc h1 {
+    font-size: 16pt;
+  }
+  .sc tr > *:first-child {
+    position: static;
+  }
+}

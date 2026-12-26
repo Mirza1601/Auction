@@ -1,4 +1,5 @@
-import { balls as parseOvers, dismissal } from '../ratings/scorecard.js'
+import { chronological, label as dayLabel } from '../cards/date.js'
+import { countLine, matchLines } from './matches.js'
 
 export const DEFAULT_STATS_SETTINGS = {
   min_balls_faced_stats: 12,
@@ -42,329 +43,193 @@ export function fmtBestFigures(wickets, runs) {
   return wickets == null || runs == null ? '—' : `${wickets}/${runs}`
 }
 
-const isRealDismissal = (type) => type !== 'not_out' && type !== 'retired'
-
-function emptyBucket(id, name) {
+export function summarize({ id, name, log }, settings = DEFAULT_STATS_SETTINGS) {
+  const matches = log.length
+  const bat = {
+    innings: 0,
+    runs: 0,
+    balls: 0,
+    fours: 0,
+    sixes: 0,
+    dismissals: 0,
+    highestScore: null,
+    highestNotOut: false,
+    milestones: 0,
+  }
+  const bowl = { balls: 0, runs: 0, wickets: 0, bestWickets: null, bestRuns: null, hauls: 0 }
+  const fld = { catches: 0, runOuts: 0, stumpings: 0 }
+  const b = { id, name, runsSeries: [], wicketsSeries: [] }
+  let matchesBowled = 0,
+    notOuts = 0
+  for (const line of log) {
+    const t = countLine(line),
+      label =
+        'dayOrder' in line
+          ? 'Match ' + line.matchNumber + (line.playedOn ? ' / ' + dayLabel(line.playedOn) : '')
+          : line.playedOn || 'M' + line.matchNumber
+    if (t.innings) {
+      bat.innings++
+      if (!t.outs) notOuts++
+    }
+    bat.runs += t.runs
+    bat.balls += t.faced
+    bat.fours += t.fours
+    bat.sixes += t.sixes
+    bat.dismissals += t.outs
+    for (const { runs, notOut } of line.batting) {
+      if (
+        bat.highestScore === null ||
+        runs > bat.highestScore ||
+        (runs === bat.highestScore && notOut)
+      ) {
+        bat.highestScore = runs
+        bat.highestNotOut = notOut
+      }
+      if (runs >= settings.batting_milestone) bat.milestones++
+      b.runsSeries.push({ label, runs, notOut })
+    }
+    if (line.bowling.length) {
+      matchesBowled++
+      bowl.balls += t.bowled
+      bowl.runs += t.conceded
+      bowl.wickets += t.wickets
+      if (t.wickets >= settings.bowling_haul) bowl.hauls++
+      if (
+        bowl.bestWickets === null ||
+        t.wickets > bowl.bestWickets ||
+        (t.wickets === bowl.bestWickets && t.conceded < bowl.bestRuns)
+      ) {
+        bowl.bestWickets = t.wickets
+        bowl.bestRuns = t.conceded
+      }
+    }
+    b.wicketsSeries.push({ label, wickets: t.wickets })
+    for (const k of Object.keys(fld)) fld[k] += t[k]
+  }
+  const contributions = fld.catches + fld.runOuts + fld.stumpings
   return {
-    id,
-    name: String(name || id).trim(),
-    matchesSet: new Set(),
-    bowledMatchesSet: new Set(),
+    id: b.id,
+    name: b.name,
+    matches,
     batting: {
-      innings: 0,
-      runs: 0,
-      balls: 0,
-      fours: 0,
-      sixes: 0,
-      dismissals: 0,
-      highestScore: null,
-      highestNotOut: false,
-      milestones: 0,
+      innings: bat.innings,
+      runs: bat.runs,
+      balls: bat.balls,
+      fours: bat.fours,
+      sixes: bat.sixes,
+      dismissals: bat.dismissals,
+      notOuts,
+      strikeRate: bat.balls > 0 ? (bat.runs / bat.balls) * 100 : null,
+      average: bat.dismissals > 0 ? bat.runs / bat.dismissals : null,
+      highestScore: bat.highestScore,
+      highestNotOut: bat.highestNotOut,
+      highestLabel:
+        bat.highestScore == null ? '—' : `${bat.highestScore}${bat.highestNotOut ? '*' : ''}`,
+      milestones: bat.milestones,
+      boundaryPct: bat.balls > 0 ? ((bat.fours + bat.sixes) / bat.balls) * 100 : null,
+      lowSample: bat.balls < settings.min_balls_faced_stats,
     },
     bowling: {
-      balls: 0,
-      runs: 0,
-      wickets: 0,
-      bestWickets: null,
-      bestRuns: null,
-      hauls: 0,
+      matchesBowled: matchesBowled,
+      balls: bowl.balls,
+      overs: formatOvers(bowl.balls),
+      runs: bowl.runs,
+      wickets: bowl.wickets,
+      economy: bowl.balls > 0 ? (bowl.runs * 6) / bowl.balls : null,
+      average: bowl.wickets > 0 ? bowl.runs / bowl.wickets : null,
+      strikeRate: bowl.wickets > 0 ? bowl.balls / bowl.wickets : null,
+      bestWickets: bowl.bestWickets,
+      bestRuns: bowl.bestRuns,
+      bestFigures: fmtBestFigures(bowl.bestWickets, bowl.bestRuns),
+      hauls: bowl.hauls,
+      lowSample: bowl.balls < settings.min_balls_bowled_stats,
     },
     fielding: {
-      catches: 0,
-      runOuts: 0,
-      stumpings: 0,
+      matches,
+      catches: fld.catches,
+      runOuts: fld.runOuts,
+      stumpings: fld.stumpings,
+      contributions,
+      perMatch: matches > 0 ? contributions / matches : null,
     },
-    matchLogs: new Map(),
-    runsSeries: [],
-    wicketsSeries: [],
+    runsSeries: b.runsSeries,
+    wicketsSeries: b.wicketsSeries,
+    log,
   }
 }
-
-function getLog(bucket, matchNumber, match) {
-  let entry = bucket.matchLogs.get(matchNumber)
-  if (!entry) {
-    entry = {
-      matchNumber,
-      playedOn: match.playedOn || null,
-      teamA: match.teamA || '',
-      teamB: match.teamB || '',
-      result: match.result || '',
-      batting: [],
-      bowling: [],
-      fielding: { catches: 0, runOuts: 0, stumpings: 0 },
-      _bowlWickets: 0,
-      _bowlRuns: 0,
-      _bowlBalls: 0,
-    }
-    bucket.matchLogs.set(matchNumber, entry)
-  }
-  return entry
-}
-
-/**
- * Pure aggregation over committed, non-voided matches.
- * Reuses the exact `index` and `state` structures returned by
- * `collect(rows)` and `resolve(index, book, players)`.
- *
- * Output contains ONLY whitelisted public fields (no hashes, file names,
- * raw names, aliases, scouting priors, overrides, impact internals, or audit logs).
- */
 export function computeLifetimeStats(index, state, players, rawSettings) {
   const settings = normalizeSettings(rawSettings)
-  const playerMap = new Map()
-  const buckets = new Map()
-
-  for (const p of players || []) {
-    if (!p?.id) continue
-    playerMap.set(p.id, p.name || p.id)
-    buckets.set(p.id, emptyBucket(p.id, p.name || p.id))
-  }
-
-  const ensureBucket = (id) => {
-    if (!id) return null
-    let b = buckets.get(id)
-    if (!b) {
-      b = emptyBucket(id, playerMap.get(id) || id)
-      buckets.set(id, b)
-    }
-    return b
-  }
-
-  const committedMatches = []
-  for (const [hash, entry] of index.matches.entries()) {
-    const row = entry.row
-    if (!row || row.voided) continue
-    if (!state.games.get(hash)?.committed) continue
-    committedMatches.push({ hash, row })
-  }
-
-  // Deterministic order: playedOn (if present) then stable match sequence.
-  committedMatches.sort((a, b) => {
-    const da = a.row.playedOn || ''
-    const db = b.row.playedOn || ''
-    if (da && db && da !== db) return da.localeCompare(db)
-    return 0
-  })
-
-  committedMatches.forEach(({ hash, row }, idx) => {
-    const matchNumber = idx + 1
-    const match = row.match
-    const gameIndex = index.matches.get(hash)
-    const gameState = state.games.get(hash)
-    const links = gameState?.links || {}
-    const refs = gameIndex?.refs || []
-    const matchTouched = new Set()
-    const matchBowled = new Set()
-    const matchLabel = row.playedOn || `M${matchNumber}`
-
-    for (const ref of refs) {
-      const id = links[ref.slot]
-      if (!id) continue
-      const b = ensureBucket(id)
-      matchTouched.add(id)
-      const log = getLog(b, matchNumber, { ...match, playedOn: row.playedOn })
-
-      if (ref.kind === 'batting') {
-        const s = ref.stats || {}
-        const dType = s.type || dismissal(s.text || '').type
-        const notOut = !isRealDismissal(dType)
-        const runs = Number(s.runs) || 0
-        const balls = Number(s.balls) || 0
-        const fours = Number(s.fours) || 0
-        const sixes = Number(s.sixes) || 0
-
-        b.batting.innings += 1
-        b.batting.runs += runs
-        b.batting.balls += balls
-        b.batting.fours += fours
-        b.batting.sixes += sixes
-        if (!notOut) b.batting.dismissals += 1
-        if (
-          b.batting.highestScore === null ||
-          runs > b.batting.highestScore ||
-          (runs === b.batting.highestScore && notOut && !b.batting.highestNotOut)
-        ) {
-          b.batting.highestScore = runs
-          b.batting.highestNotOut = notOut
-        }
-        if (runs >= settings.batting_milestone) b.batting.milestones += 1
-
-        log.batting.push({ runs, balls, fours, sixes, notOut, dismissalType: dType || 'not_out' })
-        b.runsSeries.push({ label: matchLabel, runs, notOut })
-      } else if (ref.kind === 'bowling') {
-        const s = ref.stats || {}
-        const bowledBalls = Number.isFinite(s.balls) ? s.balls : parseOvers(s.overs) ?? 0
-        const bowledRuns = Number(s.runs) || 0
-        const bowledWkts = Number(s.wickets) || 0
-
-        matchBowled.add(id)
-        b.bowling.balls += bowledBalls
-        b.bowling.runs += bowledRuns
-        b.bowling.wickets += bowledWkts
-
-        log.bowling.push({
-          overs: formatOvers(bowledBalls),
-          balls: bowledBalls,
-          runs: bowledRuns,
-          wickets: bowledWkts,
-        })
-        log._bowlBalls += bowledBalls
-        log._bowlRuns += bowledRuns
-        log._bowlWickets += bowledWkts
-      } else if (ref.kind === 'fielding') {
-        const s = ref.stats || {}
-        const dType = s.type || ''
-        if (dType === 'caught') {
-          b.fielding.catches += 1
-          log.fielding.catches += 1
-        } else if (dType === 'run_out') {
-          b.fielding.runOuts += 1
-          log.fielding.runOuts += 1
-        } else if (dType === 'stumped') {
-          b.fielding.stumpings += 1
-          log.fielding.stumpings += 1
-        }
-      }
-    }
-
-    for (const id of matchTouched) {
-      ensureBucket(id).matchesSet.add(matchNumber)
-    }
-    for (const id of matchBowled) {
-      const b = ensureBucket(id)
-      b.bowledMatchesSet.add(matchNumber)
-      const log = b.matchLogs.get(matchNumber)
-      if (log) {
-        if (log._bowlWickets >= settings.bowling_haul) b.bowling.hauls += 1
-        if (
-          b.bowling.bestWickets === null ||
-          log._bowlWickets > b.bowling.bestWickets ||
-          (log._bowlWickets === b.bowling.bestWickets && log._bowlRuns < b.bowling.bestRuns)
-        ) {
-          b.bowling.bestWickets = log._bowlWickets
-          b.bowling.bestRuns = log._bowlRuns
-        }
-        b.wicketsSeries.push({ label: matchLabel, wickets: log._bowlWickets })
-      }
+  const roster = new Map(players.map(({ id, name }) => [id, { id, name, log: [] }]))
+  const games = [...index.matches].filter(
+    ([hash, g]) => state.games.get(hash)?.committed && !g.row.voided,
+  )
+  const numbers = new Map(
+    [...index.matches].map(([hash, g], i) => [hash, g.row.matchNumber ?? i + 1]),
+  )
+  if (games.some(([, g]) => g.row.matchNumber) || games.every(([, g]) => g.row.playedOn))
+    games.sort(([a, ga], [b, gb]) =>
+      chronological(
+        { ...ga.row, matchNumber: numbers.get(a) },
+        { ...gb.row, matchNumber: numbers.get(b) },
+      ),
+    )
+  games.forEach(([hash, game], i) => {
+    for (const [id, line] of matchLines(game, state.games.get(hash), numbers.get(hash))) {
+      if (!roster.has(id)) throw Error('Unknown player in ' + game.row.file)
+      roster.get(id).log.push(line)
     }
   })
-
-  const projectedPlayers = [...buckets.values()]
-    .map((b) => {
-      const matches = b.matchesSet.size
-      const bat = b.batting
-      const bowl = b.bowling
-      const fld = b.fielding
-      const notOuts = Math.max(0, bat.innings - bat.dismissals)
-      const contributions = fld.catches + fld.runOuts + fld.stumpings
-      const log = [...b.matchLogs.values()].map(
-        ({ _bowlWickets, _bowlRuns, _bowlBalls, ...clean }) => clean,
-      )
-
-      return {
-        id: b.id,
-        name: b.name,
-        matches,
-        batting: {
-          innings: bat.innings,
-          runs: bat.runs,
-          balls: bat.balls,
-          fours: bat.fours,
-          sixes: bat.sixes,
-          dismissals: bat.dismissals,
-          notOuts,
-          strikeRate: bat.balls > 0 ? (bat.runs / bat.balls) * 100 : null,
-          average: bat.dismissals > 0 ? bat.runs / bat.dismissals : null,
-          highestScore: bat.highestScore,
-          highestNotOut: bat.highestNotOut,
-          highestLabel:
-            bat.highestScore == null ? '—' : `${bat.highestScore}${bat.highestNotOut ? '*' : ''}`,
-          milestones: bat.milestones,
-          boundaryPct: bat.balls > 0 ? ((bat.fours + bat.sixes) / bat.balls) * 100 : null,
-          lowSample: bat.balls < settings.min_balls_faced_stats,
-        },
-        bowling: {
-          matchesBowled: b.bowledMatchesSet.size,
-          balls: bowl.balls,
-          overs: formatOvers(bowl.balls),
-          runs: bowl.runs,
-          wickets: bowl.wickets,
-          economy: bowl.balls > 0 ? (bowl.runs * 6) / bowl.balls : null,
-          average: bowl.wickets > 0 ? bowl.runs / bowl.wickets : null,
-          strikeRate: bowl.wickets > 0 ? bowl.balls / bowl.wickets : null,
-          bestWickets: bowl.bestWickets,
-          bestRuns: bowl.bestRuns,
-          bestFigures: fmtBestFigures(bowl.bestWickets, bowl.bestRuns),
-          hauls: bowl.hauls,
-          lowSample: bowl.balls < settings.min_balls_bowled_stats,
-        },
-        fielding: {
-          matches,
-          catches: fld.catches,
-          runOuts: fld.runOuts,
-          stumpings: fld.stumpings,
-          contributions,
-          perMatch: matches > 0 ? contributions / matches : null,
-        },
-        runsSeries: b.runsSeries,
-        wicketsSeries: b.wicketsSeries,
-        log,
-      }
-    })
-    .sort((a, b) => a.name.localeCompare(b.name))
-
   return {
     updatedAt: new Date().toISOString(),
-    matchesCounted: committedMatches.length,
+    matchesCounted: games.length,
+    scorecards: games.flatMap(([, g], i) =>
+      (g.row.match.innings || []).map((inn, side) => ({
+        matchNumber: numbers.get(g.row.hash),
+        side,
+        team: inn.team,
+        runs: inn.runs,
+        wickets: inn.wickets,
+        overs: inn.overs,
+        extras: inn.extras.total,
+      })),
+    ),
     settings,
-    players: projectedPlayers,
+    players: [...roster.values()]
+      .map((p) => summarize(p, settings))
+      .sort((a, b) => a.name.localeCompare(b.name)),
   }
 }
-
-export function sortStats(players, discipline, key, direction = 'desc') {
-  const isRate = RATE_KEYS[discipline]?.has(key)
-  const factor = direction === 'asc' ? 1 : -1
-
+export function compareValues(a, b, dir) {
+  if (a == null || b == null) return Number(a == null) - Number(b == null)
+  const factor = dir === 'asc' ? 1 : -1
+  return factor * (typeof a === 'string' ? a.localeCompare(b) : a - b)
+}
+export function metric(p, d, k) {
+  return k === 'matches'
+    ? p.matches
+    : k === 'name'
+      ? p.name
+      : p[d][k === 'bestFigures' ? 'bestWickets' : k === 'overs' ? 'balls' : k]
+}
+export function sortStats(players, d, k, dir = 'desc') {
+  const tie = { batting: 'runs', bowling: 'wickets', fielding: 'contributions' }[d]
   return [...players].sort((a, b) => {
-    if (key === 'name') {
-      return a.name.localeCompare(b.name) * factor
-    }
-    const sectionA = discipline === 'fielding' ? a.fielding : a[discipline]
-    const sectionB = discipline === 'fielding' ? b.fielding : b[discipline]
-
-    // When sorting by a rate stat, low-sample players always sort to the bottom.
-    if (isRate && (discipline === 'batting' || discipline === 'bowling')) {
-      if (sectionA.lowSample !== sectionB.lowSample) {
-        return sectionA.lowSample ? 1 : -1
-      }
-    }
-
-    let va = sectionA[key]
-    let vb = sectionB[key]
-    if (key === 'matches') {
-      va = a.matches
-      vb = b.matches
-    }
-
-    if (key === 'bestFigures') {
-      const wa = a.bowling.bestWickets ?? -1
-      const wb = b.bowling.bestWickets ?? -1
-      if (wa !== wb) return (wa - wb) * factor
-      const ra = a.bowling.bestRuns ?? Number.POSITIVE_INFINITY
-      const rb = b.bowling.bestRuns ?? Number.POSITIVE_INFINITY
-      if (ra !== rb) return (rb - ra) * factor
-      return a.name.localeCompare(b.name)
-    }
-
-    const aNull = va == null || !Number.isFinite(va)
-    const bNull = vb == null || !Number.isFinite(vb)
-    if (aNull !== bNull) return aNull ? 1 : -1
-    if (aNull && bNull) return a.name.localeCompare(b.name)
-    if (va !== vb) return (va - vb) * factor
-    return a.name.localeCompare(b.name)
+    const x = metric(a, d, k),
+      y = metric(b, d, k)
+    const low =
+      RATE_KEYS[d]?.has(k) && x != null && y != null
+        ? Number(!!a[d].lowSample) - Number(!!b[d].lowSample)
+        : 0
+    return (
+      low ||
+      compareValues(x, y, dir) ||
+      (k === 'bestFigures' &&
+        compareValues(a.bowling.bestRuns, b.bowling.bestRuns, dir === 'desc' ? 'asc' : 'desc')) ||
+      b[d][tie] - a[d][tie] ||
+      a.name.localeCompare(b.name)
+    )
   })
 }
-
 export function computeLeaders(players, settings = DEFAULT_STATS_SETTINGS) {
   const active = players.filter((p) => p.matches > 0)
   const pickTop = (list, getVal, { lowerBetter = false, qualify } = {}) => {
@@ -410,8 +275,18 @@ export function computeLeaders(players, settings = DEFAULT_STATS_SETTINGS) {
 
   return {
     batting: [
-      { key: 'runs', label: 'Most runs', player: topRuns, value: topRuns ? String(topRuns.batting.runs) : '—' },
-      { key: 'sixes', label: 'Most sixes', player: topSixes, value: topSixes ? String(topSixes.batting.sixes) : '—' },
+      {
+        key: 'runs',
+        label: 'Most runs',
+        player: topRuns,
+        value: topRuns ? String(topRuns.batting.runs) : '—',
+      },
+      {
+        key: 'sixes',
+        label: 'Most sixes',
+        player: topSixes,
+        value: topSixes ? String(topSixes.batting.sixes) : '—',
+      },
       {
         key: 'strikeRate',
         label: 'Highest SR',
@@ -427,7 +302,12 @@ export function computeLeaders(players, settings = DEFAULT_STATS_SETTINGS) {
       },
     ],
     bowling: [
-      { key: 'wickets', label: 'Most wickets', player: topWkts, value: topWkts ? String(topWkts.bowling.wickets) : '—' },
+      {
+        key: 'wickets',
+        label: 'Most wickets',
+        player: topWkts,
+        value: topWkts ? String(topWkts.bowling.wickets) : '—',
+      },
       {
         key: 'economy',
         label: 'Best economy',
@@ -449,9 +329,24 @@ export function computeLeaders(players, settings = DEFAULT_STATS_SETTINGS) {
       },
     ],
     fielding: [
-      { key: 'catches', label: 'Most catches', player: topCatches, value: topCatches ? String(topCatches.fielding.catches) : '—' },
-      { key: 'runOuts', label: 'Most run-outs', player: topRunOuts, value: topRunOuts ? String(topRunOuts.fielding.runOuts) : '—' },
-      { key: 'stumpings', label: 'Most stumpings', player: topStumpings, value: topStumpings ? String(topStumpings.fielding.stumpings) : '—' },
+      {
+        key: 'catches',
+        label: 'Most catches',
+        player: topCatches,
+        value: topCatches ? String(topCatches.fielding.catches) : '—',
+      },
+      {
+        key: 'runOuts',
+        label: 'Most run-outs',
+        player: topRunOuts,
+        value: topRunOuts ? String(topRunOuts.fielding.runOuts) : '—',
+      },
+      {
+        key: 'stumpings',
+        label: 'Most stumpings',
+        player: topStumpings,
+        value: topStumpings ? String(topStumpings.fielding.stumpings) : '—',
+      },
       {
         key: 'contributions',
         label: 'Most contributions',
@@ -464,10 +359,14 @@ export function computeLeaders(players, settings = DEFAULT_STATS_SETTINGS) {
 
 export function findPublishedRating(state, player) {
   const pub = state?.market?.publication
-  if (!pub?.cards?.length || !player) return null
+  if (pub?.status !== 'published' || !pub?.cards?.length || !player) return null
   const byId = pub.cards.find((c) => c.id === player.id)
   if (byId) return byId
-  const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ')
+  const norm = (s) =>
+    String(s || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
   const target = norm(player.name)
   const matches = pub.cards.filter((c) => norm(c.name) === target)
   return matches.length === 1 ? matches[0] : null
@@ -479,7 +378,11 @@ export function findStatsPlayer(stats, playerOrName) {
     const id = playerOrName.masterPlayerId || playerOrName.id
     const byId = stats.players.find((p) => p.id === id)
     if (byId) return byId
-    const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ')
+    const norm = (s) =>
+      String(s || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
     const target = norm(playerOrName.name)
     const matches = stats.players.filter((p) => norm(p.name) === target)
     return matches.length === 1 ? matches[0] : null

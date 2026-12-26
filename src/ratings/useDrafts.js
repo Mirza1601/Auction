@@ -1,7 +1,8 @@
 import { bookKey, loadBook } from './identities.js'
 import { pricingDefaults, priceLakh } from './pricing.js'
 import { useEffect, useRef, useState } from 'react'
-import { calculate, defaults, validateSettings, validateProfile } from './engine.js'
+import { calculateV2 as calculate } from './v2.js'
+import { defaults, validateSettings, validateProfile } from './engine.js'
 
 const configKey = 'auction_impact_preferences_v2'
 function initial() {
@@ -87,10 +88,20 @@ export function useDrafts(index, state, players, book, busy, setBook) {
     const included = [...index.matches].filter(
       ([hash, g]) => state.games.get(hash).committed && !g.row.voided,
     )
-    if (!included.length && !signature.current && ![...index.matches.values()].some((g) => g.row.voided))
+    if (
+      !included.length &&
+      !signature.current &&
+      ![...index.matches.values()].some((g) => g.row.voided)
+    )
       return
     const next = JSON.stringify([
-      included.map(([hash, g]) => [hash, g.row.match, state.games.get(hash).links]),
+      included.map(([hash, g]) => [
+        hash,
+        g.row.match,
+        g.row.attendance,
+        g.row.playedOn,
+        state.games.get(hash).links,
+      ]),
       players,
       book.pureBatters,
       config,
@@ -103,6 +114,7 @@ export function useDrafts(index, state, players, book, busy, setBook) {
     const draft = {
       id: crypto.randomUUID(),
       version: 2,
+      engine: 'V2',
       status: 'draft',
       createdAt: new Date().toISOString(),
       settings,

@@ -1,3 +1,4 @@
+import { label as dayLabel } from '../cards/date'
 import { useEffect } from 'react'
 import { fmtNum, fmtPct, findPublishedRating } from './lifetime'
 import { stars } from '../ratings/engine'
@@ -96,50 +97,126 @@ export default function PlayerStatsDrawer({ player, auctionState, onClose }) {
           ) : (
             <>
               <section className="ls-block">
-                <h3>
-                  Batting {bat.lowSample && <span className="ls-low">Low sample</span>}
-                </h3>
+                <h3>Batting {bat.lowSample && <span className="ls-low">Low sample</span>}</h3>
                 <dl className="ls-grid">
-                  <div><dt>Innings</dt><dd>{bat.innings}</dd></div>
-                  <div><dt>Runs</dt><dd>{bat.runs}</dd></div>
-                  <div><dt>Balls</dt><dd>{bat.balls}</dd></div>
-                  <div><dt>4s / 6s</dt><dd>{bat.fours} / {bat.sixes}</dd></div>
-                  <div><dt>SR</dt><dd>{fmtNum(bat.strikeRate, 2)}</dd></div>
-                  <div><dt>Average</dt><dd>{fmtNum(bat.average, 2)}</dd></div>
-                  <div><dt>Not outs</dt><dd>{bat.notOuts}</dd></div>
-                  <div><dt>Dismissals</dt><dd>{bat.dismissals}</dd></div>
-                  <div><dt>Highest</dt><dd>{bat.highestLabel || '—'}</dd></div>
-                  <div><dt>Milestones</dt><dd>{bat.milestones}</dd></div>
-                  <div><dt>Boundary %</dt><dd>{fmtPct(bat.boundaryPct)}</dd></div>
+                  <div>
+                    <dt>Innings</dt>
+                    <dd>{bat.innings}</dd>
+                  </div>
+                  <div>
+                    <dt>Runs</dt>
+                    <dd>{bat.runs}</dd>
+                  </div>
+                  <div>
+                    <dt>Balls</dt>
+                    <dd>{bat.balls}</dd>
+                  </div>
+                  <div>
+                    <dt>4s / 6s</dt>
+                    <dd>
+                      {bat.fours} / {bat.sixes}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>SR</dt>
+                    <dd>{fmtNum(bat.strikeRate, 2)}</dd>
+                  </div>
+                  <div>
+                    <dt>Average</dt>
+                    <dd>{fmtNum(bat.average, 2)}</dd>
+                  </div>
+                  <div>
+                    <dt>Not outs</dt>
+                    <dd>{bat.notOuts}</dd>
+                  </div>
+                  <div>
+                    <dt>Dismissals</dt>
+                    <dd>{bat.dismissals}</dd>
+                  </div>
+                  <div>
+                    <dt>Highest</dt>
+                    <dd>{bat.highestLabel || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>Milestones</dt>
+                    <dd>{bat.milestones}</dd>
+                  </div>
+                  <div>
+                    <dt>Boundary %</dt>
+                    <dd>{fmtPct(bat.boundaryPct)}</dd>
+                  </div>
                 </dl>
               </section>
 
               <section className="ls-block">
-                <h3>
-                  Bowling {bowl.lowSample && <span className="ls-low">Low sample</span>}
-                </h3>
+                <h3>Bowling {bowl.lowSample && <span className="ls-low">Low sample</span>}</h3>
                 <dl className="ls-grid">
-                  <div><dt>Matches</dt><dd>{bowl.matchesBowled}</dd></div>
-                  <div><dt>Overs</dt><dd>{bowl.overs}</dd></div>
-                  <div><dt>Runs</dt><dd>{bowl.runs}</dd></div>
-                  <div><dt>Wickets</dt><dd>{bowl.wickets}</dd></div>
-                  <div><dt>Economy</dt><dd>{fmtNum(bowl.economy, 2)}</dd></div>
-                  <div><dt>Average</dt><dd>{fmtNum(bowl.average, 2)}</dd></div>
-                  <div><dt>SR</dt><dd>{fmtNum(bowl.strikeRate, 1)}</dd></div>
-                  <div><dt>Best</dt><dd>{bowl.bestFigures || '—'}</dd></div>
-                  <div><dt>Hauls</dt><dd>{bowl.hauls}</dd></div>
+                  <div>
+                    <dt>Matches</dt>
+                    <dd>{bowl.matchesBowled}</dd>
+                  </div>
+                  <div>
+                    <dt>Overs</dt>
+                    <dd>{bowl.overs}</dd>
+                  </div>
+                  <div>
+                    <dt>Runs</dt>
+                    <dd>{bowl.runs}</dd>
+                  </div>
+                  <div>
+                    <dt>Wickets</dt>
+                    <dd>{bowl.wickets}</dd>
+                  </div>
+                  <div>
+                    <dt>Economy</dt>
+                    <dd>{fmtNum(bowl.economy, 2)}</dd>
+                  </div>
+                  <div>
+                    <dt>Average</dt>
+                    <dd>{fmtNum(bowl.average, 2)}</dd>
+                  </div>
+                  <div>
+                    <dt>SR</dt>
+                    <dd>{fmtNum(bowl.strikeRate, 1)}</dd>
+                  </div>
+                  <div>
+                    <dt>Best</dt>
+                    <dd>{bowl.bestFigures || '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>Hauls</dt>
+                    <dd>{bowl.hauls}</dd>
+                  </div>
                 </dl>
               </section>
 
               <section className="ls-block">
                 <h3>Fielding</h3>
                 <dl className="ls-grid">
-                  <div><dt>Matches</dt><dd>{fld.matches}</dd></div>
-                  <div><dt>Catches</dt><dd>{fld.catches}</dd></div>
-                  <div><dt>Run-outs</dt><dd>{fld.runOuts}</dd></div>
-                  <div><dt>Stumpings</dt><dd>{fld.stumpings}</dd></div>
-                  <div><dt>Total</dt><dd>{fld.contributions}</dd></div>
-                  <div><dt>Per match</dt><dd>{fmtNum(fld.perMatch, 2)}</dd></div>
+                  <div>
+                    <dt>Matches</dt>
+                    <dd>{fld.matches}</dd>
+                  </div>
+                  <div>
+                    <dt>Catches</dt>
+                    <dd>{fld.catches}</dd>
+                  </div>
+                  <div>
+                    <dt>Run-outs</dt>
+                    <dd>{fld.runOuts}</dd>
+                  </div>
+                  <div>
+                    <dt>Stumpings</dt>
+                    <dd>{fld.stumpings}</dd>
+                  </div>
+                  <div>
+                    <dt>Total</dt>
+                    <dd>{fld.contributions}</dd>
+                  </div>
+                  <div>
+                    <dt>Per match</dt>
+                    <dd>{fmtNum(fld.perMatch, 2)}</dd>
+                  </div>
                 </dl>
               </section>
 
@@ -164,28 +241,45 @@ export default function PlayerStatsDrawer({ player, auctionState, onClose }) {
                   {[...(player.log || [])].reverse().map((m) => (
                     <article className="ls-log-item" key={m.matchNumber}>
                       <div className="ls-log-top">
-                        <b>{m.playedOn || `Match ${m.matchNumber}`}</b>
-                        <span>{m.teamA} v/s {m.teamB}</span>
+                        <b>
+                          {`Match ${m.matchNumber}`}
+                          {m.playedOn && ` / ${dayLabel(m.playedOn)}`}
+                        </b>
+                        <span>
+                          {m.teamA} v/s {m.teamB}
+                        </span>
                       </div>
                       {m.result && <p className="ls-log-res">{m.result}</p>}
                       <div className="ls-log-lines">
                         {m.batting.map((b, i) => (
                           <span key={`bat-${i}`}>
-                            Bat: <b>{b.runs}{b.notOut ? '*' : ''}</b> ({b.balls}b, {b.fours}×4, {b.sixes}×6)
+                            Bat:{' '}
+                            <b>
+                              {b.runs}
+                              {b.notOut ? '*' : ''}
+                            </b>{' '}
+                            ({b.balls}b, {b.fours}×4, {b.sixes}×6)
                           </span>
                         ))}
                         {m.bowling.map((bw, i) => (
                           <span key={`bowl-${i}`}>
-                            Bowl: <b>{bw.wickets}/{bw.runs}</b> ({bw.overs} ov)
+                            Bowl:{' '}
+                            <b>
+                              {bw.wickets}/{bw.runs}
+                            </b>{' '}
+                            ({bw.overs} ov)
                           </span>
                         ))}
-                        {(m.fielding.catches + m.fielding.runOuts + m.fielding.stumpings) > 0 && (
+                        {m.fielding.catches + m.fielding.runOuts + m.fielding.stumpings > 0 && (
                           <span>
-                            Field: {[
+                            Field:{' '}
+                            {[
                               m.fielding.catches && `${m.fielding.catches}c`,
                               m.fielding.runOuts && `${m.fielding.runOuts}ro`,
                               m.fielding.stumpings && `${m.fielding.stumpings}st`,
-                            ].filter(Boolean).join(', ')}
+                            ]
+                              .filter(Boolean)
+                              .join(', ')}
                           </span>
                         )}
                       </div>

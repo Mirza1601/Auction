@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test tests/scoresheets.test.js tests/identities.test.js tests/ratings.test.js tests/market.test.js tests/lifetime.test.js",
+    "test": "node scripts/card-seed.mjs && node --test tests/cards.test.js tests/scoresheets.test.js tests/identities.test.js tests/ratings.test.js tests/market.test.js tests/purse.test.js tests/lifetime.test.js tests/stats.test.js tests/leaderboard.test.js tests/v2.test.js",
+    "test:cards-ui": "node scripts/card-seed.mjs && node scripts/test-card-ui.mjs",
     "audit:scoresheets": "node scripts/audit-scoresheets.mjs",
     "stats:build": "node scripts/build-lifetime-stats.mjs",
     "build": "vite build",
@@ -14,13 +15,18 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
+    "exceljs": "^4.4.0",
+    "jspdf": "^4.2.1",
     "pdfjs-dist": "^5.4.624",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@vitejs/plugin-react": "^4.3.1",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
     "vite": "^5.4.2"
   }
 }

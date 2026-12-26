@@ -1,6 +1,9 @@
 import { LiveLot, Slots, TeamPicker, useCompact } from './LiveLot'
 import ConfirmSheet from './ConfirmSheet'
 import { PlayerCard, Strength } from '../ratings/Published.jsx'
+import { PurseSetup } from '../ratings/PurseSetup.jsx'
+import { AuctionReport } from '../ratings/AuctionReport.jsx'
+import { balance } from '../ratings/market.js'
 /**
  * AdminAuctionNexus.jsx
  *
@@ -305,6 +308,8 @@ function SetupView({ state, setState }) {
           </div>
         </div>
       </div>
+
+      {state.market && <PurseSetup state={state} setState={setState} />}
 
       <GlassCard style={{ padding: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -909,12 +914,33 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
           <GlassCard className="auction-actions" style={{ padding: 18, marginBottom: 12 }}>
             <SectionTitle>Auction Controls</SectionTitle>
             <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-              <Btn onClick={() => bid('A')} variant="teamA" disabled={!activePlayer} style={{ flex: 1, minWidth: 100 }}>
-                {state.teamA.teamName || state.teamA.captain} [A]<br /><span style={{ fontSize: 11, opacity: 0.8 }}>{formatCr((state.currentBid || 0) + bidIncrement)}</span>
-              </Btn>
-              <Btn onClick={() => bid('B')} variant="teamB" disabled={!activePlayer} style={{ flex: 1, minWidth: 100 }}>
-                {state.teamB.teamName || state.teamB.captain} [B]<br /><span style={{ fontSize: 11, opacity: 0.8 }}>{formatCr((state.currentBid || 0) + bidIncrement)}</span>
-              </Btn>
+              {['A', 'B'].map((side) => {
+                const nextBidLakh = state.market
+                  ? (state.currentBidLakh ?? 0) + Math.round(bidIncrement * 100)
+                  : Math.round(((state.currentBid || 0) + bidIncrement) * 100)
+                const nextBidCr = nextBidLakh / 100
+                const remLakh = state.market
+                  ? balance(state.market, side)
+                  : Math.round((side === 'A' ? state.teamA.purse : state.teamB.purse) * 100)
+                const short = Boolean(activePlayer) && nextBidLakh > remLakh
+                const t = side === 'A' ? state.teamA : state.teamB
+                return (
+                  <Btn
+                    key={side}
+                    onClick={() => bid(side)}
+                    variant={side === 'A' ? 'teamA' : 'teamB'}
+                    disabled={!activePlayer || short}
+                    title={short ? 'Not enough purse' : undefined}
+                    style={{ flex: 1, minWidth: 100 }}
+                  >
+                    {t.teamName || t.captain} [{side}]
+                    <br />
+                    <span style={{ fontSize: 11, opacity: 0.85 }}>
+                      {short ? 'Not enough purse' : formatCr(nextBidCr)}
+                    </span>
+                  </Btn>
+                )
+              })}
             </div>
             <div style={{ marginBottom: 10 }}>
               <div style={{ fontSize: 10, color: '#6B7280', marginBottom: 6 }}>BID INCREMENT</div>
@@ -1350,6 +1376,7 @@ function AuctionView({ state, setState }) {
             { key: 'auction', label: 'Auction' },
             { key: 'board', label: 'Draft Board' },
             { key: 'trade', label: 'Trade Center' },
+            { key: 'report', label: 'Report' },
             { key: 'library', label: '📚 Master Library' }
           ].map(t => (
             <button aria-pressed={activeTab===t.key} key={t.key} onClick={() => setActiveTab(t.key)} style={{
@@ -1396,6 +1423,11 @@ function AuctionView({ state, setState }) {
             confirmTrade={()=>ask("Confirm trade", tradeSummary(), confirmTrade)} tradeTab={tradeTab} setTradeTab={setTradeTab}
             notify={notify}
           />
+        )}
+        {activeTab === 'report' && (
+          <div style={{ height: '100%', overflow: 'auto', padding: '0 16px' }}>
+            <AuctionReport state={state} />
+          </div>
         )}
         {activeTab === 'library' && (
           <PlayerMasterLibrary

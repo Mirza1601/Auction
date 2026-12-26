@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { arrow, stars, labels, skills } from './engine.js'
 import { cr, publicSnapshot, tags, profileId } from './pricing.js'
 import { publishBlock, publishedCard, sides, balance, linkExact } from './market.js'
+import { PurseSetup } from './PurseSetup.jsx'
 import './published.css'
 
 export function Publish({ run, active, state, setState }) {
@@ -86,6 +87,7 @@ export function PlayerCard({ state, player, compact = false }) {
               {unknown ? (
                 <small>{c.pureBatter && k === 'bowl' ? 'Excluded' : 'Unrated'}</small>
               ) : (
+                c.engine !== 'V2' &&
                 skill.parts.map((key) => (
                   <small key={key}>
                     {labels[key]} <b>{stars(c.parts[key])}</b>
@@ -95,6 +97,11 @@ export function PlayerCard({ state, player, compact = false }) {
             </div>
           )
         })}
+        {c.ar != null && (
+          <div>
+            <b>AR {stars(c.ar)}</b>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -145,7 +152,9 @@ function TeamPick({ state, setState, side }) {
         {cr(m.purseLakh)} − {cr(cap?.price ?? 0)} = <b>{cr(balance(m, side))}</b>
       </p>
       <Strength state={state} side={side} />
-      {cap && <PlayerCard state={state} player={state.playerPool.find((p) => p.id === cap.poolId)} />}
+      {cap && (
+        <PlayerCard state={state} player={state.playerPool.find((p) => p.id === cap.poolId)} />
+      )}
       {!m.locked && (
         <>
           <input
@@ -224,6 +233,7 @@ export function CaptainSetup({ state, setState, close }) {
             {!m.locked && <button>Save size</button>}{' '}
             <span>{m.squadSize ? 'Limit ' + m.squadSize : 'Unlimited'}</span>
           </form>
+          <PurseSetup state={state} setState={setState} />
           <div className="pick-grid">
             {sides.map((side) => (
               <TeamPick key={side} side={side} state={state} setState={setState} />

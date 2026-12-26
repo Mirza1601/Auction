@@ -40,6 +40,9 @@ input,select,textarea {scroll-margin-block:5rem}
   .viewer-header b {font-size:1.0625rem;letter-spacing:-.04em!important}
   .viewer-header b span {color:#bd9aff}
   .viewer-header a {color:#ded4ef;font-size:.875rem!important;text-decoration:none}
+  .viewer-header nav {display:flex;align-items:center;gap:1rem}
+  .viewer-header a[href="/leaderboard"] {color:#fde68a}
+  @media(max-width:560px){.viewer-header nav{width:100%;justify-content:space-between}}
   .status-chip {text-transform:uppercase;font-size:.8125rem;line-height:1.5;font-weight:750;color:#e3d2ff;border:1px solid #65508b;border-radius:2rem;padding:.22rem .625rem}
   .viewer main {padding:var(--pad);max-width:62rem;margin:auto}
   .live-lot,.viewer-panel {border:1px solid var(--edge);border-radius:1rem;background:var(--panel);margin-bottom:.75rem;padding:1rem}

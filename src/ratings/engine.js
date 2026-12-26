@@ -1,7 +1,8 @@
 import { pricingDefaults, priceLakh, validatePricing } from './pricing.js'
 import { health, rankPlayers } from './health.js'
 import { scoreMatches } from './impact.js'
-import { balls, dismissal } from './scorecard.js'
+import {aggregate,zero} from '../stats/matches.js'
+export {aggregate}
 import { normalize } from './identities.js'
 
 export const defaults = {
@@ -172,67 +173,6 @@ export function shrink(n, data, k, prior) {
   return data == null || !n ? prior : (n * data + k * prior) / (n + k)
 }
 
-const zero = () => ({
-  matches: 0,
-  innings: 0,
-  runs: 0,
-  faced: 0,
-  fours: 0,
-  sixes: 0,
-  outs: 0,
-  bowled: 0,
-  conceded: 0,
-  wickets: 0,
-  catches: 0,
-  runOuts: 0,
-  stumpings: 0,
-})
-// One match appearance per person even if they appear for both sides or bat twice.
-export function aggregate(index, state) {
-  const totals = new Map(),
-    history = new Map(),
-    included = []
-  for (const [hash, game] of index.matches) {
-    const linked = state.games.get(hash)
-    if (!linked?.committed || game.row.voided) continue
-    included.push(hash)
-    const perGame = new Map()
-    for (const ref of game.refs) {
-      if (ref.kind === 'bowler credit') continue // W column is authoritative
-      const id = linked.links[ref.slot]
-      if (!id) throw Error('Missing identity in ' + game.row.file)
-      if (!perGame.has(id)) perGame.set(id, { ...zero(), matches: 1 })
-      const a = perGame.get(id),
-        r = ref.stats
-      if (ref.kind === 'batting') {
-        a.innings++
-        a.runs += r.runs
-        a.faced += r.balls
-        a.fours += r.fours
-        a.sixes += r.sixes
-        if (!['retired', 'not_out', 'other'].includes(dismissal(r.text).type)) a.outs++
-      } else if (ref.kind === 'bowling') {
-        a.bowled += balls(r.overs)
-        a.conceded += r.runs
-        a.wickets += r.wickets
-      } else if (ref.kind === 'fielding') {
-        if (r.type === 'caught') a.catches++
-        if (r.type === 'run_out') a.runOuts++
-        if (r.type === 'stumped') a.stumpings++
-      }
-    }
-    for (const [id, t] of perGame) {
-      if (!totals.has(id)) {
-        totals.set(id, zero())
-        history.set(id, [])
-      }
-      const sum = totals.get(id)
-      for (const key of Object.keys(t)) sum[key] += t[key]
-      history.get(id).push({ hash, file: game.row.file, ...t })
-    }
-  }
-  return { totals, history, included }
-}
 function rates(t, s) {
   const div = (x, y) => (y ? x / y : null)
   return {
@@ -260,7 +200,8 @@ export function qualities(totals, players, s = defaults, profiles = {}) {
   for (const [key, skill] of Object.entries(skills)) {
     for (const part of skill.parts) {
       pools[part] = data
-        .filter((p) => p.t[skill.exposure] >= s['min_' + key] && p.r[part] != null)
+        // A short burst should not set the comparison pool for established players.
+        .filter((p) => p.t.matches >= s.min_impact && p.t[skill.exposure] >= s['min_' + key] && p.r[part] != null)
         .map((p) => [p.r[part], Math.min(p.t[skill.exposure], s['cap_' + key])])
     }
   }
@@ -440,6 +381,7 @@ export function ratingCSV(rows) {
       bat: stars(p.bat),
       bowl: stars(p.bowl),
       field: stars(p.field),
+      ar: stars(p.ar),
       unrated: p.unrated.join(' '),
       coverage: p.coverage,
       pureBatter: p.pureBatter,

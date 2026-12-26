@@ -1,3 +1,7 @@
+import { DateField, warning } from '../cards/UploadDate'
+import { rpc } from '../cards/Scorecards'
+import { formats, iso, label as dateLabel, project, chronological } from '../cards/model'
+import { DataHealth, useHealth, Verify } from '../stats/DataHealth'
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { fromCSV, toCSV, restoreIdentities } from './csv'
 import { parsePages, review } from './scorecard'
@@ -43,7 +47,11 @@ function Fields({ record, keys, change }) {
               onChange={(e) =>
                 change(
                   k,
-                  numeric ? (e.target.value === '' ? null : Number(e.target.value)) : e.target.value,
+                  numeric
+                    ? e.target.value === ''
+                      ? null
+                      : Number(e.target.value)
+                    : e.target.value,
                 )
               }
             />
@@ -170,7 +178,27 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
       active = false
     }
   }, [])
+  const [registry, record] = useState(null)
+  const [batch, setBatch] = useState(null)
+  const [overrides, override] = useState({})
+  const date = batch ?? registry?.latest ?? iso(new Date())
   const [rows, setRows] = useState([])
+  function refresh(data) {
+    record(data)
+    setRows((old) => old.map((r) => ({ ...r, ...metadata(data, r.hash) })))
+  }
+  function metadata(data, hash) {
+    const item = data?.registry[hash]
+    return item
+      ? { matchNumber: item.matchNumber, playedOn: item.playedOn, dayOrder: item.dayOrder }
+      : {}
+  }
+  useEffect(() => {
+    if (isSupabaseConfigured)
+      rpc('scorecard_admin')
+        .then(refresh)
+        .catch((e) => setInfo(e.message))
+  }, [])
   const players = useMemo(() => {
     // Keep reviewed labels when the live library gives two profiles the same display name.
     const directory = book.directory || []
@@ -185,7 +213,21 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
   const [busy, setBusy] = useState('')
   const [info, setInfo] = useState('')
   const [open, setOpen] = useState(null)
+  const health = useHealth(rows, index, state, players, busy)
   const draft = useDrafts(index, state, players, book, busy, setBook)
+  const history = new Map(
+    [...(draft.history || [])].map(([id, games]) => [
+      id,
+      games
+        .map((g) => ({ ...g, ...metadata(registry, g.hash) }))
+        .sort(chronological)
+        .map((g) =>
+          g.matchNumber
+            ? { ...g, file: 'Match ' + g.matchNumber + ' / ' + dateLabel(g.playedOn) }
+            : g,
+        ),
+    ]),
+  )
   const tolerance = draft.settings.ball_tolerance
   useEffect(() => {
     setRows((old) => old.map((r) => (r.match ? annotate(r, tolerance) : r)))
@@ -193,6 +235,8 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
   const input = useRef(null)
   async function upload(files) {
     if (busy || !files.length) return
+    if (isSupabaseConfigured && !registry)
+      return setInfo('Match registry unavailable. Check admin access and reload.')
     const list = [...rows]
     try {
       setBusy('Opening files…')
@@ -209,7 +253,27 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
             for (const row of fromCSV(text)) {
               try {
                 checkDuplicate(list, row.hash)
-                list.push(annotate(row, tolerance))
+                list.push(
+                  annotate(
+                    {
+                      ...row,
+                      ...metadata(registry, row.hash),
+                      ...(registry && !registry.registry[row.hash]
+                        ? { committed: false, playedOn: null, matchNumber: null }
+                        : registry
+                          ? {
+                              voided: registry.registry[row.hash].status === 'voided',
+                              committed:
+                                row.committed &&
+                                ['committed', 'voided'].includes(
+                                  registry.registry[row.hash].status,
+                                ),
+                            }
+                          : {}),
+                    },
+                    tolerance,
+                  ),
+                )
               } catch (e) {
                 list.push({ file: row.file, error: e.message })
               }
@@ -228,7 +292,12 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
           checkDuplicate(list, hash)
           const pages = await readPages(pdf, bytes)
           const match = parsePages(pages)
-          list.push(annotate({ file: file.name, hash, pages, match, dirty: true }, tolerance))
+          list.push(
+            annotate(
+              { file: file.name, original: file, hash, pages, match, dirty: true },
+              tolerance,
+            ),
+          )
         } catch (e) {
           list.push({ file: file.name, error: e.message })
         }
@@ -241,7 +310,27 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
     }
   }
 
-  function toggleVoid(n) {
+  async function toggleVoid(n) {
+    const row = rows[n]
+    if (isSupabaseConfigured) {
+      try {
+        setBusy('Updating scorecard...')
+        refresh(
+          await rpc('scorecard_admin', {
+            op: 'sync',
+            p: {
+              stamp: registry.updated,
+              rows: [{ hash: row.hash, status: row.voided ? 'committed' : 'voided' }],
+            },
+          }),
+        )
+      } catch (e) {
+        setInfo(e.message)
+        return
+      } finally {
+        setBusy('')
+      }
+    }
     setRows((old) =>
       old.map((r, j) => (n === j ? { ...r, voided: !r.voided, dirty: true, notice: '' } : r)),
     )
@@ -268,7 +357,20 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
         return
       setRows((old) =>
         old.map((r, j) =>
-          n === j ? annotate({ file: r.file, hash: r.hash, pages, match, dirty: true }, tolerance) : r,
+          n === j
+            ? annotate(
+                {
+                  ...metadata(registry, r.hash),
+                  file: r.file,
+                  original: file,
+                  hash: r.hash,
+                  pages,
+                  match,
+                  dirty: true,
+                },
+                tolerance,
+              )
+            : r,
         ),
       )
       setOpen(n)
@@ -281,6 +383,32 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
     }
   }
 
+  async function changeNames(next) {
+    if (isSupabaseConfigured && registry) {
+      const pending = next.filter(
+        (r) =>
+          r.matchNumber &&
+          r.dirty &&
+          !r.committed &&
+          !r.voided &&
+          registry.registry[r.hash]?.status === 'committed',
+      )
+      if (pending.length) {
+        try {
+          const data = await rpc('scorecard_admin', {
+            op: 'sync',
+            p: {
+              stamp: registry.updated,
+              rows: pending.map((r) => ({ hash: r.hash, status: 'needs_names' })),
+            },
+          })
+          record(data)
+        } catch (e) {
+          setInfo(e.message)
+        }
+      }
+    }
+  }
   function edit(index, change) {
     const match = structuredClone(rows[index].match)
     change(match)
@@ -296,23 +424,73 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
     )
   }
 
-  function commit(indices) {
-    setRows(
-      rows.map((r, i) => {
-        const game = state.games.get(r.hash)
-        if (!indices.includes(i) || !game?.ready) return r
-        return {
-          ...r,
-          links: game.links,
-          committed: true,
-          dirty: true,
-          notice: 'Committed locally. Export the CSV to keep this decision.',
-        }
-      }),
+  async function commit(indices) {
+    if (isSupabaseConfigured && !registry)
+      return setInfo('Load the match registry before committing.')
+    const payload = []
+    for (const i of indices) {
+      const row = rows[i],
+        game = state.games.get(row.hash)
+      if (!game?.ready || row.voided) continue
+      if (!registry?.registry[row.hash] && !date) return setInfo('Choose the batch date first.')
+      const assigned = registry?.registry[row.hash]
+      const day = assigned ? assigned.playedOn : (overrides[row.hash] ?? date)
+      if (!assigned && !day) return setInfo('Match date required.')
+      payload.push({
+        hash: row.hash,
+        status: 'committed',
+        date: day,
+        card: project(index.matches.get(row.hash), { ...game, committed: true }, players),
+      })
+    }
+    if (
+      !payload.length ||
+      !confirm(
+        'Commit ' +
+          payload.length +
+          ' matches? ' +
+          [
+            ...new Set(
+              payload.map((x) => (x.date ? warning(x.date) + dateLabel(x.date) : 'Undated')),
+            ),
+          ].join(', '),
+      )
     )
+      return
+    try {
+      setBusy('Committing scorecards...')
+      const data = isSupabaseConfigured
+        ? await rpc('scorecard_admin', {
+            op: 'sync',
+            p: { stamp: registry.updated, rows: payload },
+          })
+        : null
+      if (data) record(data)
+      setRows(
+        rows.map((r) => {
+          const item = payload.find((x) => x.hash === r.hash)
+          return item
+            ? {
+                ...r,
+                playedOn: item.date,
+                ...metadata(data, r.hash),
+                links: state.games.get(r.hash).links,
+                committed: true,
+                dirty: true,
+                notice: 'Committed',
+              }
+            : r
+        }),
+      )
+      setInfo('')
+    } catch (e) {
+      setInfo(e.message)
+    } finally {
+      setBusy('')
+    }
   }
-
   function save(indices) {
+    if (indices.length !== 1) return
     try {
       const csv = toCSV(
         indices.map((i) => {
@@ -341,9 +519,8 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
 
   const canCommit = rows.flatMap((r, n) => {
     const game = state.games.get(r.hash)
-    return game?.ready && !game.committed ? [n] : []
+    return !r.voided && game?.ready && !game.committed ? [n] : []
   })
-  const ready = rows.flatMap((r, n) => (r.check && !r.check.errors.length ? [n] : []))
   return (
     <main className="sheets">
       <button
@@ -356,7 +533,15 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
         ← Auction
       </button>
       <nav className="identity-controls">
-        {['Upload & Review', 'Name Review', 'Names', 'Matches', 'Ratings', 'Settings'].map((t) => (
+        {[
+          'Upload & Review',
+          'Name Review',
+          'Names',
+          'Matches',
+          'Data Health',
+          'Ratings',
+          'Settings',
+        ].map((t) => (
           <button disabled={!!busy} key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
             {t}
             {t === 'Name Review' ? ' (' + state.pending.size + ')' : ''}
@@ -366,31 +551,93 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
       {(!auction.market || tab !== 'Ratings' || rows.length > 0) && (
         <p>
           {source} · {index.ordered.length} names ·{' '}
-          {rows.filter((r) => state.games.get(r.hash)?.committed && !r.voided).length} committed matches
+          {rows.filter((r) => state.games.get(r.hash)?.committed && !r.voided).length} committed
+          matches
+        </p>
+      )}
+      {(health.error || health.failure) && (
+        <p className="issue" role="alert">
+          Stats may be stale. {health.error || health.failure}
         </p>
       )}
       {draft.error && <p className="issue">{draft.error}</p>}
-      {tab === 'Ratings' ? (
-        <Ratings draft={draft} state={auction} setState={updateAuction} />
+      {tab === 'Data Health' ? (
+        <DataHealth
+          rows={rows}
+          health={health}
+          open={(n) => {
+            setTab('Upload & Review')
+            setOpen(n)
+          }}
+        />
+      ) : tab === 'Ratings' ? (
+        <>
+          {registry && Object.values(registry.registry).some((c) => !c.playedOn) && (
+            <p>Undated matches follow dated matches in history.</p>
+          )}
+          <Ratings draft={{ ...draft, history }} state={auction} setState={updateAuction} />
+        </>
       ) : tab === 'Settings' ? (
-        <Settings draft={draft} />
+        <>
+          {registry && (
+            <fieldset disabled={!!busy}>
+              <legend>Scorecard downloads</legend>
+              {['Allow audience downloads', ...formats].map((f, i) => (
+                <label key={f} style={{ display: 'inline-flex', gap: 6, marginRight: 16 }}>
+                  <input
+                    type="checkbox"
+                    checked={i ? registry.formats.includes(f) : registry.allow}
+                    onChange={async (e) => {
+                      const checked = e.target.checked
+                      setBusy('Saving download settings...')
+                      try {
+                        refresh(
+                          await rpc('scorecard_admin', {
+                            op: 'settings',
+                            p: {
+                              stamp: registry.updated,
+                              allow: i ? registry.allow : checked,
+                              formats: !i
+                                ? registry.formats
+                                : checked
+                                  ? [...registry.formats, f]
+                                  : registry.formats.filter((v) => v !== f),
+                            },
+                          }),
+                        )
+                        setInfo('')
+                      } catch (err) {
+                        setInfo(err.message)
+                      } finally {
+                        setBusy('')
+                      }
+                    }}
+                  />
+                  {f}
+                </label>
+              ))}
+              {info && <p role="status">{info}</p>}
+            </fieldset>
+          )}
+          <Settings draft={draft} />
+        </>
       ) : tab === 'Matches' ? (
         <>
           <h1>Matches</h1>
-          <p>Void or restore a match to rebuild the draft. Export your updated CSV to keep changes.</p>
+          <p>Void or restore one match. Its date and number stay reserved.</p>
           {info && (
             <p role="alert" className="issue">
               {info}
             </p>
           )}
-          <button disabled={!!busy || !ready.length} onClick={() => save(ready)}>
-            Export scoresheets CSV
-          </button>
           {rows.map((r, n) => {
             const game = state.games.get(r.hash)
             return (
               <article key={n}>
-                <b>{r.file}</b>
+                <b>
+                  {r.matchNumber ? 'Match ' + r.matchNumber + ' / ' : ''}
+                  {r.file}
+                </b>
                 <p>
                   {r.error ||
                     (r.voided
@@ -436,17 +683,36 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
           })}
         </>
       ) : tab !== 'Upload & Review' ? (
-        <NameReview key={tab} {...{ tab, index, book, setBook, rows, setRows, players, state, draft }} />
+        <NameReview
+          key={tab}
+          {...{
+            tab,
+            index,
+            book,
+            setBook,
+            rows,
+            setRows: (next) => {
+              setRows(next)
+              changeNames(next)
+            },
+            players,
+            state,
+            draft,
+          }}
+        />
       ) : (
         <>
           <h1>Upload &amp; Review</h1>
+          <div>
+            Match date <DateField value={date} set={setBatch} />
+          </div>
           <p>
-            For the reviewed batch, select <b>player-names.csv</b> and <b>scoresheets-linked.csv</b>{' '}
-            together, then open Ratings.
+            For the reviewed batch, select <b>player-names.csv</b> and{' '}
+            <b>scoresheets.reviewed.csv</b> together, then open Ratings.
           </p>
           <p>
-            Files are processed on this device. Export a CSV to keep your changes. Reloading clears this
-            preview.
+            Committing publishes the resolved scorecard. Keep a match CSV for future review.
+            Reloading clears this preview.
           </p>
           {info && <p className="issue">{info}</p>}
           <button
@@ -481,12 +747,18 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
             <button disabled={!!busy || !canCommit.length} onClick={() => commit(canCommit)}>
               Commit {canCommit.length} ready matches
             </button>
-            <button disabled={!!busy || !ready.length} onClick={() => save(ready)}>
-              Export {ready.length} matches to CSV
-            </button>
           </div>
           {rows.map((row, n) => (
             <article key={n}>
+              {row.match && !registry?.registry[row.hash] && (
+                <div>
+                  Override match date{' '}
+                  <DateField
+                    value={overrides[row.hash] ?? date}
+                    set={(v) => override({ ...overrides, [row.hash]: v })}
+                  />
+                </div>
+              )}
               <button
                 className="sheet-title"
                 aria-expanded={open === n}
@@ -495,6 +767,7 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
               >
                 <span>
                   {row.match ? '▸ ' : ''}
+                  {row.matchNumber ? 'Match ' + row.matchNumber + ' / ' : ''}
                   {row.file}
                 </span>
                 <b>
@@ -534,14 +807,25 @@ export default function UploadReview({ close, pool, auction, updateAuction }) {
               ))}
               {open === n && row.match && (
                 <fieldset disabled={!!busy}>
-                  <Preview
-                    game={state.games.get(row.hash)}
-                    commit={() => commit([n])}
+                  <Verify
                     row={row}
-                    edit={(fn) => edit(n, fn)}
-                    save={() => save([n])}
-                    busy={!!busy}
-                  />
+                    game={state.games.get(row.hash)}
+                    players={players}
+                    update={(values) =>
+                      setRows((old) =>
+                        old.map((r, i) => (n === i ? { ...r, ...values, dirty: true } : r)),
+                      )
+                    }
+                  >
+                    <Preview
+                      game={state.games.get(row.hash)}
+                      commit={() => commit([n])}
+                      row={row}
+                      edit={(fn) => edit(n, fn)}
+                      save={() => save([n])}
+                      busy={!!busy}
+                    />
+                  </Verify>
                 </fieldset>
               )}
             </article>

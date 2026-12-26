@@ -8,6 +8,8 @@ const columns =
   )
 const linkedColumns = [...columns, 'playerId', 'bowlerId', 'fielderId', 'status']
 const turnColumns = [...linkedColumns, 'turn']
+const attendanceColumns = [...turnColumns, 'attendance', 'playedOn']
+const numberedColumns = [...attendanceColumns, 'matchNumber', 'dayOrder']
 function quote(value) {
   if (value == null) return ''
   const text = String(value)
@@ -18,19 +20,38 @@ function quote(value) {
 }
 
 export function toCSV(rows, tolerance) {
-  const fields = rows.some((r) => r.match.innings.some((i) => i.batting.some((b) => b.turn)))
-    ? turnColumns
-    : rows.some((r) => (r.links && Object.keys(r.links).length) || r.committed || r.voided)
-      ? linkedColumns
-      : columns
+  const fields = rows.some((r) => r.matchNumber)
+    ? numberedColumns
+    : rows.some((r) => r.attendance || r.playedOn)
+      ? attendanceColumns
+      : rows.some((r) => r.match.innings.some((i) => i.batting.some((b) => b.turn)))
+        ? turnColumns
+        : rows.some((r) => (r.links && Object.keys(r.links).length) || r.committed || r.voided)
+          ? linkedColumns
+          : columns
   const lines = [fields.join(',')]
-  for (const { hash, file, match, links = {}, committed, voided } of rows) {
+  for (const {
+    hash,
+    file,
+    match,
+    links = {},
+    committed,
+    voided,
+    attendance,
+    playedOn,
+    matchNumber,
+    dayOrder,
+  } of rows) {
     const card = draftCard(match, tolerance)
     function append(kind, record) {
       const data = { ...record, kind, hash }
       lines.push(fields.map((key) => quote(data[key])).join(','))
     }
     append('match', {
+      attendance: JSON.stringify(attendance || []),
+      playedOn,
+      matchNumber,
+      dayOrder,
       file,
       status: voided ? 'voided' : committed ? 'committed' : 'needs_names',
       teamA: card.teamA,
@@ -75,7 +96,8 @@ function parseLine(line, index, fieldsExpected) {
       value.startsWith('"') ? value.slice(1, -1).replaceAll('""', '"').replace(/^'/, '') : value,
     )
   }
-  if (fields.length !== fieldsExpected.length) throw Error('Unexpected column count at line ' + index)
+  if (fields.length !== fieldsExpected.length)
+    throw Error('Unexpected column count at line ' + index)
   return Object.fromEntries(fieldsExpected.map((key, n) => [key, fields[n]]))
 }
 
@@ -85,11 +107,15 @@ export function fromCSV(text) {
     .trimEnd()
     .split(/\r?\n/)
   const schema =
-    header === turnColumns.join(',')
-      ? turnColumns
-      : header === linkedColumns.join(',')
-        ? linkedColumns
-        : columns
+    header === numberedColumns.join(',')
+      ? numberedColumns
+      : header === attendanceColumns.join(',')
+        ? attendanceColumns
+        : header === turnColumns.join(',')
+          ? turnColumns
+          : header === linkedColumns.join(',')
+            ? linkedColumns
+            : columns
   if (header !== schema.join(',')) throw Error('Use a CSV exported from Scoresheets')
   const rows = []
   let current, inn
@@ -103,13 +129,38 @@ export function fromCSV(text) {
           return [key, +r[key]]
         }),
       )
-    const { kind, hash, file, teamA, teamB, result, team, overs, totalLine, name, sr, er, score, over } =
-      r
+    const {
+      kind,
+      hash,
+      file,
+      teamA,
+      teamB,
+      result,
+      team,
+      overs,
+      totalLine,
+      name,
+      sr,
+      er,
+      score,
+      over,
+    } = r
     if (kind === 'match') {
       if (!/^[a-f0-9]{64}$/.test(hash) || !file) throw Error('Invalid match identifier')
       checkDuplicate(rows, hash)
       current = { hash, file, match: { teamA, teamB, result, innings: [] } }
       if (schema !== columns) {
+        if (schema === attendanceColumns || schema === numberedColumns) {
+          if (r.matchNumber) current.matchNumber = Number(r.matchNumber)
+          if (r.dayOrder) current.dayOrder = Number(r.dayOrder)
+          current.attendance = JSON.parse(r.attendance || '[]')
+          if (
+            !Array.isArray(current.attendance) ||
+            current.attendance.some((id) => typeof id !== 'string')
+          )
+            throw Error('Invalid attendance')
+          if (r.playedOn) current.playedOn = r.playedOn
+        }
         current.links = {}
         current.committed = r.status === 'committed' || r.status === 'voided'
         if (r.status === 'voided') current.voided = true

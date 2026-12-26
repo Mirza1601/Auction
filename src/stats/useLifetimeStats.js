@@ -1,78 +1,79 @@
-import { useCallback, useEffect, useState } from 'react'
+import { applyDays } from '../cards/model'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
-import { DEFAULT_STATS_SETTINGS, normalizeSettings } from './lifetime'
-
-const EMPTY = {
-  updatedAt: null,
-  matchesCounted: 0,
-  settings: DEFAULT_STATS_SETTINGS,
-  players: [],
-}
-
-function normalizePayload(data) {
-  if (!data || !Array.isArray(data.players)) return null
-  return {
-    updatedAt: data.updatedAt || null,
-    matchesCounted: Number(data.matchesCounted) || 0,
-    settings: normalizeSettings(data.settings),
-    players: data.players,
-  }
-}
-
+import { DEFAULT_STATS_SETTINGS, summarize } from './lifetime'
+const EMPTY = { updatedAt: null, matchesCounted: 0, settings: DEFAULT_STATS_SETTINGS, players: [] }
 export function useLifetimeStats() {
-  const [data, setData] = useState(EMPTY)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-
+  const [stats, set] = useState(EMPTY),
+    [loading, load] = useState(true),
+    [error, fail] = useState(null)
+  const version = useRef(0)
   const refresh = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+    const current = ++version.current
     try {
-      // 1. Prefer Supabase read-only RPC when configured.
+      let data
       if (isSupabaseConfigured) {
-        const { data: rpcData, error: rpcError } = await supabase.rpc('get_lifetime_stats')
-        const parsed = !rpcError ? normalizePayload(rpcData) : null
-        if (parsed && parsed.players.length > 0) {
-          setData(parsed)
-          setLoading(false)
-          return
+        const res = await supabase.rpc('get_lifetime_stats', {}, { get: true })
+        if (res.error) throw res.error
+        data = res.data
+        if (data) {
+          const days = await supabase.rpc('scorecards', { brief: true }, { get: true })
+          if (days.data?.cards) {
+            data = applyDays(data, days.data)
+          }
         }
+      } else {
+        const cached = localStorage.getItem('local_lifetime_stats')
+        data = cached
+          ? JSON.parse(cached)
+          : await (await fetch('/lifetime-stats.json', { cache: 'no-cache' })).json()
       }
-      // 2. Fallback to the static whitelisted public snapshot.
-      const res = await fetch('/lifetime-stats.json', { cache: 'no-cache' })
-      if (!res.ok) throw new Error('Unable to load lifetime stats.')
-      const json = await res.json()
-      const parsed = normalizePayload(json)
-      if (parsed) setData(parsed)
-    } catch (err) {
-      setError(err?.message || 'Unable to load lifetime stats.')
+      if (current !== version.current) return
+      if (!data)
+        set({ ...EMPTY, settings: { ...DEFAULT_STATS_SETTINGS, lifetime_stats_public: false } })
+      else
+        set({
+          ...EMPTY,
+          updatedAt: data.updatedAt,
+          scorecards: data.scorecards || [],
+          publication: isSupabaseConfigured
+            ? data.publication
+            : JSON.parse(localStorage.getItem('auction_nexus_v1') || 'null')?.market?.publication,
+          matchesCounted: data.matchesCounted,
+          players: data.players.map((p) => summarize(p)),
+        })
+      fail(null)
+    } catch (e) {
+      if (current === version.current) {
+        set(EMPTY)
+        fail('Stats unavailable. ' + e.message)
+      }
     } finally {
-      setLoading(false)
+      if (current === version.current) load(false)
     }
   }, [])
-
   useEffect(() => {
     refresh()
-    let channel, broadcast
-    if (isSupabaseConfigured) {
-      channel = supabase
-        .channel('lifetime-stats-feed')
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'lifetime_stats', filter: 'id=eq.1' },
-          () => refresh(),
-        )
-        .subscribe()
+    const channel =
+      'BroadcastChannel' in window ? new BroadcastChannel('auction_lifetime_stats_sync') : null
+    if (channel) channel.onmessage = refresh
+    const timer = isSupabaseConfigured
+      ? setInterval(() => {
+          if (!document.hidden) refresh()
+        }, 10000)
+      : null
+    const changed = (e) => {
+      if (e.key === 'local_lifetime_stats') refresh()
     }
-    if ('BroadcastChannel' in window) {
-      broadcast = new BroadcastChannel('auction_lifetime_stats_sync')
-      broadcast.onmessage = () => refresh()
-    }
+    window.addEventListener('storage', changed)
+    window.addEventListener('focus', refresh)
     return () => {
-      broadcast?.close()
-      if (channel) supabase.removeChannel(channel)
+      version.current++
+      window.removeEventListener('storage', changed)
+      clearInterval(timer)
+      channel?.close()
+      window.removeEventListener('focus', refresh)
     }
   }, [refresh])
-
-  return { stats: data, loading, error, refresh }
+  return { stats, loading, error, refresh }
 }

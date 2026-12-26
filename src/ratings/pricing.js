@@ -30,7 +30,15 @@ export function validatePricing(s) {
     throw Error(
       'Use positive whole lakh amounts. Choose a step in tens of lakh that divides both price limits.',
     )
-  if (!(lo >= 0 && lo < hi && hi <= 5 && silver >= 0 && silver < gold && gold < special && special <= 5))
+  if (!(
+    lo >= 0 &&
+    lo < hi &&
+    hi <= 5 &&
+    silver >= 0 &&
+    silver < gold &&
+    gold < special &&
+    special <= 5
+  ))
     throw Error('Rating bounds and card thresholds must increase within 0–5.')
 }
 export function priceLakh(overall, s = pricingDefaults, override = null) {
@@ -45,9 +53,13 @@ export function priceLakh(overall, s = pricingDefaults, override = null) {
     return override
   }
   if (overall == null) return s.min_lakh
-  const fraction = Math.max(0, Math.min(1, (overall / 20 - s.rating_lo) / (s.rating_hi - s.rating_lo)))
+  const fraction = Math.max(
+    0,
+    Math.min(1, (overall / 20 - s.rating_lo) / (s.rating_hi - s.rating_lo)),
+  )
   return (
-    s.min_lakh + Math.round(fraction * ((s.max_lakh - s.min_lakh) / s.step_lakh) + 1e-10) * s.step_lakh
+    s.min_lakh +
+    Math.round(fraction * ((s.max_lakh - s.min_lakh) / s.step_lakh) + 1e-10) * s.step_lakh
   )
 }
 export const profileId = (p) => p.masterPlayerId || p.id
@@ -84,14 +96,16 @@ export function publicSnapshot(run, prior) {
     changedPrices = 0
   const cards = run.ratings.map((p) => {
     const old = prior?.cards.find((c) => c.id === p.id)
-    const basePriceLakh = priceLakh(p.overall, s, run.profiles[p.id]?.priceLakh)
+    const basePriceLakh =
+      p.engine === 'V2' ? p.basePriceLakh : priceLakh(p.overall, s, run.profiles[p.id]?.priceLakh)
     const r = p.overall / 20
-    const tier = r >= s.special ? 'special' : r >= s.gold ? 'gold' : r >= s.silver ? 'silver' : 'bronze'
+    const tier =
+      r >= s.special ? 'special' : r >= s.gold ? 'gold' : r >= s.silver ? 'silver' : 'bronze'
     const { id, name, overall, bat, bowl, field, manual, provisional, unrated } = p
     if (
       !old ||
       !!old.pureBatter !== !!p.pureBatter ||
-      ['overall', 'bat', 'bowl', 'field'].some((k) => old[k] !== p[k])
+      ['overall', 'bat', 'bowl', 'field', 'ar'].some((k) => old[k] !== p[k])
     )
       changedRatings++
     if (old?.basePriceLakh !== basePriceLakh) changedPrices++
@@ -99,6 +113,7 @@ export function publicSnapshot(run, prior) {
       id,
       name,
       overall,
+      ...(p.engine === 'V2' ? { ar: p.ar, engine: 'V2' } : {}),
       prevOverall: old?.overall ?? null,
       ...(p.pureBatter && { pureBatter: true }),
       bat,
@@ -110,7 +125,10 @@ export function publicSnapshot(run, prior) {
       tier,
       basePriceLakh,
       priceOverride: run.profiles[id]?.priceLakh != null,
-      parts: Object.fromEntries(Object.entries(p.parts).map(([k, v]) => [k, v.score])),
+      parts:
+        p.engine === 'V2'
+          ? {}
+          : Object.fromEntries(Object.entries(p.parts).map(([k, v]) => [k, v.score])),
     }
   })
   const removed = prior?.cards.filter((p) => !cards.some((c) => c.id === p.id)).length ?? 0

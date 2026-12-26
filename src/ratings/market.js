@@ -1,4 +1,5 @@
 import { profileId, cardFor } from './pricing.js'
+import { computePurse, purseDefaults, maxCaptainPrice, validateManualPurse } from './purse.js'
 export const sides = ['A', 'B']
 export const startingPurse = 10000
 export const balance = (m, side) =>
@@ -40,6 +41,10 @@ function newMarket(publication, squadSize = null) {
     publication,
     runId: publication.id,
     purseLakh: startingPurse,
+    purseSource: 'legacy',
+    purseLocked: false,
+    purseSnapshot: null,
+    purseSettings: { ...purseDefaults },
     squadSize,
     locked: false,
     captains: {},
@@ -142,7 +147,7 @@ export function linkExact(pool, cards) {
 export function transition(prev, next, action = {}) {
   const type = action.type
   if (!prev.market && type !== 'publish') {
-    check(!['captain', 'size'].includes(type), 'Publish ratings before picking captains.')
+    check(!['captain', 'size', 'purse'].includes(type), 'Publish ratings before picking captains.')
     check(!next.market, 'Use Publish ratings to pin an auction.')
     return next
   }
@@ -190,8 +195,60 @@ export function transition(prev, next, action = {}) {
       )
       m.squadSize = action.size
     }
+    if (type === 'purse') {
+      check(
+        !m.locked && !m.purseLocked && s.auctionStatus === 'upcoming',
+        'Purse is locked for this auction.',
+      )
+      const highestCap = maxCaptainPrice(m.captains)
+      if (action.mode === 'formula') {
+        const res = computePurse({
+          pool: s.playerPool,
+          publication: m.publication,
+          teams: action.teams ?? 2,
+          squadSize: action.squadSize ?? m.squadSize ?? 8,
+          settings: action.settings ?? m.purseSettings ?? purseDefaults,
+        })
+        check(
+          res.purseLakh >= highestCap,
+          `Computed purse (${res.purseLakh / 100} cr) is below the highest captain price (${highestCap / 100} cr).`,
+        )
+        m.purseLakh = res.purseLakh
+        m.purseSource = 'formula'
+        m.purseSettings = { ...res.settings }
+        m.purseSnapshot = {
+          V: res.vLakh,
+          N: res.N,
+          T: res.teams,
+          S: res.squadSize,
+          m: res.m,
+          runId: res.runId,
+          poolShort: res.poolShort,
+          settings: { ...res.settings },
+        }
+        if (action.squadSize != null) m.squadSize = res.squadSize
+      } else if (action.mode === 'manual') {
+        const valid = validateManualPurse(action.purseLakh, m.captains)
+        m.purseLakh = valid
+        m.purseSource = 'manual'
+        m.purseSnapshot = {
+          ...(m.purseSnapshot || {}),
+          V: m.purseSnapshot?.V ?? null,
+          N: m.purseSnapshot?.N ?? null,
+          T: action.teams ?? m.purseSnapshot?.T ?? 2,
+          S: action.squadSize ?? m.squadSize ?? m.purseSnapshot?.S ?? null,
+          m: m.purseSnapshot?.m ?? null,
+          runId: m.runId,
+          manual: true,
+        }
+      }
+      if (action.lock === true) {
+        m.purseLocked = true
+      }
+    }
     if (s.auctionStatus === 'live' && !m.locked) {
       m.locked = true
+      m.purseLocked = true
     }
     if (prev.market.locked) check(s.auctionStatus !== 'upcoming', 'Use New Match for another auction.')
     if (s.currentBidder || s.auctionHistory.length > prev.auctionHistory.length)

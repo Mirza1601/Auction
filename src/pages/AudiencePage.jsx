@@ -169,6 +169,11 @@ function DesktopAudience({state,connection}) {
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 12 }}>
           <Connection status={connection}/><StatusBadge status={auctionStatus} />
+          <a href="/leaderboard" style={{
+            color: '#FDE68A', fontSize: 12, fontWeight: 700, textDecoration: 'none',
+            padding: '4px 10px', border: '1px solid #725934', borderRadius: 4
+          }}>Rating Leaderboard</a>
+          <a href="/matches" style={{color:'#94e8cf',fontSize:12,fontWeight:700}}>Match days</a>
           <a href="/stats" style={{
             color: '#C4B5FD', fontSize: 12, fontWeight: 700, textDecoration: 'none',
             padding: '4px 10px', border: '1px solid rgba(139,92,246,0.4)', borderRadius: 4,

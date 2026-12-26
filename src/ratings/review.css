@@ -170,3 +170,15 @@
 .sheets button:focus-visible {
   outline: 2px solid #bfa6ff;
 }
+
+.verify-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.verify-grid iframe{width:100%;height:76vh;position:sticky;top:0}
+.verify-grid>div{overflow:auto}
+.verify-tools{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+.verify-tools label{display:grid;gap:6px;min-width:0}
+.data-health{overflow-wrap:anywhere}
+@media(max-width:760px){.verify-grid{grid-template-columns:1fr}.verify-grid iframe{height:42vh;position:static}}
+
+.data-health>p,.data-health>h2{margin:12px 0}
+.data-health details{padding:14px;background:#201333;border:1px solid #4d336d;border-radius:12px;margin:16px 0}
+.data-health summary{cursor:pointer;font-weight:bold}

@@ -7,6 +7,10 @@ import { readPages, fileHash } from '../src/ratings/pdf.js'
 import { parsePages, review, balls, dismissal } from '../src/ratings/scorecard.js'
 import { draftCard, editable, checkDuplicate } from '../src/ratings/drafts.js'
 
+test('run out without a named fielder counts as a dismissal', () => {
+  assert.deepEqual(dismissal('Run out'), { type: 'run_out' })
+})
+
 const folder = 'scoresheets/'
 const sample = 'Powder Rangers_vs_Dilip Laudes_1797672622350.pdf'
 async function load(file) {

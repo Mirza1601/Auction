@@ -1,3 +1,6 @@
+import { useLifetimeStats } from '../stats/useLifetimeStats'
+import { useSort } from '../stats/tables'
+import { compareValues } from '../stats/lifetime'
 import { PlayerCard, Publish } from './Published.jsx'
 import { cr, pricingDefaults, profileId, tags } from './pricing.js'
 import React, { useState } from 'react'
@@ -109,63 +112,39 @@ export function Settings({ draft }) {
     <form className="rating-view" onSubmit={save}>
       <h1>Rating settings</h1>
       <p>
-        Weights in each group add up to 1. Changes create a new local draft. Earlier snapshots keep their
-        settings.
+        V2 uses fixed performance benchmarks. Changes create a new local draft. Earlier snapshots
+        keep their settings.
       </p>
-      {groups.map(([title, keys]) => (
-        <article key={title}>
-          <h3>{title}</h3>
-          <div className="rating-inputs">
-            {keys.map((k) => (
-              <label key={k}>
-                {settingName(k)}
-                <input
-                  type="number"
-                  required
-                  min="0"
-                  step="any"
-                  value={values[k] ?? ''}
-                  onChange={(e) => {
-                    setValues({ ...values, [k]: number(e.target.value) })
-                    setMessage('')
-                  }}
-                />
-                <small>Default {defaults[k]}</small>
-              </label>
-            ))}
-          </div>
-        </article>
-      ))}
-      <article>
-        <h3>Percentile anchors</h3>
-        <p>Each point pairs a percentile with a rating out of five.</p>
-        <div className="rating-inputs">
-          {values.anchors.map((pair, n) => (
-            <div key={n}>
-              {pair.map((v, i) => (
-                <label key={i}>
-                  {i ? 'Rating' : 'Percentile'} {n + 1}
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    max={i ? 5 : 100}
-                    step="any"
-                    value={v ?? ''}
-                    onChange={(e) => {
-                      const anchors = structuredClone(values.anchors)
-                      anchors[n][i] = number(e.target.value)
-                      setValues({ ...values, anchors })
-                      setMessage('')
-                    }}
-                  />
-                </label>
-              ))}
-              <small>Default {defaults.anchors[n]?.join(' → ')}</small>
+      {groups
+        .filter(([title]) =>
+          ['Base prices and card colours', 'Health checks', 'Event values in runs'].includes(title),
+        )
+        .map(([title, keys]) => (
+          <article key={title}>
+            <h3>{title}</h3>
+            <div className="rating-inputs">
+              {keys
+                .filter((k) => k !== 'win_factor')
+                .map((k) => (
+                  <label key={k}>
+                    {settingName(k)}
+                    <input
+                      type="number"
+                      required
+                      min="0"
+                      step="any"
+                      value={values[k] ?? ''}
+                      onChange={(e) => {
+                        setValues({ ...values, [k]: number(e.target.value) })
+                        setMessage('')
+                      }}
+                    />
+                    <small>Default {defaults[k]}</small>
+                  </label>
+                ))}
             </div>
-          ))}
-        </div>
-      </article>
+          </article>
+        ))}
       <button type="submit">Save settings</button>
       <button
         type="button"
@@ -223,89 +202,113 @@ function Detail({ p, draft, close }) {
         dismissals · {t.fours} fours · {t.sixes} sixes
       </p>
       <p>
-        {t.bowled} balls bowled · {t.conceded} conceded · {t.wickets} wickets · {t.catches} catches ·{' '}
-        {t.runOuts} run-outs · {t.stumpings} stumpings
+        {t.bowled} balls bowled · {t.conceded} conceded · {t.wickets} wickets · {t.catches} catches
+        · {t.runOuts} run-outs · {t.stumpings} stumpings
       </p>
-      <article>
-        <h3>
-          Impact {stars(p.impact)} · Skill {stars(p.skill)} · {p.heroes} hero awards
-        </h3>
-        <p>
-          Batting {fmt(p.batImpact)} · Bowling {fmt(p.bowlImpact)} · Fielding {fmt(p.fieldImpact)}
-        </p>
-        <p>
-          Adjusted total {fmt(p.total)} · Per match {fmt(p.average)} · Percentile{' '}
-          {fmt(p.impactPercentile)} · Prior {fmt(p.impactPrior)}
-        </p>
-        <p>
-          Batting and bowling blend {stars(p.skillBB)} · Batting {(p.batWeight * 100).toFixed(1)}% ·
-          Bowling {(p.bowlWeight * 100).toFixed(1)}%
-        </p>
-        <p>
-          {p.pureBatter
-            ? 'Batting and fielding count. Bowling is excluded from skill and match impact.'
-            : 'Unrated skills still count at their displayed scores.'}
-        </p>
-      </article>
-      <div className="skill-columns">
-        {Object.entries(skills).map(([key, skill]) => {
-          if (key === 'bowl' && p.pureBatter)
-            return (
-              <article key={key}>
-                <h3>Bowling excluded</h3>
-                <p>Recorded figures are preserved.</p>
-              </article>
-            )
-          const exposure = t[skill.exposure],
-            k = s['k_' + key],
-            prior = p.priors[key]
-          return (
-            <article key={key}>
-              <h3>
-                {skill.name} · {stars(p[key])} {p.unrated.includes(key) && '· Unrated'}
-              </h3>
-              <p>
-                {exposure} {key === 'field' ? 'matches' : 'balls'} · K {k}
-              </p>
-              {p[key] == null ? (
-                <p>Requires {s['min_' + key]} balls or a scouting prior.</p>
-              ) : (
-                <>
+      {p.engine === 'V2' ? (
+        <article>
+          <h3>V2 ratings</h3>
+          {p.qualified === false && <p>Unranked until 8 matches.</p>}
+          <p>
+            BAT {stars(p.bat)} / BOWL {stars(p.bowl)} / FLD {stars(p.field)} / AR {stars(p.ar)}
+          </p>
+          <p>
+            Best discipline {stars(p.skill)} + fielding {p.fieldBonus.toFixed(2)}. Versatility
+            premium {(100 * p.premium).toFixed(1)}% before price rounding.
+          </p>
+          <p>
+            Lifetime 80% and last five appearances 20%. All-rounder requires five batting
+            appearances and 30 balls bowled.
+          </p>
+        </article>
+      ) : (
+        <>
+          <article>
+            <h3>
+              Impact {stars(p.impact)} · Skill {stars(p.skill)} · {p.heroes} hero awards
+            </h3>
+            <p>
+              Batting {fmt(p.batImpact)} · Bowling {fmt(p.bowlImpact)} · Fielding{' '}
+              {fmt(p.fieldImpact)}
+            </p>
+            <p>
+              Adjusted total {fmt(p.total)} · Per match {fmt(p.average)} · Percentile{' '}
+              {fmt(p.impactPercentile)} · Prior {fmt(p.impactPrior)}
+            </p>
+            <p>
+              Batting and bowling blend {stars(p.skillBB)} · Batting{' '}
+              {(p.batWeight * 100).toFixed(1)}% · Bowling {(p.bowlWeight * 100).toFixed(1)}%
+            </p>
+            <p>
+              {p.pureBatter
+                ? 'Batting and fielding count. Bowling is excluded from skill and match impact.'
+                : 'Unrated skills still count at their displayed scores.'}
+            </p>
+          </article>
+          <div className="skill-columns">
+            {Object.entries(skills).map(([key, skill]) => {
+              if (key === 'bowl' && p.pureBatter)
+                return (
+                  <article key={key}>
+                    <h3>Bowling excluded</h3>
+                    <p>Recorded figures are preserved.</p>
+                  </article>
+                )
+              const exposure = t[skill.exposure],
+                k = s['k_' + key],
+                prior = p.priors[key]
+              return (
+                <article key={key}>
+                  <h3>
+                    {skill.name} · {stars(p[key])} {p.unrated.includes(key) && '· Unrated'}
+                  </h3>
                   <p>
-                    {p.skillProvisional.includes(key) ? 'Provisional · ' : ''}
-                    {((100 * exposure) / (exposure + k)).toFixed(0)}% data · prior {prior.toFixed(1)}
+                    {exposure} {key === 'field' ? 'matches' : 'balls'} · K {k}
                   </p>
-                  {skill.parts.map((name) => {
-                    const a = p.parts[name]
-                    return (
-                      <div key={name} className="sub-score">
-                        <b>
-                          {labels[name]} · {stars(a.score)}
-                        </b>
-                        <progress max="100" value={a.score} />
-                        <small>
-                          Rate {a.rate?.toFixed(3) ?? '—'} ·{' '}
-                          {a.percentile == null ? 'Prior only' : 'Percentile ' + a.percentile.toFixed(1)}{' '}
-                          · Pool {a.pool}
-                        </small>
-                        <small>
-                          Before shrinkage {a.data === null ? '—' : stars(a.data)} · Weight{' '}
-                          {+(100 * s[name]).toFixed(2)}%
-                        </small>
-                      </div>
-                    )
-                  })}
-                </>
-              )}
-            </article>
-          )
-        })}
-      </div>
+                  {p[key] == null ? (
+                    <p>Requires {s['min_' + key]} balls or a scouting prior.</p>
+                  ) : (
+                    <>
+                      <p>
+                        {p.skillProvisional.includes(key) ? 'Provisional · ' : ''}
+                        {((100 * exposure) / (exposure + k)).toFixed(0)}% data · prior{' '}
+                        {prior.toFixed(1)}
+                      </p>
+                      {skill.parts.map((name) => {
+                        const a = p.parts[name]
+                        return (
+                          <div key={name} className="sub-score">
+                            <b>
+                              {labels[name]} · {stars(a.score)}
+                            </b>
+                            <progress max="100" value={a.score} />
+                            <small>
+                              Rate {a.rate?.toFixed(3) ?? '—'} ·{' '}
+                              {a.percentile == null
+                                ? 'Prior only'
+                                : 'Percentile ' + a.percentile.toFixed(1)}{' '}
+                              · Pool {a.pool}
+                            </small>
+                            <small>
+                              Before shrinkage {a.data === null ? '—' : stars(a.data)} · Weight{' '}
+                              {+(100 * s[name]).toFixed(2)}%
+                            </small>
+                          </div>
+                        )
+                      })}
+                    </>
+                  )}
+                </article>
+              )
+            })}
+          </div>
+        </>
+      )}
       <article>
         <h3>Player settings · Base price {cr(p.basePriceLakh)}</h3>
         <p>
-          Leave a prior blank to use the participation-adjusted prior. A manual override replaces only
-          the overall. Calculated overall {stars(p.computed)}.
+          V2 uses a neutral 2.5 for missing assessments. A manual override replaces only the
+          overall. Calculated overall {stars(p.computed)}.
         </p>
         <form onSubmit={save}>
           <label>
@@ -336,7 +339,11 @@ function Detail({ p, draft, close }) {
             </label>
             {['bat', 'bowl', 'field', 'overall'].map((k) => (
               <label key={k}>
-                {k === 'overall' ? 'Overall override' : skills[k].name + ' prior'}
+                {k === 'overall'
+                  ? 'Overall override'
+                  : k === 'field'
+                    ? 'Fielding assessment (0-5)'
+                    : skills[k].name + ' prior'}
                 <input
                   type="number"
                   min="0"
@@ -505,10 +512,28 @@ function PublishedRatings({ state, publication }) {
   const [query, setQuery] = useState('')
   const [poolOnly, setPoolOnly] = useState(false)
   const pool = new Map(state.playerPool.map((p) => [profileId(p), p]))
+  const { stats } = useLifetimeStats()
+  const [empty, showEmpty] = useState(false)
+  const counts = new Map(stats.players.map((p) => [p.id, p.matches]))
+  const keys = ['name', 'overall', 'bat', 'bowl', 'field', 'ar', 'basePriceLakh', 'status']
+  const order = useSort('published', { key: 'overall', dir: 'desc' }, keys)
+  const status = (c) =>
+    [pool.has(c.id) ? 'In auction' : 'Outside pool', tags(c)].filter(Boolean).join(' / ')
+  const value = (c) =>
+    order.key === 'status'
+      ? status(c)
+      : c.unrated.includes(order.key) || (order.key === 'bowl' && c.pureBatter)
+        ? null
+        : c[order.key]
   const cards = publication.cards
-  const matches = cards.filter(
-    (c) => (!poolOnly || pool.has(c.id)) && c.name.toLowerCase().includes(query.trim().toLowerCase()),
-  )
+  const ranks = new Map(cards.filter((c) => c.overall != null).map((c, i) => [c.id, i + 1]))
+  const matches = cards
+    .filter(
+      (c) =>
+        (!poolOnly || pool.has(c.id)) && c.name.toLowerCase().includes(query.trim().toLowerCase()),
+    )
+    .filter((c) => empty || counts.get(c.id) !== 0)
+    .sort((a, b) => compareValues(value(a), value(b), order.dir) || a.name.localeCompare(b.name))
   return (
     <div className="rating-view">
       <h1>
@@ -519,8 +544,8 @@ function PublishedRatings({ state, publication }) {
         {cards.filter((c) => pool.has(c.id)).length} in this auction
       </p>
       <p>
-        Prices frozen on {new Date(publication.publishedAt).toLocaleString()}. Captain Setup uses these
-        ratings.
+        Prices frozen on {new Date(publication.publishedAt).toLocaleString()}. Captain Setup uses
+        these ratings.
       </p>
       <div className="identity-controls">
         <input
@@ -531,31 +556,49 @@ function PublishedRatings({ state, publication }) {
           onChange={(e) => setQuery(e.target.value)}
         />
         <label>
-          <input type="checkbox" checked={poolOnly} onChange={(e) => setPoolOnly(e.target.checked)} />{' '}
+          <input
+            type="checkbox"
+            checked={poolOnly}
+            onChange={(e) => setPoolOnly(e.target.checked)}
+          />{' '}
           Current pool only
+        </label>
+        <label>
+          <input type="checkbox" checked={empty} onChange={(e) => showEmpty(e.target.checked)} />
+          Show players with no matches
         </label>
       </div>
       <div className="rating-scroll">
         <table>
           <thead>
             <tr>
-              {['Player', 'Overall', 'BAT', 'BOW', 'FLD', 'Base price', 'Status'].map((h) => (
-                <th key={h}>{h}</th>
-              ))}
+              {['Player', 'Overall', 'BAT', 'BOW', 'FLD', 'AR', 'Base price', 'Status'].map(
+                (h, i) => (
+                  <th key={h} aria-sort={order.aria(keys[i])}>
+                    <button onClick={() => order.choose(keys[i], i === 0 || i === 7)}>
+                      {i === 0 ? '# ' : ''}
+                      {h}
+                      {order.arrow(keys[i])}
+                    </button>
+                  </th>
+                ),
+              )}
             </tr>
           </thead>
           <tbody>
             {matches.map((c) => (
               <tr key={c.id}>
                 <td>
-                  <b>{c.name}</b>
+                  <b>
+                    {c.overall == null ? '\u2014' : ranks.get(c.id)} {c.name}
+                  </b>
                   <details>
                     <summary>View card</summary>
                     <PlayerCard state={state} player={pool.get(c.id) ?? c} />
                   </details>
                 </td>
                 <td className="overall">{stars(c.overall)}</td>
-                {['bat', 'bowl', 'field'].map((key) => (
+                {['bat', 'bowl', 'field', 'ar'].map((key) => (
                   <td key={key}>
                     {key === 'bowl' && c.pureBatter
                       ? 'Excluded'
@@ -566,7 +609,9 @@ function PublishedRatings({ state, publication }) {
                 ))}
                 <td>{cr(c.basePriceLakh)}</td>
                 <td>
-                  {[pool.has(c.id) ? 'In auction' : 'Outside pool', tags(c)].filter(Boolean).join(' · ')}
+                  {[pool.has(c.id) ? 'In auction' : 'Outside pool', tags(c)]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </td>
               </tr>
             ))}
@@ -603,7 +648,24 @@ function DraftRatings({ draft, state, setState }) {
   const [id, setId] = useState('')
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('All')
-  const [sort, setSort] = useState('rank')
+  const keys = [
+    'name',
+    'matches',
+    'bat',
+    'bowl',
+    'field',
+    'ar',
+    'impact',
+    'skill',
+    'prevOverall',
+    'overall',
+    'change',
+    'basePriceLakh',
+    'coverage',
+  ]
+  const order = useSort('ratings', { key: 'rank', dir: 'asc' }, [...keys, 'rank'])
+  const sort = order.key
+  const [empty, setEmpty] = useState(false)
   const [compare, setCompare] = useState('')
   const { run, runs } = draft
   if (!run)
@@ -620,20 +682,16 @@ function DraftRatings({ draft, state, setState }) {
   if (player) return <Detail key={id} p={player} draft={draft} close={() => setId('')} />
   const filters = {
     All: () => true,
-    ...Object.fromEntries(Object.keys(run.health.coverage).map((k) => [k, (p) => p.coverage === k])),
+    ...Object.fromEntries(
+      Object.keys(run.health.coverage).map((k) => [k, (p) => p.coverage === k]),
+    ),
     Provisional: (p) => p.provisional,
     Manual: (p) => p.manual,
     Override: (p) => p.priceOverride,
     Unranked: (p) => p.rank == null,
   }
   const val = (p) =>
-    sort === 'rank'
-      ? -(p.rank ?? Infinity)
-      : sort === 'change'
-        ? Math.abs(change(p) ?? 0)
-        : sort === 'matches'
-          ? p.counts.matches
-          : (p[sort] ?? -1)
+    sort === 'matches' ? p.counts.matches : sort === 'change' ? change(p) : p[sort]
   // IndexedDB keys are independent of the snapshot format used by legacy runs.
   const old = compare ? runs[runs.length - Number(compare)] : null
   const reference = new Map(old?.ratings.map((p) => [p.id, p]))
@@ -648,11 +706,8 @@ function DraftRatings({ draft, state, setState }) {
         : p,
     )
     .filter((p) => filters[filter](p) && p.name.toLowerCase().includes(search.trim().toLowerCase()))
-    .sort((a, b) =>
-      sort === 'name'
-        ? a.name.localeCompare(b.name)
-        : val(b) - val(a) || (a.rank ?? Infinity) - (b.rank ?? Infinity),
-    )
+    .filter((p) => empty || p.counts.matches > 0)
+    .sort((a, b) => compareValues(val(a), val(b), order.dir) || a.name.localeCompare(b.name))
   return (
     <div className="rating-view">
       <h1>
@@ -675,21 +730,39 @@ function DraftRatings({ draft, state, setState }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select aria-label="Filter ratings" value={filter} onChange={(e) => setFilter(e.target.value)}>
+        <select
+          aria-label="Filter ratings"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
           {Object.keys(filters).map((k) => (
             <option key={k}>{k}</option>
           ))}
         </select>
-        <select aria-label="Sort ratings" value={sort} onChange={(e) => setSort(e.target.value)}>
+        <label>
+          <input type="checkbox" checked={empty} onChange={(e) => setEmpty(e.target.checked)} />{' '}
+          Show players with no matches
+        </label>
+        <select
+          aria-label="Sort ratings"
+          value={sort}
+          onChange={(e) =>
+            order.choose(e.target.value, ['name', 'coverage', 'rank'].includes(e.target.value))
+          }
+        >
           {Object.entries({
             rank: 'Rank',
-            change: 'Biggest change',
+            change: 'Change',
+            coverage: 'Coverage',
+            prevOverall: 'Previous',
+            skill: 'Skill',
             overall: 'Overall',
             basePriceLakh: 'Base price',
             impact: 'Impact',
             bat: 'Batting',
             bowl: 'Bowling',
             field: 'Fielding',
+            ar: 'All-rounder',
             matches: 'Matches',
             name: 'Name',
           }).map(([k, v]) => (
@@ -711,7 +784,7 @@ function DraftRatings({ draft, state, setState }) {
             value={compare}
             onChange={(e) => {
               setCompare(e.target.value)
-              setSort('change')
+              order.choose('change')
             }}
           >
             <option value="">Previous draft</option>
@@ -723,12 +796,9 @@ function DraftRatings({ draft, state, setState }) {
             ))}
           </select>
         </label>
-        <button onClick={() => setSort('change')}>Before and after</button>
+        <button onClick={() => order.choose('change')}>Before and after</button>
       </div>
-      <p>
-        Rank uses unrounded scores. Within {run.settings.tie_margin} of a group leader, impact breaks the
-        tie.
-      </p>
+      <p>Rank uses unrounded scores. For identical V2 ratings, match impact breaks the tie.</p>
       <div className="rating-scroll">
         <table>
           <thead>
@@ -739,6 +809,7 @@ function DraftRatings({ draft, state, setState }) {
                 'BAT',
                 'BOW',
                 'FLD',
+                'AR',
                 'Impact',
                 'Skill',
                 'Previous',
@@ -746,8 +817,14 @@ function DraftRatings({ draft, state, setState }) {
                 'Change',
                 'Base price',
                 'Coverage',
-              ].map((v) => (
-                <th key={v}>{v}</th>
+              ].map((v, i) => (
+                <th key={v} aria-sort={order.aria(keys[i])}>
+                  <button onClick={() => order.choose(keys[i], i === 0 || i === 12)}>
+                    {i === 0 ? '# ' : ''}
+                    {v}
+                    {order.arrow(keys[i])}
+                  </button>
+                </th>
               ))}
             </tr>
           </thead>
@@ -755,17 +832,19 @@ function DraftRatings({ draft, state, setState }) {
             {rows.map((p) => (
               <tr key={p.id}>
                 <td>
-                  {p.rank ?? '—'} <button onClick={() => setId(p.id)}>{p.name}</button>
+                  {p.rank ?? '\u2014'} <button onClick={() => setId(p.id)}>{p.name}</button>
                 </td>
                 <td>{p.counts.matches}</td>
-                {['bat', 'bowl', 'field', 'impact', 'skill', 'prevOverall', 'overall'].map((k) => (
-                  <td key={k} className={k === 'overall' ? 'overall' : ''}>
-                    {p[k] == null ? '—' : stars(p[k])}
-                    {p.unrated.includes(k) && (
-                      <small>{p.pureBatter && k === 'bowl' ? 'Excluded' : 'Unrated'}</small>
-                    )}
-                  </td>
-                ))}
+                {['bat', 'bowl', 'field', 'ar', 'impact', 'skill', 'prevOverall', 'overall'].map(
+                  (k) => (
+                    <td key={k} className={k === 'overall' ? 'overall' : ''}>
+                      {p[k] == null ? '—' : stars(p[k])}
+                      {p.unrated.includes(k) && (
+                        <small>{p.pureBatter && k === 'bowl' ? 'Excluded' : 'Unrated'}</small>
+                      )}
+                    </td>
+                  ),
+                )}
                 <td>{arrow(p)}</td>
                 <td>{cr(p.basePriceLakh)}</td>
                 <td>

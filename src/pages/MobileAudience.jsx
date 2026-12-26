@@ -63,8 +63,11 @@ export default function MobileAudience({state,connection,active}){
     <header className="viewer-header">
       <div><b>Auction <span>Nexus</span></b><Connection status={connection}/></div>
       <span className="status-chip">{connection==='Connected'?state.auctionStatus:'Sync pending'}</span>
-      {canOpenStats && <Link to="/stats">Stats</Link>}
-      <a href="/admin/login">Admin</a>
+      <nav aria-label="Audience navigation">
+        {canOpenStats && <Link to="/leaderboard">Rating Leaderboard</Link>}
+        {canOpenStats && <><Link to="/matches">Match days</Link><Link to="/stats">Stats</Link></>}
+        <a href="/admin/login">Admin</a>
+      </nav>
     </header>
     <main>
       <LiveLot player={active} state={state} onOpenStats={canOpenStats && active ? openActiveStats : undefined}/>
