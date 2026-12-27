@@ -25,7 +25,7 @@ export function AuctionReport({ state, historyAuctions = [] }) {
   return (
     <section aria-label="Post-auction report" style={{ maxWidth: 960, margin: '0 auto', padding: '16px 0' }}>
       <div style={cardStyle}>
-        <h2 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 600 }}>Post-Auction Report</h2>
+        <h2 style={{ margin: '0 0 6px' }}>Post-Auction Report</h2>
         <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--soft)' }}>{report.note}</p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginBottom: 16 }}>

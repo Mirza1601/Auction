@@ -89,6 +89,7 @@
   display: block;
 }
 .rating-view h1 small {
+  font-family: var(--body);
   display: inline-block;
   vertical-align: middle;
 }

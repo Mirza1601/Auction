@@ -386,7 +386,7 @@ function PlayerPoolView({ state, setState }) {
     <div className="player-pool" style={{ padding: '24px 28px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 24 }}>
         <div>
-          <h2 style={{ margin: 0, color: 'var(--ink)', fontSize: 22, fontFamily: 'var(--body)', fontWeight: 600 }}>Player Pool</h2>
+          <h2 style={{ margin: 0, color: 'var(--ink)' }}>Player Pool</h2>
           <div style={{ fontSize: 12, color: 'var(--muted)' }}>{state.playerPool.filter(p=>!p.isCaptain).length} players total</div>
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -544,7 +544,7 @@ function DraftBoardView({ state, selectPlayer, setActiveTab }) {
   return (
     <div className="board" style={{ height: '100%', overflow: 'auto', padding: '20px 24px' }}>
       <div style={{ display: 'flex', gap: 12, marginBottom: 20, alignItems: 'center' }}>
-        <h2 style={{ margin: 0, color: 'var(--ink)', fontFamily: 'var(--body)', fontWeight: 600, fontSize: 20 }}>Draft Board</h2>
+        <h2 style={{ margin: 0, color: 'var(--ink)' }}>Draft Board</h2>
         <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search..." style={{ width: 200 }} />
         <div style={{ display: 'flex', gap: 12, marginLeft: 'auto', fontSize: 12 }}>
           {[{ color: 'var(--accent)', label: 'Available' }, { color: '#c2cd9e', label: 'Sold' }, { color: 'var(--muted)', label: 'Unsold' }].map(l => (

@@ -5,9 +5,9 @@
   font-display: swap;
 }
 @font-face {
-  font-family: 'Space Grotesk';
-  src: url('/fonts/space-grotesk.woff2') format('woff2');
-  font-weight: 300 700;
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
 }
 :root {
@@ -27,7 +27,7 @@
   --frost: blur(18px) saturate(125%);
   --positive: #c2cd9e;
   --negative: #efac9b;
-  --display: 'Space Grotesk', Geist, sans-serif;
+  --display: 'Instrument Serif', Georgia, serif;
   --body: Geist, system-ui, sans-serif;
   --gutter: max(clamp(18px, 5.8vw, 96px), env(safe-area-inset-left), env(safe-area-inset-right));
   --wrap: min(calc(100% - 2 * var(--gutter)), 1280px);
@@ -41,6 +41,14 @@
 }
 body { overflow-wrap: anywhere; }
 body, button, input, select, textarea { font-family: var(--body); }
+:where(h1, h2) {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.1;
+}
+:where(h1) { font-size: clamp(38px, 4.4vw, 60px); }
+:where(h2) { font-size: 30px; }
 button, input, select, textarea { color: inherit; accent-color: var(--accent); }
 button:not(:disabled), summary { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
@@ -81,7 +89,7 @@ button, a, summary { transition: background-color .18s, border-color .18s, color
 }
 .brand {
   gap: 10px;
-  font: 700 22px/1 var(--display);
+  font: 650 22px/1 var(--body);
   letter-spacing: -.045em;
   color: var(--ink);
   min-height: 44px;
@@ -219,8 +227,7 @@ button, a, summary { transition: background-color .18s, border-color .18s, color
     backdrop-filter: var(--frost);
   }
 }
-.sign-in h1,.setup-form h1 { font: 600 clamp(34px,4vw,50px)/1.15 var(--display); letter-spacing: -.055em; }
-.sign-in h1 { margin-bottom: 10px; font-size: clamp(32px, 3.2vw, 44px); }
+.sign-in h1 { margin-bottom: 10px; font-size: clamp(42px, 4vw, 54px); }
 .sign-in [role=alert] { color: var(--negative); font-size: 14px; }
 .sign-in label { display: grid; gap: 8px; font-size: 14px; font-weight: 500; }
 .sign-in input {
@@ -246,7 +253,7 @@ button, a, summary { transition: background-color .18s, border-color .18s, color
 .dashboard { min-height: 100dvh; font-variant-numeric: tabular-nums; }
 .admin-lot { display: grid; gap: 16px; padding: 16px 20px; }
 .admin-person { display: flex; gap: 16px; align-items: center; }
-.admin-person h2 { font: 600 26px/1.25 var(--display); letter-spacing: -.035em; }
+.admin-person h2 { font-size: 32px; }
 .admin-person small { color: var(--muted); }
 .admin-person > :last-child { margin-left: auto; }
 .admin-lot .player-rating { max-width: none; margin: 0; }
@@ -315,7 +322,7 @@ button, a, summary { transition: background-color .18s, border-color .18s, color
 .setup-form { max-width: 860px; margin: auto; padding: 48px 24px; }
 .setup-form h1 { margin-bottom: 28px; }
 .setup-team { background: var(--glass); box-shadow: var(--glass-light); padding: 24px; border-radius: 16px; border: 1px solid var(--glass-edge); }
-.setup-team h2 { font: 600 21px var(--display); letter-spacing: -.025em; margin-bottom: 20px; }
+.setup-team h2 { font-size: 28px; margin-bottom: 20px; }
 .setup-team h2::before { content: ''; display: inline-block; width: 8px; height: 8px; background: var(--accent); border-radius: 50%; vertical-align: 3px; margin-right: 10px; }
 .setup-team:nth-child(2) h2::before { background: #bcbbaa; }
 .field-name { font-size: 14px; margin-bottom: 6px; color: var(--soft); }
@@ -323,7 +330,6 @@ button, a, summary { transition: background-color .18s, border-color .18s, color
 .dashboard .sheets button, .dashboard .captain-setup button { font-weight: 500; min-height: 40px; }
 .dashboard .sheets button:hover:not(:disabled), .dashboard .captain-setup button:hover:not(:disabled) { border-color: var(--accent); }
 .dashboard .sheets button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
-.dashboard :is(.sheets,.captain-setup) h1 { font-family: var(--display); letter-spacing: -.035em; font-weight: 600; }
 .dashboard .library :is(button,input,select), .dashboard .player-pool :is(button,input,select) { min-height: 38px; }
 @media (max-width: 599px) {
   .setup-team { padding: 16px; }

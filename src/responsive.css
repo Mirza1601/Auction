@@ -86,7 +86,7 @@ input,select,textarea {scroll-margin-block:5rem}
   .auction-center>div:last-child {margin-block:10px;border-radius:.75rem}
   #root .auction-workspace>[style*="position: fixed"]{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom));width:max-content;max-width:95%;text-align:center}
   .setup-form,.player-pool,.board,.trade,.library {padding:1rem var(--pad)!important}
-  .setup-form h1{font-size:clamp(1.5rem,7vw,2.25rem)!important}
+  .setup-form h1{font-size:clamp(2.25rem,7vw,3rem)}
   :is(.board,.library,.player-pool,.setup-form,.trade) [style*="display: flex"],.admin-app>div>.player-pool+div,.admin-app>div:has(>.player-pool)>div:first-child{flex-wrap:wrap;gap:8px!important}
   .player-pool button,.library button,.board button {flex-grow:1}
   #root .player-pool [style*="display: grid"]:not(.pool-inputs),.library>div[style*="display: grid"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))!important}
@@ -118,7 +118,8 @@ input,select,textarea {scroll-margin-block:5rem}
   #root .rating-scroll td small {font-size:.8125rem}
   .sheets .rating-inputs {grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
   .sheets .appearance>*,.sheets .rating-inputs label,.sheets .rating-inputs small {min-width:0!important;max-width:100%;overflow-wrap:anywhere}
-  .sheets :is(h1,h2),.captain-setup h1 {font-size:1.5rem}
+  .sheets h1,.captain-setup h1 {font-size:2.125rem}
+  .sheets h2 {font-size:1.75rem}
   .sheets .drop {margin-inline:0}
   .sheets .diagnostics,.sheets .skill-columns,.captain-setup .pick-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
   .captain-setup form>label {width:100%}
@@ -179,7 +180,7 @@ input,select,textarea {scroll-margin-block:5rem}
   .auction-status>div:nth-child(3)>button{flex-basis:3rem}
   .auction-status>div:last-child{margin-left:auto!important}
   .library-sheet>div>div:first-child{display:grid!important;grid-template-columns:1fr 44px}
-  .library-sheet h2{font-size:1.125rem!important}
+  .library-sheet h2{font-size:1.5rem}
   .library-sheet>div>div:first-child button{justify-self:end}
   .library button:not([disabled]){background-color:var(--raised)}
   .library button[style*="linear-gradient"]{background:var(--raised)!important}
