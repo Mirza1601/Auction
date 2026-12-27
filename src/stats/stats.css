@@ -1,6 +1,6 @@
 .ls-page {
   min-height: 100dvh;
-  background: radial-gradient(ellipse 55% 410px at 86% -80px, #ff74321a, transparent), var(--bg);
+  background: radial-gradient(ellipse 55% 410px at 86% -80px, #56544933, transparent), var(--bg);
   color: var(--ink);
   font-family: var(--body);
   font-variant-numeric: tabular-nums;
@@ -61,7 +61,7 @@
 .ls-main :is(.ls-sort,.ls-name-btn) { font-weight: 550; }
 .ls-main .ls-tabs button, .rating-tabs a { font-size: 14px; }
 .ls-main .ls-tabs, .ls-main .rating-tabs { gap: 8px; }
-.ls-main .ls-leader-card:hover:not(:disabled) { background-color: #27282d; border-color: #ffffff36; }
+.ls-main .ls-leader-card:hover:not(:disabled) { background-color: #36362c; border-color: #ffffff36; }
 .ls-main .ls-table tr:hover td { background: var(--raised); }
 .ls-main .ls-table .ls-name-cell { font-weight: 550; }
 @media (max-width: 680px) {
@@ -209,7 +209,7 @@
   border-radius: 0.65rem;
   border: 1px solid var(--line);
   background: var(--panel);
-  color: #fff;
+  color: #fffbf4;
   font-size: 1rem;
 }
 
@@ -314,7 +314,7 @@
 .ls-name-btn {
   background: none;
   border: none;
-  color: #fff;
+  color: #fffbf4;
   font: inherit;
   font-weight: 600;
   text-align: left;
@@ -326,7 +326,7 @@
 .ls-low-inline {
   display: block;
   font-size: 0.75rem;
-  color: #f6c96c;
+  color: #d8cfbc;
   font-weight: 600;
 }
 
@@ -353,7 +353,7 @@
   border-radius: 0.6rem;
   border: 1px solid var(--line);
   background: var(--panel);
-  color: #fff;
+  color: #fffbf4;
   cursor: pointer;
 }
 
@@ -450,7 +450,7 @@
   border-radius: 0.6rem;
   border: 1px solid var(--line);
   background: var(--raised);
-  color: #fff;
+  color: #fffbf4;
   font-size: 1.125rem;
   cursor: pointer;
 }
@@ -475,9 +475,9 @@
   font-size: 0.75rem;
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
-  background: #3d2e11;
-  border: 1px solid #b48a2c;
-  color: #f7d680;
+  background: #383328;
+  border: 1px solid #908b79;
+  color: #d8cfbc;
 }
 
 .ls-grid {
@@ -503,7 +503,7 @@
   margin: 0.15rem 0 0;
   font-size: 1rem;
   font-weight: 600;
-  color: #fff;
+  color: #fffbf4;
 }
 
 .ls-charts {
@@ -730,7 +730,7 @@
   .player-tools select { flex: 1 1 100%; }
 }
 .profile-head {
-  background: radial-gradient(ellipse 47% 100% at 0 0, #ff743218, transparent), var(--glass);
+  background: radial-gradient(ellipse 47% 100% at 0 0, #d8cfbc1a, transparent), var(--glass);
   border-color: var(--glass-edge);
   box-shadow: var(--glass-light);
   padding: 20px;
@@ -773,7 +773,7 @@
 }
 .players td.wins {
   color: var(--positive);
-  background: #113a34;
+  background: #35362e;
 }
 .player-section td.left small {
   display: inline;
@@ -789,7 +789,7 @@
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: #090a0cce;
+  background: #11120dce;
   padding: 12px;
   overflow: auto;
 }
@@ -923,7 +923,7 @@
   padding-top: 12px;
 }
 .record-grid b {
-  color: #ffb993;
+  color: #d8cfbc;
   font-size: 1.4rem;
 }
 .record-grid a {

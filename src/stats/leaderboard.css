@@ -11,7 +11,7 @@
   gap: 12px;
 }
 .rb-medalist {
-  --metal: #ffda83;
+  --metal: #d8cfbc;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -34,20 +34,20 @@
 }
 .rb-place-1 {
   padding-block: 25px;
-  border-top-color: #ffda8380;
-  background: radial-gradient(ellipse at 50% 0%, #ffb25a1f, transparent 80%), var(--glass);
+  border-top-color: #d8cfbc80;
+  background: radial-gradient(ellipse at 50% 0%, #d8cfbc21, transparent 80%), var(--glass);
 }
 .rb-place-2 {
-  --metal: #cfdafa;
+  --metal: #deded4;
   grid-column: 1;
   grid-row: 1;
 }
 .rb-place-3 {
-  --metal: #ffaf8b;
+  --metal: #c9b599;
 }
 .rb-medalist strong {
   font-size: 1.25rem;
-  color: #fff;
+  color: #fffbf4;
 }
 .rb-medalist > span {
   font-size: 1.55rem;
@@ -66,7 +66,7 @@
 .rb-tools :is(input, select) {
   color-scheme: dark;
   background: var(--panel);
-  color: #fff;
+  color: #fffbf4;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px 14px;
@@ -142,7 +142,7 @@
   justify-content: center;
   gap: 3px;
   min-height: 64px;
-  color: #fff;
+  color: #fffbf4;
   text-decoration: none;
 }
 .rb-player small {

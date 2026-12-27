@@ -68,7 +68,7 @@
   opacity: 1;
 }
 .sheets .warn {
-  color: #ffd38a;
+  color: #d8cfbc;
 }
 .sheets .issue {
   color: #ff919e;
@@ -131,7 +131,7 @@
 .sheets .identity-controls input,
 .sheets select {
   background: var(--bg);
-  color: #fff;
+  color: #fffbf4;
   font: inherit;
   padding: 8px 12px;
   border: 1px solid var(--line);

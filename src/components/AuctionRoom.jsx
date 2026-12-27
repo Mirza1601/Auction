@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar, money, teamName, Slots } from './LiveLot'
 import { Icon } from './SiteHeader'
@@ -12,16 +12,84 @@ const messages = {
   live: 'Waiting for the next player to come up for bid.',
 }
 
-export function Ball() {
+// Positions follow the flight path and leave the heading clear.
+const dust = [
+  [16, 311], [49, 252], [73, 320], [81, 161], [99, 284], [114, 345], [129, 196],
+  [136, 119], [152, 322], [167, 74], [180, 99], [201, 49], [225, 76], [270, 34],
+  [392, 47], [451, 93], [466, 61], [481, 126], [498, 186], [508, 258], [529, 106],
+  [535, 155], [550, 216], [562, 303], [572, 133], [585, 191], [612, 95], [632, 240],
+]
+
+export const Ball = memo(function Ball() {
+  const scene = useRef(null)
+
+  useEffect(() => {
+    const element = scene.current
+    const motion = matchMedia('(any-hover: hover) and (prefers-reduced-motion: no-preference)')
+    let frame, previous, entered
+    let x = 0, y = 0, vx = 0, vy = 0, targetX = 0, targetY = 0
+
+    function reset() {
+      cancelAnimationFrame(frame)
+      frame = previous = entered = undefined
+      x = y = vx = vy = 0
+      element.style.removeProperty('--swing')
+      element.style.removeProperty('--rise')
+    }
+
+    function animate(now) {
+      const dt = Math.min((now - previous) / 1000 || 1 / 60, 1 / 30)
+      previous = now
+      const swing = entered == null ? 0 : 0.38 * Math.sin((now - entered) * 0.0032)
+      // Damped springs keep the arc continuous as the pointer changes direction or leaves.
+      vx += (105 * (targetX + swing - x) - 13 * vx) * dt
+      vy += (105 * (targetY - y) - 15 * vy) * dt
+      x += vx * dt
+      y += vy * dt
+      if (entered == null && Math.hypot(x, y, vx, vy) < 0.003) return reset()
+      element.style.setProperty('--swing', x.toFixed(4))
+      element.style.setProperty('--rise', (y - 0.32 * x * x).toFixed(4))
+      frame = requestAnimationFrame(animate)
+    }
+
+    function follow(event) {
+      if (event.pointerType === 'touch' || !motion.matches) return
+      const rect = element.getBoundingClientRect()
+      targetX = (event.clientX - rect.left) / rect.width * 2 - 1
+      targetY = (event.clientY - rect.top) / rect.height - 0.66
+      entered ??= performance.now()
+      frame ??= requestAnimationFrame(animate)
+    }
+
+    function leave() {
+      entered = undefined
+      targetX = targetY = 0
+    }
+
+    element.addEventListener('pointermove', follow)
+    element.addEventListener('pointerleave', leave)
+    element.addEventListener('pointercancel', leave)
+    motion.addEventListener('change', reset)
+    window.addEventListener('blur', reset)
+    return () => {
+      reset()
+      element.removeEventListener('pointermove', follow)
+      element.removeEventListener('pointerleave', leave)
+      element.removeEventListener('pointercancel', leave)
+      motion.removeEventListener('change', reset)
+      window.removeEventListener('blur', reset)
+    }
+  }, [])
+
   return (
-    <div className="ball-scene" aria-hidden="true">
+    <div className="ball-scene" ref={scene} aria-hidden="true">
       <svg className="flight" viewBox="0 0 1000 500" fill="none">
         <defs>
           <linearGradient id="trail" x1="0" y1="1" x2="1" y2="0">
-            <stop stopColor="#ff7131" stopOpacity="0" />
-            <stop offset=".36" stopColor="#ff763d" />
-            <stop offset=".76" stopColor="#ff763d" />
-            <stop offset="1" stopColor="#ff763d" stopOpacity="0" />
+            <stop stopColor="#a49a87" stopOpacity="0" />
+            <stop offset=".36" stopColor="var(--accent)" />
+            <stop offset=".76" stopColor="var(--accent)" />
+            <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path fill="url(#trail)" opacity=".11" d="M-40 486Q536 447 1040 -12Q528 466 -40 486" />
@@ -33,13 +101,30 @@ export function Ball() {
           <path d="M-30 546Q470 436 984 -184" strokeOpacity=".18" />
         </g>
       </svg>
+      <svg className="ball-dust" viewBox="0 0 640 420" fill="currentColor">
+        <g>
+          {dust.map(([cx, cy], i) => (
+            <circle key={cx} cx={cx} cy={cy} r={1 + (i % 3) * 0.45} opacity={0.32 + (i % 4) * 0.14} />
+          ))}
+        </g>
+        <g>
+          <circle cx="68" cy="294" r="2.2" />
+          <circle cx="105" cy="219" r="1.7" />
+          <circle cx="155" cy="145" r="2.4" />
+          <circle cx="203" cy="352" r="1.6" />
+          <circle cx="430" cy="65" r="1.8" />
+          <circle cx="524" cy="226" r="2.3" />
+          <circle cx="564" cy="161" r="1.6" />
+          <circle cx="605" cy="119" r="2" />
+        </g>
+      </svg>
       <picture>
         <source media="(max-width: 720px)" srcSet="/ball-small.webp" />
         <img width="850" height="850" alt="" src="/ball.webp" fetchpriority="high" />
       </picture>
     </div>
   )
-}
+})
 
 export function AuctionStatus({ status }) {
   return (

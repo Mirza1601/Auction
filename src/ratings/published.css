@@ -7,8 +7,8 @@
   margin: 15px 0;
 }
 .player-rating {
-  --tone: #e8b178;
-  --shade: #442716;
+  --tone: #c9b599;
+  --shade: #383328;
   box-sizing: border-box;
   container-type: inline-size;
   width: 100%;
@@ -25,15 +25,15 @@
   overflow-wrap: anywhere;
 }
 .player-rating.silver {
-  --tone: #dae5fb;
-  --shade: #35445a;
+  --tone: #deded4;
+  --shade: #35362e;
 }
 .player-rating.gold {
-  --tone: #ffdc84;
-  --shade: #52401b;
+  --tone: #d8cfbc;
+  --shade: #383328;
 }
 .player-rating.special {
-  --tone: #b2fff6;
+  --tone: #fffbf4;
   --shade: var(--raised);
 }
 .player-rating header {
@@ -94,8 +94,8 @@
   padding: 8px;
 }
 .captain-mark {
-  background: #ffdf81;
-  color: #271812;
+  background: #d8cfbc;
+  color: #11120d;
   padding: 1px 5px;
   border-radius: 5px;
   font: bold 11px/1.4 sans-serif;

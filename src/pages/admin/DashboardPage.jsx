@@ -81,7 +81,7 @@ function Dashboard({ user, handleLogout }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#ff763d',
+          color: 'var(--accent)',
           fontFamily: 'var(--body)',
           fontSize: 16,
         }}
@@ -99,8 +99,8 @@ function Dashboard({ user, handleLogout }) {
         <span>{user?.email}</span>
         {error && (
           <>
-            <span style={{ color: '#a4a7b0' }}>|</span>
-            <span style={{ color: '#F87171' }}>⚠ {error}</span>
+            <span style={{ color: 'var(--muted)' }}>|</span>
+            <span style={{ color: '#efac9b' }}>⚠ {error}</span>
           </>
         )}
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, alignItems: 'center' }}>

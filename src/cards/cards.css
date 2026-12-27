@@ -96,7 +96,7 @@
   font-size: 18px;
 }
 .sc h2 span {
-  color: #8ef1cc;
+  color: #c2cd9e;
 }
 .sc-scroll {
   overflow: auto;
@@ -166,7 +166,7 @@
   right: 0;
   z-index: 5;
   background: var(--panel);
-  box-shadow: 0 6px 20px #122c4030;
+  box-shadow: 0 6px 20px #11120d30;
   padding: 5px;
   border-radius: 10px;
   min-width: 130px;
@@ -242,7 +242,7 @@
 }
 #root .sc .day-link:hover {
   border-color: var(--accent);
-  box-shadow: 0 3px 14px #12374b0d;
+  box-shadow: 0 3px 14px #11120d0d;
 }
 .day-link time {
   text-align: center;

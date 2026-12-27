@@ -4,12 +4,12 @@ body {min-height:100dvh}
 @media(max-width:1023px){#root{height:auto;min-height:100dvh;color:var(--ink);color-scheme:dark}}
 button,summary,[role=button],a {touch-action:manipulation}
 input,select,textarea {scroll-margin-block:5rem}
-.link-status {display:inline-flex;align-items:center;gap:.45em;color:#ffda95;font-size:.8125rem;font-weight:600;line-height:1.4}
+.link-status {display:inline-flex;align-items:center;gap:.45em;color:#d8cfbc;font-size:.8125rem;font-weight:600;line-height:1.4}
 .link-status::before {content:"";width:.58em;height:.58em;border-radius:50%;background:currentColor;flex:none}
 .link-status[data-state=Connected] {color:var(--positive)}
 .link-status[data-state=Offline]{color:#ffabab}
 .feed-wait {display:grid;justify-items:center;align-content:center;gap:1rem;min-height:100dvh;font:1rem var(--body)}
-.feed-notice:not(:empty) {position:fixed;bottom:calc(.75rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,26rem);text-align:left;max-width:92%;z-index:99;background:var(--ink);color:var(--raised);font:700 1rem/1.35 var(--body);border-radius:14px;padding:.8rem 1rem;box-shadow:0 6px 28px #09001290;pointer-events:none;overflow-wrap:anywhere}
+.feed-notice:not(:empty) {position:fixed;bottom:calc(.75rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92%,26rem);text-align:left;max-width:92%;z-index:99;background:var(--ink);color:var(--raised);font:700 1rem/1.35 var(--body);border-radius:14px;padding:.8rem 1rem;box-shadow:0 6px 28px #11120d90;pointer-events:none;overflow-wrap:anywhere}
 .feed-notice.high:not(:empty){top:calc(.5rem + env(safe-area-inset-top));bottom:auto}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:1023px){
@@ -39,7 +39,7 @@ input,select,textarea {scroll-margin-block:5rem}
   .lot-role,.lot-foot {color:var(--muted)}
   .lot-role {font-size:.9375rem}
   .lot-bid {margin-top:1rem;text-align:center;padding:1rem .5rem;border-block:1px solid var(--edge);background:var(--bg)}
-  .lot-bid strong {display:block;font-size:clamp(2rem,12vw,3.5rem);font-weight:800;line-height:1.25;letter-spacing:-.045em!important;margin:.125rem auto .5rem;color:#fff;min-height:1.25em}
+  .lot-bid strong {display:block;font-size:clamp(2rem,12vw,3.5rem);font-weight:800;line-height:1.25;letter-spacing:-.045em!important;margin:.125rem auto .5rem;color:#fffbf4;min-height:1.25em}
   .lot-leader {font-size:.9375rem;color:var(--soft)}
   .lot-leader b {font-size:1rem;margin-inline-start:.3rem;color:var(--soft)}
   [data-leader=B] .lot-leader b {color:var(--soft)}
@@ -54,8 +54,8 @@ input,select,textarea {scroll-margin-block:5rem}
   #root .dashboard :is([style*="font-size: 8"],[style*="font-size: 9"],[style*="font-size: 10px"],[style*="font-size: 11px"],[style*="font-size: 12px"]):not(button,a,input,select) {font-size:.8125rem!important}
   #root .dashboard input::placeholder {color:var(--muted)!important}
   #root .dashboard button:not(:disabled) {opacity:1}
-  #root [data-variant=teamA] {background:#9e4620!important}
-  #root [data-variant=teamB] {background:#3a4e62!important}
+  #root [data-variant=teamA] {background:#565449!important}
+  #root [data-variant=teamB] {background:#3e4034!important}
   #root [data-variant=primary] {background:var(--accent)!important;color:var(--bg)!important}
   #root .dashboard [style*="text-overflow: ellipsis"] {white-space:normal!important;overflow:visible!important}
   .admin-header>div:last-child,.auction-nav>div,.auction-status>div {display:flex;gap:8px!important;flex-wrap:wrap;align-items:center}
@@ -167,7 +167,7 @@ input,select,textarea {scroll-margin-block:5rem}
  .dashboard .auction-nav>div:first-child {font-size:.875rem!important}
 }
 .confirm-sheet {position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:38rem;max-height:95dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:1rem 1rem 0 0;color:white;padding:1.25rem 1rem calc(1rem + env(safe-area-inset-bottom))}
-.confirm-sheet::backdrop {background:#070809bf}
+.confirm-sheet::backdrop {background:#11120dbf}
 .confirm-sheet p {margin:.8rem 0 1rem;color:var(--ink)}
 .confirm-sheet button {width:100%;background:var(--raised);border:1px solid var(--line);border-radius:.625rem;padding:.875rem;font:600 1rem var(--body);color:white}
 .confirm-sheet button+button {margin-top:.6rem;background:var(--raised)}

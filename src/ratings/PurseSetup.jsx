@@ -177,7 +177,7 @@ export function PurseSetup({ state, setState }) {
     borderRadius: 8,
     border: '1px solid rgba(255,255,255,0.16)',
     background: 'rgba(0,0,0,0.35)',
-    color: '#fff',
+    color: 'var(--ink)',
     fontSize: 13,
   }
 
@@ -187,11 +187,11 @@ export function PurseSetup({ state, setState }) {
         <div>
           <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
             Adaptive Purse{' '}
-            <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 6, background: m.purseSource === 'manual' ? '#9e4620' : m.purseSource === 'formula' ? '#3a4e62' : '#4B5563', color: '#fff', marginLeft: 6, textTransform: 'uppercase' }}>
+            <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 6, background: m.purseSource === 'manual' ? '#565449' : m.purseSource === 'formula' ? '#3e4034' : '#565449', color: 'var(--ink)', marginLeft: 6, textTransform: 'uppercase' }}>
               {m.purseSource || 'legacy'}
             </span>
             {locked && (
-              <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 6, background: '#991B1B', color: '#fff', marginLeft: 6 }}>
+              <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 6, background: '#991B1B', color: 'var(--ink)', marginLeft: 6 }}>
                 LOCKED
               </span>
             )}
@@ -240,7 +240,7 @@ export function PurseSetup({ state, setState }) {
       )}
 
       {activeCalc?.poolShort && (
-        <div role="alert" style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(217,119,6,0.18)', border: '1px solid rgba(217,119,6,0.5)', color: '#FDE68A', fontSize: 12, marginBottom: 12 }}>
+        <div role="alert" style={{ padding: '8px 12px', borderRadius: 8, background: 'rgba(216,207,188,0.18)', border: '1px solid rgba(216,207,188,0.5)', color: '#d8cfbc', fontSize: 12, marginBottom: 12 }}>
           ⚠️ {activeCalc.warning}
         </div>
       )}
@@ -264,7 +264,7 @@ export function PurseSetup({ state, setState }) {
                 borderRadius: 10,
                 border: active ? '2px solid var(--accent)' : '1px solid rgba(255,255,255,0.14)',
                 background: active ? 'var(--raised)' : 'rgba(0,0,0,0.25)',
-                color: '#fff',
+                color: 'var(--ink)',
                 cursor: locked ? 'not-allowed' : 'pointer',
                 textAlign: 'left',
               }}
@@ -303,7 +303,7 @@ export function PurseSetup({ state, setState }) {
           <button type="button" disabled={busy || !activeCalc} onClick={() => applyFormula(false)} style={{ padding: '8px 14px', borderRadius: 8, background: 'var(--accent)', color: 'var(--bg)', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
             Apply Formula Purse
           </button>
-          <button type="button" disabled={busy || !activeCalc} onClick={lockOnly} style={{ padding: '8px 14px', borderRadius: 8, background: 'var(--raised)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)', fontWeight: 600, cursor: 'pointer' }}>
+          <button type="button" disabled={busy || !activeCalc} onClick={lockOnly} style={{ padding: '8px 14px', borderRadius: 8, background: 'var(--raised)', color: 'var(--ink)', border: '1px solid rgba(255,255,255,0.2)', fontWeight: 600, cursor: 'pointer' }}>
             Lock Purse
           </button>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginLeft: 'auto' }}>
@@ -317,7 +317,7 @@ export function PurseSetup({ state, setState }) {
               onChange={(e) => setManualInput(e.target.value)}
               style={{ ...inputStyle, width: 170 }}
             />
-            <button type="button" disabled={busy || !manualInput} onClick={applyManual} style={{ padding: '8px 12px', borderRadius: 8, background: '#9e4620', color: '#fff', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
+            <button type="button" disabled={busy || !manualInput} onClick={applyManual} style={{ padding: '8px 12px', borderRadius: 8, background: '#565449', color: 'var(--ink)', border: 'none', fontWeight: 600, cursor: 'pointer' }}>
               Override
             </button>
           </div>
@@ -330,7 +330,7 @@ export function PurseSetup({ state, setState }) {
         </div>
       )}
       {err && <div role="alert" style={{ color: '#FCA5A5', fontSize: 12, marginTop: 6 }}>{err}</div>}
-      {msg && <div style={{ color: '#86EFAC', fontSize: 12, marginTop: 6 }}>{msg}</div>}
+      {msg && <div style={{ color: '#c2cd9e', fontSize: 12, marginTop: 6 }}>{msg}</div>}
     </section>
   )
 }
