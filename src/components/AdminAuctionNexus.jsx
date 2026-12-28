@@ -1,9 +1,13 @@
-import { LiveLot, Slots, TeamPicker, useCompact } from './LiveLot'
+import { Avatar, LiveLot, Slots, TeamPicker, useCompact } from './LiveLot'
+import { Icon } from './SiteHeader'
+import './admin-auction.css'
 import ConfirmSheet from './ConfirmSheet'
 import { PlayerCard, Strength } from '../ratings/Published.jsx'
 import { PurseSetup } from '../ratings/PurseSetup.jsx'
 import { AuctionReport } from '../ratings/AuctionReport.jsx'
-import { balance } from '../ratings/market.js'
+import { balance, publishedCard } from '../ratings/market.js'
+import { arrow, stars } from '../ratings/engine.js'
+import { tags } from '../ratings/pricing.js'
 /**
  * AdminAuctionNexus.jsx
  *
@@ -765,6 +769,50 @@ function TradeView({ state, setState, tradeTeamA, setTradeTeamA, tradeTeamB, set
 
 // ─── AuctionMainView ─────────────────────────────────────────────────────────
 
+function AdminRating({ state, player }) {
+  const card = publishedCard(state, player)
+  if (!card) return null
+  const scores = (
+    <span className="lot-scores">
+      <span className="lot-overall">
+        <strong>{card.overall == null ? '—' : stars(card.overall)}</strong>
+        <span>{tags(card) || 'Overall'} · {arrow(card)}</span>
+      </span>
+      <span className="lot-skills">
+        {['bat', 'bowl', 'field'].map((key) => (
+          <span key={key}>
+            {key === 'bat' ? 'BAT' : key === 'bowl' ? 'BOW' : 'FLD'}{' '}
+            <b>{card.unrated.includes(key) ? '—' : stars(card[key])}</b>
+          </span>
+        ))}
+        {card.ar != null && <span>AR <b>{stars(card.ar)}</b></span>}
+      </span>
+    </span>
+  )
+  // Keep the extended breakdown available without displacing the bid controls.
+  if (card.engine === 'V2' && !card.unrated.length) return scores
+  return (
+    <details className="lot-breakdown">
+      <summary>{scores}<Icon name="chevron" size={15} /></summary>
+      <PlayerCard state={state} player={player} />
+    </details>
+  )
+}
+
+function revealHistory(event) {
+  const history = event.currentTarget
+  if (history.open) {
+    // Show the newest entries even when the summary sits at the viewport edge.
+    const rows = history.querySelectorAll('li')
+    const preview = rows[1] || rows[0] || history.querySelector('p')
+    preview?.scrollIntoView({ block: 'nearest' })
+  } else {
+    const center = history.closest('.auction-center')
+    center.scrollTop = 0
+    center.querySelector('.admin-lot')?.scrollIntoView({ block: 'nearest' })
+  }
+}
+
 function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlayer, markUnsold, undoLastSale, nextPlayer, resetCurrentAuction, selectPlayer, customBid, setCustomBid, customBidFn, bidIncrement, setBidIncrement, editPurse, movePlayer, available, sold, unsold, totalA, totalB }) {
   const [editingPurse, setEditingPurse] = useState(null)
   const [purseVal, setPurseVal] = useState('')
@@ -841,46 +889,42 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
       </div>
 
       {/* Center Panel */}
-      <div className="auction-center" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <div style={{ flex: 1, overflow: 'auto', padding: '16px 20px' }}>
-          {compact ? <LiveLot state={state} player={activePlayer}>
+      <div className="auction-center">
+        <div className="auction-stack">
+          {compact && !activePlayer ? <LiveLot state={state} player={activePlayer}>
             <Btn onClick={nextPlayer}>Quick Pick Next Player [N]</Btn>
           </LiveLot> :
-          <GlassCard style={{ padding: 0, marginBottom: 16, position: 'relative', overflow: 'hidden' }}>
+          <GlassCard>
             {activePlayer ? (
-              <div className="admin-lot">
-                <div className="admin-person">
-                {activePlayer.image ? (
-                  <div style={{ width: 76, height: 76, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--line)', background: 'var(--panel)', flexShrink: 0 }}>
-                    <img src={activePlayer.image} alt={activePlayer.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  </div>
-                ) : (
-                  <PlayerAvatar player={activePlayer} size={76} />
-                )}
-                  <div>
+              <section className="admin-lot" aria-label="Auction block">
+                <div className="admin-profile">
+                  <div className="admin-person">
                     <small>Now auctioning</small>
-                    <h2>{activePlayer.name}</h2>
-                  </div>
-                  <RoleBadge role={activePlayer.role} />
-                </div>
-                <PlayerCard state={state} player={activePlayer}/>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, width: '100%' }}>
-                  <div style={{ background: 'rgba(0,0,0,0.35)', borderRadius: 8, padding: '10px 0', textAlign: 'center' }}>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '0.02em', marginBottom: 4 }}>BASE PRICE</div>
-                    <div style={{ fontSize: 17, fontWeight: 600, color: '#e6dfd0', fontFamily: 'var(--body)' }}>{formatCr(activePlayer.basePrice)}</div>
-                  </div>
-                  <div style={{ background: 'rgba(0,0,0,0.35)', borderRadius: 8, padding: '10px 0', textAlign: 'center', border: `1px solid ${bidderColor}44` }}>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '0.02em', marginBottom: 4 }}>CURRENT BID</div>
-                    <div style={{ fontSize: 22, fontWeight: 600, fontFamily: 'var(--body)', color: bidderColor }}>{formatCr(state.currentBid)}</div>
-                  </div>
-                  <div style={{ background: 'rgba(0,0,0,0.35)', borderRadius: 8, padding: '10px 0', textAlign: 'center' }}>
-                    <div style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '0.02em', marginBottom: 4 }}>HIGHEST BIDDER</div>
-                    <div style={{ fontSize: 14, fontWeight: 600, color: bidderColor, fontFamily: 'var(--body)', padding: '0 4px' }}>
-                      {state.currentBidder ? (state.currentBidder === 'A' ? (state.teamA.teamName || state.teamA.captain) : (state.teamB.teamName || state.teamB.captain)) : '—'}
+                    <div>
+                      <h2>{activePlayer.name}</h2>
+                      <RoleBadge role={activePlayer.role} />
                     </div>
+                    <AdminRating key={activePlayer.id} state={state} player={activePlayer} />
                   </div>
+                  <Avatar player={activePlayer} eager />
                 </div>
-              </div>
+                <dl className="admin-prices" style={{ '--bidder': bidderColor }}>
+                  <div>
+                    <dt>Base price</dt>
+                    <dd>{formatCr(activePlayer.basePrice)}</dd>
+                  </div>
+                  <div aria-live="polite" aria-atomic="true">
+                    <dt>Current bid</dt>
+                    <dd data-bid="true">{formatCr(state.currentBid)}</dd>
+                  </div>
+                  <div>
+                    <dt>Highest bidder</dt>
+                    <dd>
+                      {state.currentBidder ? (state.currentBidder === 'A' ? (state.teamA.teamName || state.teamA.captain) : (state.teamB.teamName || state.teamB.captain)) : '—'}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
             ) : (
               <div style={{ textAlign: 'center', padding: '20px 0', color: 'var(--muted)' }}>
                 <img src="/nexus.svg" width="40" height="36" alt=""/>
@@ -892,9 +936,9 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
           </GlassCard>}
 
           {/* Bid Controls */}
-          <GlassCard className="auction-actions" style={{ padding: 18, marginBottom: 12 }}>
-            <SectionTitle>Auction Controls</SectionTitle>
-            <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+          <GlassCard className="auction-actions">
+            <h2>Auction controls</h2>
+            <div className="team-bids">
               {['A', 'B'].map((side) => {
                 const nextBidLakh = state.market
                   ? (state.currentBidLakh ?? 0) + Math.round(bidIncrement * 100)
@@ -912,20 +956,18 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
                     variant={side === 'A' ? 'teamA' : 'teamB'}
                     disabled={!activePlayer || short}
                     title={short ? 'Not enough purse' : undefined}
-                    style={{ flex: 1, minWidth: 100 }}
                   >
-                    {t.teamName || t.captain} [{side}]
-                    <br />
-                    <span style={{ fontSize: 12, opacity: 0.85 }}>
+                    <span>{t.teamName || t.captain} [{side}]</span>
+                    <span>
                       {short ? 'Not enough purse' : formatCr(nextBidCr)}
                     </span>
                   </Btn>
                 )
               })}
             </div>
-            <div style={{ marginBottom: 10 }}>
-              <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 6 }}>BID INCREMENT</div>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <div className="bid-steps" role="group" aria-label="Bid increment">
+              <span>Bid increment</span>
+              <div>
                 {(state.market ? [1,2,4,10,20].map(n=>n * state.market.publication.settings.step_lakh / 100) : BID_INCREMENTS).map(inc => (
                   <button aria-pressed={inc===bidIncrement} key={inc} onClick={() => setBidIncrement(inc)} style={{
                     background: bidIncrement === inc ? 'var(--line)' : 'rgba(255,255,255,0.04)',
@@ -937,13 +979,12 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
                 ))}
               </div>
             </div>
-            <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
-              {compact && <span>Custom bid (Cr)</span>}
+            <div className="custom-bid">
               <Input value={customBid} onChange={e => setCustomBid(e.target.value)} placeholder="Custom bid (Cr)" type="number" style={{ flex: 1 }} />
               <Btn title="Custom bid for team A" onClick={() => customBidFn('A')} variant="accent" small>A</Btn>
               <Btn title="Custom bid for team B" onClick={() => customBidFn('B')} variant="accent" small>B</Btn>
             </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <div className="lot-actions">
               <Btn onClick={sellPlayer} variant="success" disabled={!activePlayer || !state.currentBidder}>Sell [S]</Btn>
               <Btn onClick={markUnsold} variant="ghost" disabled={!activePlayer}>Unsold</Btn>
               <Btn onClick={undoBid} variant="secondary" disabled={!state.bidLog.length}>Undo Bid [U]</Btn>
@@ -953,9 +994,35 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
             </div>
           </GlassCard>
 
+          <details className="admin-history" onToggle={revealHistory}>
+            <summary>
+              Auction history
+              <span>{state.auctionHistory.length > 20 && 'Latest 20 of '}{state.auctionHistory.length}</span>
+              <Icon name="chevron" size={17} />
+            </summary>
+            {!state.auctionHistory.length && <p>No transactions yet</p>}
+            <ol>
+              {state.auctionHistory.slice(0, 20).map(h => (
+                <li key={h.id}>
+                  <span style={{ color: 'var(--muted)', fontSize: 12, minWidth: 50 }}>{new Date(h.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  <span style={{ color: '#e6dfd0', fontFamily: 'var(--body)', fontWeight: 600 }}>{h.playerName}</span>
+                  {h.unsold ? (
+                    <span style={{ color: 'var(--muted)', fontSize: 12 }}>UNSOLD</span>
+                  ) : (
+                    <>
+                      <span style={{ color: 'var(--muted)' }}>→</span>
+                      <span style={{ color: h.team === 'A' ? '#d8cfbc' : '#deddd3', fontWeight: 600 }}>{h.team === 'A' ? (state.teamA.teamName || state.teamA.captain) : (state.teamB.teamName || state.teamB.captain)}</span>
+                      <span style={{ color: 'var(--accent)', fontFamily: 'var(--body)', fontWeight: 600 }}>{formatCr(h.amount)}</span>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </details>
+
           {/* Bid Log */}
           {state.bidLog.length > 0 && (
-            <GlassCard style={{ padding: 14, marginBottom: 12 }}>
+            <GlassCard style={{ padding: 14 }}>
               <SectionTitle>Bid Log</SectionTitle>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 120, overflow: 'auto' }}>
                 {[...state.bidLog].reverse().map((b, i) => (
@@ -981,29 +1048,6 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
                 <div style={{ fontSize: 22, fontWeight: 600, color: s.color, fontFamily: 'var(--body)' }}>{s.val}</div>
                 <div style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '0.02em' }}>{s.label.toUpperCase()}</div>
               </GlassCard>
-            ))}
-          </div>
-        </div>
-
-        {/* Bottom History Bar */}
-        <div style={{ background: 'var(--bg)', borderTop: '1px solid var(--edge)', padding: '10px 20px', maxHeight: 160, overflow: 'auto' }}>
-          <SectionTitle>Auction History</SectionTitle>
-          {state.auctionHistory.length === 0 && <div style={{ color: 'var(--muted)', fontSize: 12 }}>No transactions yet</div>}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {state.auctionHistory.slice(0, 20).map(h => (
-              <div key={h.id} style={{ display: 'flex', gap: 10, fontSize: 12, alignItems: 'center' }}>
-                <span style={{ color: 'var(--muted)', fontSize: 12, minWidth: 50 }}>{new Date(h.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                <span style={{ color: '#e6dfd0', fontFamily: 'var(--body)', fontWeight: 600 }}>{h.playerName}</span>
-                {h.unsold ? (
-                  <span style={{ color: 'var(--muted)', fontSize: 12 }}>UNSOLD</span>
-                ) : (
-                  <>
-                    <span style={{ color: 'var(--muted)' }}>→</span>
-                    <span style={{ color: h.team === 'A' ? '#d8cfbc' : '#deddd3', fontWeight: 600 }}>{h.team === 'A' ? (state.teamA.teamName || state.teamA.captain) : (state.teamB.teamName || state.teamB.captain)}</span>
-                    <span style={{ color: 'var(--accent)', fontFamily: 'var(--body)', fontWeight: 600 }}>{formatCr(h.amount)}</span>
-                  </>
-                )}
-              </div>
             ))}
           </div>
         </div>

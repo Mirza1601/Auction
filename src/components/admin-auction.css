@@ -1,0 +1,260 @@
+.auction-center {
+  container: auction / inline-size;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.auction-stack {
+  --gap: clamp(8px, 1.5dvh, 16px);
+  --inset: clamp(10px, 1.65dvh, 18px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  padding: var(--gap) clamp(10px, 1.3vw, 20px);
+}
+.admin-lot, .auction-actions {
+  display: grid;
+  gap: var(--gap);
+  padding: var(--inset);
+}
+.admin-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+.admin-profile .portrait {
+  width: clamp(96px, 16.5dvh, 144px);
+  height: auto;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  object-position: center 30%;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 500 32px var(--body);
+}
+.admin-person > small, .admin-prices dt, .auction-actions h2, .bid-steps > span {
+  color: var(--muted);
+  font: 550 11px/1.3 var(--body);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.admin-person > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+.admin-person h2 { font-size: clamp(32px, 5.4dvh, 44px); }
+
+.lot-scores {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  font: 500 13px/1.3 var(--body);
+  color: var(--muted);
+}
+.admin-person > .lot-scores, .lot-breakdown { margin-top: 8px; }
+.lot-overall, .lot-skills { display: flex; gap: 8px; align-items: center; }
+.lot-overall strong { font: 600 22px/1 var(--body); color: var(--ink); }
+.lot-overall span { font-size: 12px; }
+.lot-skills {
+  flex: 1 0 auto;
+  justify-content: space-around;
+  border-left: 1px solid var(--line);
+  padding: 3px 0 3px 8px;
+}
+.lot-skills > span { white-space: nowrap; }
+.lot-skills b { font-weight: 600; color: var(--ink); }
+.lot-breakdown summary { display: flex; align-items: center; gap: 5px; }
+.lot-breakdown summary::-webkit-details-marker { display: none; }
+.lot-breakdown summary .lot-scores { flex: 1; }
+.lot-breakdown summary svg { flex: none; transform: rotate(90deg); }
+.lot-breakdown[open] summary svg { transform: rotate(-90deg); }
+.lot-breakdown .player-rating { max-width: none; }
+.admin-prices, .lot-actions, .team-bids, .bid-steps > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.admin-prices > div {
+  text-align: center;
+  display: grid;
+  align-content: center;
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 6px;
+  gap: 2px;
+}
+.admin-prices dd { font: 550 16px/1.2 var(--body); }
+.admin-prices > div:nth-child(2) { box-shadow: inset 0 0 0 1px var(--line); }
+.admin-prices [data-bid] { font-size: 23px; color: var(--bidder); }
+.admin-prices > div:last-child dd { color: var(--bidder); }
+
+.auction-actions { gap: 8px 16px; grid-template-columns: minmax(0, 1fr); }
+.auction-actions h2, .team-bids, .lot-actions { grid-column: 1 / -1; }
+.auction-actions h2 { font-size: 12px; color: var(--accent); }
+.team-bids { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.team-bids button, .custom-bid, .bid-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.team-bids button { justify-content: center; flex-wrap: wrap; }
+.team-bids button > span:last-child { font-size: 13px; font-weight: 500; }
+.bid-steps > div { grid-template-columns: repeat(5, minmax(0, 1fr)); flex: 1; gap: 5px; }
+.bid-steps > span { white-space: nowrap; }
+.auction-actions .bid-steps button { white-space: nowrap; padding-inline: 1px !important; }
+.custom-bid input { min-width: 0; min-height: 36px; }
+.custom-bid button { min-width: 40px; }
+.auction-actions .lot-actions button { padding-inline: 4px !important; }
+@container auction (min-width: 590px) {
+  .auction-actions { grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr); }
+  .lot-actions { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@container auction (min-width: 590px) and (max-width: 740px) {
+  .bid-steps > span { display: none; }
+  .lot-actions { gap: 5px; grid-template-columns: 1fr 1fr 1.3fr 1.1fr 1fr .85fr; }
+  .auction-actions .lot-actions button { font-size: 12px !important; }
+  .auction-actions .custom-bid button { padding-inline: 8px !important; }
+}
+
+.admin-history {
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  border-radius: 10px;
+}
+.admin-history summary {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  padding: 0 14px;
+  gap: 12px;
+  min-height: 42px;
+  font: 550 14px/1.3 var(--body);
+}
+.admin-history summary::-webkit-details-marker { display: none; }
+.admin-history summary:hover { color: var(--accent); }
+.admin-history summary span { margin-left: auto; font-size: 12px; color: var(--muted); }
+.admin-history summary svg { transform: rotate(90deg); }
+.admin-history[open] summary svg { transform: rotate(-90deg); }
+.admin-history p, .admin-history li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-top: 1px solid var(--edge);
+  padding: 9px 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.admin-history li span:last-child { margin-left: auto; }
+
+@media (min-width: 1024px) and (max-height: 680px) {
+  .auction-stack { --gap: 8px; --inset: 9px; }
+  .auction-actions { row-gap: 6px; }
+  .admin-history li { padding-block: 3px; line-height: 1.25; }
+  .auction-actions .lot-actions button { min-height: 34px !important; padding-block: 4px !important; font-size: 12.5px !important; }
+}
+@container auction (max-width: 720px) {
+  .admin-profile { gap: 10px; }
+  .lot-scores { gap: 8px; padding: 7px; font-size: 12px; }
+  .lot-overall strong { font-size: 19px; }
+}
+@container auction (max-width: 589px) {
+  .auction-stack { --gap: 8px; --inset: 10px; }
+  .admin-profile .portrait { width: clamp(78px, 25cqw, 110px); }
+  .admin-person > small { display: none; }
+  .admin-person h2 { font-size: clamp(22px, 6.6cqw, 28px); }
+  .admin-person > div { flex-direction: column-reverse; align-items: start; gap: 2px; }
+  .admin-person > div > span {
+    background: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    line-height: 1.2;
+  }
+  .admin-person > .lot-scores, .lot-breakdown { margin-top: 5px; }
+  #root .admin-person .lot-breakdown summary { padding: 0; }
+  .lot-scores { display: block; padding: 0; border: none; background: none; }
+  .lot-skills {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    border: none;
+    padding: 5px 0 0;
+  }
+  .admin-prices { gap: 4px; }
+  .admin-prices dt { letter-spacing: 0; font-size: 10px; }
+  .admin-prices dd { font-size: 14px; }
+  .admin-prices [data-bid] { font-size: 18px; }
+  .admin-prices > div { padding: 8px 2px; }
+  .team-bids button { gap: 2px; flex-direction: column; padding: 6px !important; }
+  #root .auction-actions .team-bids button { font-size: 14px !important; }
+  #root .auction-actions .lot-actions button { font-size: 13px !important; padding: 4px 2px !important; }
+  .bid-steps > span { display: none; }
+  #root .auction-actions .bid-steps button { padding-inline: 0 !important; font-size: 12px !important; }
+}
+
+/* Free a row for bidding on short screens. Other admin tabs retain their usual spacing. */
+@media (max-width: 1023px) and (max-height: 900px) {
+  #root .dashboard:has(.auction-center) :is(.admin-header, .auction-status, .auction-nav) {
+    padding-block: 4px !important;
+    gap: 5px !important;
+  }
+  #root .dashboard:has(.auction-center) .admin-header > div:last-child {
+    grid-template-columns: 1.1fr 1.25fr 1.15fr .8fr;
+    gap: 4px !important;
+  }
+  #root .dashboard:has(.auction-center) .admin-header :is(a,button) {
+    font-size: 12px !important;
+    padding: 2px !important;
+  }
+  .auction-stack { --gap: 6px; --inset: 8px; }
+  .auction-actions { row-gap: 5px; }
+  .team-bids, .lot-actions, .custom-bid { gap: 5px; }
+}
+@media (max-width: 359px) {
+  #root .dashboard:has(.auction-center) :is(.admin-header, .auction-status, .auction-nav) {
+    padding-block: 2px !important;
+    gap: 3px !important;
+  }
+  #root .dashboard:has(.auction-center) .auction-grid { padding-top: 5px; }
+  .team-bids button span { font-size: 12px; }
+  #root .dashboard:has(.auction-center) .auction-status {
+    display: flex !important;
+    flex-wrap: nowrap;
+  }
+  #root .dashboard:has(.auction-center) .auction-status > div:first-child { display: none; }
+  #root .dashboard:has(.auction-center) .auction-status > div:nth-child(3) { min-width: 0 !important; }
+  #root .dashboard:has(.auction-center) .auction-nav > div:nth-child(2) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #root .dashboard:has(.auction-center) .auction-nav > div:nth-child(2) button {
+    font-size: 11px !important;
+  }
+  .admin-profile { gap: 6px; }
+  .admin-prices dt { font-size: 9px; }
+  .lot-skills { gap: 3px 6px; font-size: 11px; }
+}
+@media (max-width: 599px) and (max-height: 765px) {
+  .auction-stack { --inset: 6px; --gap: 4px; }
+  .auction-actions { row-gap: 4px; }
+  .auction-actions h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .admin-person > .lot-scores, .lot-breakdown { margin-top: 2px; }
+  .admin-prices > div { padding-block: 4px; }
+  .team-bids button { padding-block: 3px !important; }
+}
