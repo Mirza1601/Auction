@@ -240,8 +240,10 @@
   gap: 24px;
   padding-block: 48px;
 }
-.current-player { display: flex; gap: 28px; align-items: center; }
-.current-player .portrait { width: clamp(130px,12vw,180px); height: auto; aspect-ratio: 1; border-radius: 16px; font-size: 48px; flex: none; }
+.current-player { display: flex; gap: 32px; align-items: center; min-width: 0; }
+.current-player > div { min-width: 0; }
+.current-player .portrait { width: clamp(180px,19vw,280px); height: clamp(180px,19vw,280px); border-radius: 16px; font-size: clamp(56px,5vw,84px); flex: none; }
+.current-player img.portrait { display: block; width: auto; max-width: clamp(220px,26vw,360px); height: clamp(180px,19vw,280px); object-fit: cover; object-position: center; }
 .current-player small { display: inline-block; margin-left: 16px; }
 .current-player h1, .current-price strong { font-size: clamp(36px,4.3vw,72px); margin-block: 8px; line-height: 1.15; }
 .current-price { border-left: 1px solid var(--edge); padding-left: 4vw; }
@@ -282,7 +284,8 @@
   .room-log:only-child { grid-column: 1/-1; }
   .room > .auction-phase { margin-block: 24px 12px; }
   .room .live-lot { background: var(--glass); border-color: var(--glass-edge); box-shadow: var(--glass-light); }
-  .room .lot-person .portrait { width: 76px; height: 76px; border-radius: 12px; font-size: 24px; }
+  .room .lot-person .portrait { width: 112px; height: 112px; border-radius: 14px; font-size: 36px; }
+  .room .lot-person img.portrait { display: block; width: auto; max-width: 164px; height: 112px; object-fit: cover; object-position: center; }
   .wait-stage { min-height: 350px; }
   .wait-stage p { max-width: 45vw; }
   .flight { mask-image: linear-gradient(to right, transparent 17%, #000 40%); }

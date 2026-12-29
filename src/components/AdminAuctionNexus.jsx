@@ -842,7 +842,7 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
   const bidderColor = state.currentBidder === 'A' ? '#d8cfbc' : state.currentBidder === 'B' ? '#bcbbaa' : '#d8cfbc'
 
   return (
-    <div className="auction-grid" data-side={side} style={{ display: 'grid', gridTemplateColumns: '260px 1fr 260px', gridTemplateRows: '1fr auto', height: '100%', gap: 0 }}>
+    <div className="auction-grid" data-side={side} style={{ display: 'grid', gridTemplateColumns: '260px 1fr 260px', gridTemplateRows: 'minmax(0, 1fr)', height: '100%', gap: 0 }}>
       {compact && <TeamPicker state={state} side={side} onChange={setSide}/>}
       {/* Left Panel - Team A */}
       <div className="auction-team team-A" style={{ background: 'var(--bg)', borderRight: '1px solid var(--edge)', padding: 16, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -871,12 +871,12 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
                   <button aria-label="Save purse" onClick={savePurse} style={{ background: '#d8cfbc', border: 'none', borderRadius: 4, color: 'var(--ink)', cursor: 'pointer', padding: '2px 6px', fontSize: 12 }}>✓</button>
                 </div>
               ) : (
-                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink)', cursor: 'pointer', fontFamily: 'var(--body)' }} role={state.market?undefined:'button'} tabIndex={state.market?undefined:0} onKeyDown={activate} onClick={() => !state.market && startEditPurse('A')}>{formatCr(state.teamA.purse)}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink)', cursor: 'pointer', fontFamily: 'var(--body)', whiteSpace: 'nowrap' }} role={state.market?undefined:'button'} tabIndex={state.market?undefined:0} onKeyDown={activate} onClick={() => !state.market && startEditPurse('A')}>{formatCr(state.teamA.purse)}</div>
               )}
             </div>
             <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 6, padding: '8px 10px' }}>
               <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 2 }}>SPENT</div>
-              <div style={{ fontSize: 16, fontWeight: 600, color: '#d8cfbc', fontFamily: 'var(--body)' }}>{formatCr(totalA)}</div>
+              <div style={{ fontSize: 16, fontWeight: 600, color: '#d8cfbc', fontFamily: 'var(--body)', whiteSpace: 'nowrap' }}>{formatCr(totalA)}</div>
             </div>
           </div>
           <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 6 }}>{state.teamA.players.length} PLAYERS ACQUIRED</div>
@@ -1080,12 +1080,12 @@ function AuctionMainView({ state, setState, activePlayer, bid, undoBid, sellPlay
                   <button aria-label="Save purse" onClick={savePurse} style={{ background: '#bcbbaa', border: 'none', borderRadius: 4, color: 'var(--ink)', cursor: 'pointer', padding: '2px 6px', fontSize: 12 }}>✓</button>
                 </div>
               ) : (
-                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink)', cursor: 'pointer', fontFamily: 'var(--body)' }} role={state.market?undefined:'button'} tabIndex={state.market?undefined:0} onKeyDown={activate} onClick={() => !state.market && startEditPurse('B')}>{formatCr(state.teamB.purse)}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink)', cursor: 'pointer', fontFamily: 'var(--body)', whiteSpace: 'nowrap' }} role={state.market?undefined:'button'} tabIndex={state.market?undefined:0} onKeyDown={activate} onClick={() => !state.market && startEditPurse('B')}>{formatCr(state.teamB.purse)}</div>
               )}
             </div>
             <div style={{ background: 'rgba(0,0,0,0.3)', borderRadius: 6, padding: '8px 10px' }}>
               <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 2 }}>SPENT</div>
-              <div style={{ fontSize: 16, fontWeight: 600, color: '#deddd3', fontFamily: 'var(--body)' }}>{formatCr(totalB)}</div>
+              <div style={{ fontSize: 16, fontWeight: 600, color: '#deddd3', fontFamily: 'var(--body)', whiteSpace: 'nowrap' }}>{formatCr(totalB)}</div>
             </div>
           </div>
           <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 6 }}>{state.teamB.players.length} PLAYERS ACQUIRED</div>
